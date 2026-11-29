@@ -144,7 +144,7 @@ export default function HomePage() {
                   key={src + index}
                   src={src}
                   alt="Manuul Gear-ийн бараа"
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                  className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ${
                     index === heroIndex % heroImages.length ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
