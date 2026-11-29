@@ -7,6 +7,7 @@ import heroFallback from '../../assets/products/mic-poster.png'
 const MAX_HERO_IMAGES = 6
 
 const EMPTY_FORM = {
+  logoImage: '',
   heroImage: '',
   heroImages: [],
   heroEyebrow: '',
@@ -132,6 +133,35 @@ export default function AdminSettingsPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white border border-rule rounded-xl p-6">
         <div>
+          <label className="text-sm font-medium block mb-1.5">Лого</label>
+          <p className="text-xs text-clay mb-3">
+            Сайтын header, footer болон admin панелд харагдах лого. Юу ч оруулаагүй бол анхны
+            манул тэмдэг хэвээр харагдана.
+          </p>
+          {form.logoImage && (
+            <div className="w-20 h-20 rounded-lg overflow-hidden bg-sand mb-3 border border-rule flex items-center justify-center">
+              <img src={resolveImageUrl(form.logoImage)} alt="" className="w-full h-full object-contain" />
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <label className="inline-flex items-center gap-2 text-sm font-medium border border-rule rounded-full px-4 py-2.5 cursor-pointer hover:border-navy">
+              {uploading === 'logoImage' ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+              {uploading === 'logoImage' ? 'Хуулж байна...' : form.logoImage ? 'Лого солих' : 'Лого сонгох'}
+              <input type="file" accept="image/*" onChange={(e) => handleImageUpload('logoImage', e)} className="hidden" />
+            </label>
+            {form.logoImage && (
+              <button
+                type="button"
+                onClick={() => update('logoImage', '')}
+                className="text-sm font-medium text-rust hover:underline"
+              >
+                Хасах
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
           <label className="text-sm font-medium block mb-1.5">Нүүр хуудасны зураг</label>
           <p className="text-xs text-clay mb-3">
             Хэд хэдэн зураг нэмбэл нүүр хуудсан дээр эргэлдэж (slideshow) харагдана. Дараалал

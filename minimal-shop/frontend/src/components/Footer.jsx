@@ -1,15 +1,20 @@
 import { Link } from 'react-router-dom'
 import { Facebook, MessageCircle, Mail, MapPin, Phone } from 'lucide-react'
+import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
 
-export default function Footer() {
+export default function Footer({ logoImage }) {
   return (
     <footer className="border-t hairline border-solid mt-24">
       <div className="max-w-6xl mx-auto px-5 md:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5 mb-4">
-              <ManulMark className="w-9 h-9" />
+              {logoImage ? (
+                <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+              ) : (
+                <ManulMark className="w-9 h-9" />
+              )}
               <span className="leading-tight">
                 <span className="block font-display font-bold text-sm">MANUUL</span>
                 <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>

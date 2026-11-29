@@ -4,6 +4,7 @@ import { sanitizeString } from '../utils/validation.js'
 // Нүүр хуудасны hero хэсэг болон checkout-ийн төлбөрийн мэдээллийн анхны
 // (админ хараахан засаагүй үеийн) утгууд.
 const DEFAULTS = {
+  logoImage: '',
   heroImage: '',
   heroImages: [],
   heroEyebrow: 'ЦАХИМ ДЭЛГҮҮР · УЛААНБААТАР',
@@ -25,7 +26,7 @@ const MAX_IMAGE_VALUE_LENGTH = 3_000_000
 // heroImage/qrImage нь base64 data URI байж болох тул бусад текст талбаруудаас
 // тэс өөр, хамаагүй том хязгаартай байх ёстой (тайрвал зургийг эвдэнэ).
 function maxLengthFor(key) {
-  if (key === 'heroImage' || key === 'qrImage') return MAX_IMAGE_VALUE_LENGTH
+  if (key === 'logoImage' || key === 'heroImage' || key === 'qrImage') return MAX_IMAGE_VALUE_LENGTH
   if (key === 'heroSubtitle') return 500
   return 200
 }

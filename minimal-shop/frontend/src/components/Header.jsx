@@ -4,9 +4,10 @@ import { Search, ShoppingBag, User, Menu, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../data/products'
+import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
 
-export default function Header() {
+export default function Header({ logoImage }) {
   const { itemCount } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -26,7 +27,11 @@ export default function Header() {
       <div className="max-w-6xl mx-auto px-5 md:px-8">
         <div className="flex items-center justify-between h-20 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <ManulMark className="w-9 h-9" />
+            {logoImage ? (
+              <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+            ) : (
+              <ManulMark className="w-9 h-9" />
+            )}
             <span className="leading-tight">
               <span className="block font-display font-bold text-sm tracking-tight">MANUUL</span>
               <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>

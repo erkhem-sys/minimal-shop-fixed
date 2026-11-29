@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { LayoutDashboard, Package, ClipboardList, LogOut, ArrowLeft, Settings, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { resolveImageUrl } from '../utils/image'
+import api from '../utils/api'
 import ManulMark from './ManulMark'
 
 const NAV_ITEMS = [
@@ -14,13 +16,31 @@ const NAV_ITEMS = [
 export default function AdminLayout() {
   const { user, logout } = useAuth()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [logoImage, setLogoImage] = useState('')
+
+  useEffect(() => {
+    let active = true
+    api
+      .get('/settings')
+      .then(({ data }) => {
+        if (active && data.settings?.logoImage) setLogoImage(data.settings.logoImage)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <div className="min-h-screen flex bg-sand">
       <aside className="w-60 bg-white border-r hairline border-solid shrink-0 hidden md:flex flex-col">
         <div className="h-20 flex items-center px-6 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5">
-            <ManulMark className="w-9 h-9" />
+            {logoImage ? (
+              <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+            ) : (
+              <ManulMark className="w-9 h-9" />
+            )}
             <span className="font-display font-bold text-sm">Админ</span>
           </Link>
         </div>
