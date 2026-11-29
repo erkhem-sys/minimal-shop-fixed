@@ -10,16 +10,20 @@ const FEATURED_COUNT = 3
 
 const DEFAULT_SETTINGS = {
   heroImage: '',
+  heroImages: [],
   heroEyebrow: 'ЦАХИМ ДЭЛГҮҮР · УЛААНБААТАР',
   heroTitle: 'Зөв хэрэгсэл. Хялбар амьдрал.',
   heroSubtitle: 'Өдөр тутмын хэрэгцээт ухаалаг бүтээгдэхүүнүүд. Илүүц зүйлгүй — зөвхөн ашиглах л бараа.',
 }
+
+const HERO_ROTATE_MS = 4500
 
 export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState([])
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [heroIndex, setHeroIndex] = useState(0)
 
   // Admin "Бараа" хуудаснаас одоор тэмдэглэсэн бараануудыг онцолж харуулна.
   // Хэрэв admin хараахан юу ч сонгоогүй бол (жишээ нь анхны ашиглалт) хамгийн
@@ -62,7 +66,21 @@ export default function HomePage() {
     }
   }, [])
 
-  const heroImageSrc = settings.heroImage ? resolveImageUrl(settings.heroImage) : heroFallback
+  const heroImages = settings.heroImages?.length
+    ? settings.heroImages.map(resolveImageUrl)
+    : settings.heroImage
+      ? [resolveImageUrl(settings.heroImage)]
+      : [heroFallback]
+
+  // Хэд хэдэн зураг байвал тогтмол хугацаанд ээлжлэн сольж харуулна.
+  useEffect(() => {
+    if (heroImages.length <= 1) return
+    const timer = setInterval(() => {
+      setHeroIndex((i) => (i + 1) % heroImages.length)
+    }, HERO_ROTATE_MS)
+    return () => clearInterval(timer)
+  }, [heroImages.length])
+
   const titleWords = settings.heroTitle.trim().split(/\s+/)
   const titleLead = titleWords.slice(0, -1).join(' ')
   const titleAccent = titleWords[titleWords.length - 1]
@@ -120,12 +138,33 @@ export default function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-sand shadow-[0_20px_60px_rgba(26,26,30,0.10)]">
-              <img
-                src={heroImageSrc}
-                alt="Manuul Gear-ийн бараа"
-                className="w-full h-full object-cover"
-              />
+            <div className="aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-sand shadow-[0_20px_60px_rgba(26,26,30,0.10)] relative">
+              {heroImages.map((src, index) => (
+                <img
+                  key={src + index}
+                  src={src}
+                  alt="Manuul Gear-ийн бараа"
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                    index === heroIndex % heroImages.length ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              ))}
+
+              {heroImages.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                  {heroImages.map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setHeroIndex(index)}
+                      aria-label={`Зураг ${index + 1}`}
+                      className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                        index === heroIndex % heroImages.length ? 'bg-white' : 'bg-white/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
             <div className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-3 bg-white border border-rule rounded-xl px-4 py-3 shadow-[0_10px_30px_rgba(26,26,30,0.08)]">
               <span className="w-2 h-2 rounded-full bg-navy animate-pulse" />

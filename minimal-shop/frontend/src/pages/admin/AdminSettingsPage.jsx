@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Save, Upload, Check } from 'lucide-react'
+import { Loader2, Save, Upload, Check, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../../utils/api'
 import { resolveImageUrl } from '../../utils/image'
 import heroFallback from '../../assets/products/mic-poster.png'
 
+const MAX_HERO_IMAGES = 6
+
 const EMPTY_FORM = {
   heroImage: '',
+  heroImages: [],
   heroEyebrow: '',
   heroTitle: '',
   heroSubtitle: '',
@@ -31,7 +34,16 @@ export default function AdminSettingsPage() {
     async function fetchSettings() {
       try {
         const { data } = await api.get('/settings')
-        if (active) setForm({ ...EMPTY_FORM, ...data.settings })
+        if (!active) return
+        const settings = data.settings
+        // Хуучнаар ганц heroImage л тохируулсан байсан бол шинэ олон зургийн
+        // жагсаалтад шилжүүлж, өмнөх сонголтыг алдахгүй байлгана.
+        const heroImages = settings.heroImages?.length
+          ? settings.heroImages
+          : settings.heroImage
+            ? [settings.heroImage]
+            : []
+        setForm({ ...EMPTY_FORM, ...settings, heroImages })
       } catch {
         if (active) setError('Тохиргоо уншихад алдаа гарлаа.')
       } finally {
@@ -60,12 +72,30 @@ export default function AdminSettingsPage() {
       const { data } = await api.post('/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
-      update(field, data.url)
+      if (field === 'heroImages') {
+        setForm((f) => ({ ...f, heroImages: [...f.heroImages, data.url].slice(0, MAX_HERO_IMAGES) }))
+      } else {
+        update(field, data.url)
+      }
     } catch {
       setError('Зураг хуулахад алдаа гарлаа.')
     } finally {
       setUploading(null)
     }
+  }
+
+  function removeHeroImage(index) {
+    setForm((f) => ({ ...f, heroImages: f.heroImages.filter((_, i) => i !== index) }))
+  }
+
+  function moveHeroImage(index, direction) {
+    setForm((f) => {
+      const next = [...f.heroImages]
+      const target = index + direction
+      if (target < 0 || target >= next.length) return f
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return { ...f, heroImages: next }
+    })
   }
 
   async function handleSubmit(e) {
@@ -103,18 +133,68 @@ export default function AdminSettingsPage() {
       <form onSubmit={handleSubmit} className="space-y-6 bg-white border border-rule rounded-xl p-6">
         <div>
           <label className="text-sm font-medium block mb-1.5">Нүүр хуудасны зураг</label>
-          <div className="aspect-[16/10] w-full max-w-sm rounded-xl overflow-hidden bg-sand mb-3">
-            <img
-              src={form.heroImage ? resolveImageUrl(form.heroImage) : heroFallback}
-              alt=""
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <label className="inline-flex items-center gap-2 text-sm font-medium border border-rule rounded-full px-4 py-2.5 cursor-pointer hover:border-navy">
-            {uploading === 'heroImage' ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-            {uploading === 'heroImage' ? 'Хуулж байна...' : 'Зураг сонгох'}
-            <input type="file" accept="image/*" onChange={(e) => handleImageUpload('heroImage', e)} className="hidden" />
-          </label>
+          <p className="text-xs text-clay mb-3">
+            Хэд хэдэн зураг нэмбэл нүүр хуудсан дээр эргэлдэж (slideshow) харагдана. Дараалал
+            өөрчлөх бол сум ашиглана уу.
+          </p>
+
+          {form.heroImages.length === 0 && (
+            <div className="aspect-[16/10] w-full max-w-sm rounded-xl overflow-hidden bg-sand mb-3">
+              <img src={heroFallback} alt="" className="w-full h-full object-cover" />
+            </div>
+          )}
+
+          {form.heroImages.length > 0 && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3 max-w-lg">
+              {form.heroImages.map((img, index) => (
+                <div
+                  key={img + index}
+                  className="relative aspect-square rounded-lg overflow-hidden bg-sand border border-rule group"
+                >
+                  <img src={resolveImageUrl(img)} alt="" className="w-full h-full object-cover" />
+
+                  <button
+                    type="button"
+                    onClick={() => removeHeroImage(index)}
+                    aria-label="Зураг хасах"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-rust hover:text-white transition-colors"
+                  >
+                    <X size={13} />
+                  </button>
+
+                  <div className="absolute bottom-1.5 right-1.5 flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveHeroImage(index, -1)}
+                      disabled={index === 0}
+                      aria-label="Өмнө нь зөөх"
+                      className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-navy hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                      <ChevronLeft size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveHeroImage(index, 1)}
+                      disabled={index === form.heroImages.length - 1}
+                      aria-label="Дараа нь зөөх"
+                      className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-navy hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                      <ChevronRight size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {form.heroImages.length < MAX_HERO_IMAGES && (
+            <label className="inline-flex items-center gap-2 text-sm font-medium border border-rule rounded-full px-4 py-2.5 cursor-pointer hover:border-navy">
+              {uploading === 'heroImages' ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+              {uploading === 'heroImages' ? 'Хуулж байна...' : 'Зураг нэмэх'}
+              <input type="file" accept="image/*" onChange={(e) => handleImageUpload('heroImages', e)} className="hidden" />
+            </label>
+          )}
+          <p className="text-xs text-clay mt-2">{form.heroImages.length} / {MAX_HERO_IMAGES} зураг</p>
         </div>
 
         <div>
