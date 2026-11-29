@@ -3,6 +3,7 @@ import { ShoppingBag, Images, Film } from 'lucide-react'
 import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
+import StarRating from './StarRating'
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart()
@@ -58,6 +59,12 @@ export default function ProductCard({ product }) {
       </div>
       <div className="p-4 flex flex-col gap-1">
         <p className="text-sm font-medium leading-snug line-clamp-2">{product.name}</p>
+        {product.review_count > 0 && (
+          <div className="flex items-center gap-1">
+            <StarRating value={product.avg_rating} size={11} />
+            <span className="text-xs text-clay">({product.review_count})</span>
+          </div>
+        )}
         <p className="price-tag text-sm text-navy mt-1">{formatPrice(product.price)}</p>
       </div>
     </Link>

@@ -5,6 +5,7 @@ import { resolveImageUrl } from '../utils/image'
 import { CATEGORIES } from '../data/products'
 import { useCart } from '../context/CartContext'
 import { useState } from 'react'
+import StarRating from './StarRating'
 
 export default function FeaturedProductCard({ product }) {
   const { addItem } = useCart()
@@ -57,6 +58,13 @@ export default function FeaturedProductCard({ product }) {
             {product.name}
           </h3>
         </Link>
+
+        {product.review_count > 0 && (
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <StarRating value={product.avg_rating} size={12} />
+            <span className="text-xs text-clay">({product.review_count})</span>
+          </div>
+        )}
 
         <p className="mt-3 text-xs text-clay leading-relaxed line-clamp-3 flex-1">
           {product.description}

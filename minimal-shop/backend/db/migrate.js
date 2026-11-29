@@ -55,9 +55,20 @@ CREATE TABLE IF NOT EXISTS order_items (
   price NUMERIC(12,2) NOT NULL CHECK (price >= 0)
 );
 
+CREATE TABLE IF NOT EXISTS reviews (
+  id SERIAL PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  customer_name VARCHAR(120) NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
 CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_product_id ON reviews(product_id);
 
 -- "CREATE TABLE IF NOT EXISTS" дээрх products хүснэгт нь энэ багана нэмэгдэхээс
 -- өмнө үүссэн байж болзошгүй тул (жишээ нь энэ сан анх migrate хийгдсэн үед) шинэ

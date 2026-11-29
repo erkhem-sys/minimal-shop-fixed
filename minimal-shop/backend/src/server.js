@@ -12,6 +12,7 @@ import orderRoutes from './routes/orderRoutes.js'
 import uploadRoutes from './routes/uploadRoutes.js'
 import settingsRoutes from './routes/settingsRoutes.js'
 import backupRoutes from './routes/backupRoutes.js'
+import reviewRoutes from './routes/reviewRoutes.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 
 dotenv.config()
@@ -96,6 +97,7 @@ app.use('/api/orders', orderRoutes)
 app.use('/api/upload', uploadRoutes)
 app.use('/api/settings', settingsRoutes)
 app.use('/api/backup', backupRoutes)
+app.use('/api/reviews', reviewRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

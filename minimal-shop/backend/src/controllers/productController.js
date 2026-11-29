@@ -32,32 +32,38 @@ function sanitizeImageList(value) {
 export async function getProducts(req, res) {
   const { category, search, sort, featured } = req.query
 
-  let query = `SELECT id, name, description, price, category, stock, created_date, video, is_featured,
-    COALESCE(NULLIF(image_thumb, ''), image) AS image,
-    COALESCE(array_length(images, 1), 0) AS image_count
-    FROM products WHERE 1=1`
+  let query = `SELECT p.id, p.name, p.description, p.price, p.category, p.stock, p.created_date, p.video, p.is_featured,
+    COALESCE(NULLIF(p.image_thumb, ''), p.image) AS image,
+    COALESCE(array_length(p.images, 1), 0) AS image_count,
+    COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
+    COUNT(r.id)::int AS review_count
+    FROM products p
+    LEFT JOIN reviews r ON r.product_id = p.id
+    WHERE 1=1`
   const params = []
 
   if (category) {
     params.push(category)
-    query += ` AND category = $${params.length}`
+    query += ` AND p.category = $${params.length}`
   }
 
   if (search) {
     params.push(`%${search}%`)
-    query += ` AND (name ILIKE $${params.length} OR description ILIKE $${params.length})`
+    query += ` AND (p.name ILIKE $${params.length} OR p.description ILIKE $${params.length})`
   }
 
   if (featured === 'true') {
-    query += ' AND is_featured = true'
+    query += ' AND p.is_featured = true'
   }
 
+  query += ' GROUP BY p.id'
+
   if (sort === 'price-asc') {
-    query += ' ORDER BY price ASC'
+    query += ' ORDER BY p.price ASC'
   } else if (sort === 'price-desc') {
-    query += ' ORDER BY price DESC'
+    query += ' ORDER BY p.price DESC'
   } else {
-    query += ' ORDER BY created_date DESC'
+    query += ' ORDER BY p.created_date DESC'
   }
 
   const result = await pool.query(query, params)
@@ -66,7 +72,16 @@ export async function getProducts(req, res) {
 
 export async function getProductById(req, res) {
   const { id } = req.params
-  const result = await pool.query('SELECT * FROM products WHERE id = $1', [id])
+  const result = await pool.query(
+    `SELECT p.*,
+      COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
+      COUNT(r.id)::int AS review_count
+     FROM products p
+     LEFT JOIN reviews r ON r.product_id = p.id
+     WHERE p.id = $1
+     GROUP BY p.id`,
+    [id]
+  )
 
   if (result.rows.length === 0) {
     return res.status(404).json({ message: 'Бараа олдсонгүй.' })

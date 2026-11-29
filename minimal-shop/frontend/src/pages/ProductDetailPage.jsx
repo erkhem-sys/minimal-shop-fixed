@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2 } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
-import { formatPrice } from '../utils/format'
+import { formatPrice, formatDate } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { getEmbeddableVideoUrl } from '../utils/video'
 import { SHIPPING_FEE } from '../utils/constants'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 import FeaturedProductCard from '../components/FeaturedProductCard'
+import StarRating from '../components/StarRating'
 
 const RELATED_COUNT = 2
 
@@ -16,6 +18,7 @@ export default function ProductDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { addItem } = useCart()
+  const { user, isAdmin } = useAuth()
 
   const [product, setProduct] = useState(null)
   const [related, setRelated] = useState([])
@@ -27,6 +30,11 @@ export default function ProductDetailPage() {
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
 
+  const [reviews, setReviews] = useState([])
+  const [reviewForm, setReviewForm] = useState({ rating: 0, comment: '', customerName: '' })
+  const [submittingReview, setSubmittingReview] = useState(false)
+  const [reviewError, setReviewError] = useState(null)
+
   // Бараа болон төстэй бараануудыг API-аас татна.
   useEffect(() => {
     let active = true
@@ -37,11 +45,21 @@ export default function ProductDetailPage() {
       setNotFound(false)
       setQuantity(1)
       setActiveImage(0)
+      setReviews([])
+      setReviewForm({ rating: 0, comment: '', customerName: '' })
+      setReviewError(null)
 
       try {
         const { data } = await api.get(`/products/${id}`)
         if (!active) return
         setProduct(data.product)
+
+        api
+          .get(`/products/${id}/reviews`)
+          .then(({ data: reviewData }) => {
+            if (active) setReviews(reviewData.reviews || [])
+          })
+          .catch(() => {})
 
         // Эхлээд ижил ангиллын бараагаар, дутуу бол бусад бараагаар нөхнө.
         const categoryRes = await api.get('/products', {
@@ -129,6 +147,45 @@ export default function ProductDetailPage() {
     navigate('/cart')
   }
 
+  async function handleSubmitReview(e) {
+    e.preventDefault()
+    setReviewError(null)
+
+    if (reviewForm.rating < 1) {
+      setReviewError('Од үнэлгээгээ сонгоно уу.')
+      return
+    }
+    if (!user && !reviewForm.customerName.trim()) {
+      setReviewError('Нэрээ оруулна уу.')
+      return
+    }
+
+    setSubmittingReview(true)
+    try {
+      const { data } = await api.post(`/products/${id}/reviews`, {
+        rating: reviewForm.rating,
+        comment: reviewForm.comment.trim(),
+        customerName: reviewForm.customerName.trim(),
+      })
+      setReviews((prev) => [data.review, ...prev])
+      setReviewForm({ rating: 0, comment: '', customerName: '' })
+    } catch (err) {
+      setReviewError(err.response?.data?.message || 'Сэтгэгдэл илгээхэд алдаа гарлаа.')
+    } finally {
+      setSubmittingReview(false)
+    }
+  }
+
+  async function handleDeleteReview(reviewId) {
+    if (!window.confirm('Энэ сэтгэгдлийг устгахдаа итгэлтэй байна уу?')) return
+    try {
+      await api.delete(`/reviews/${reviewId}`)
+      setReviews((prev) => prev.filter((r) => r.id !== reviewId))
+    } catch {
+      window.alert('Устгахад алдаа гарлаа.')
+    }
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-8 py-10">
       {/* Breadcrumb */}
@@ -203,6 +260,15 @@ export default function ProductDetailPage() {
             {product.name}
           </h1>
 
+          {product.review_count > 0 && (
+            <div className="flex items-center gap-2 mt-3">
+              <StarRating value={product.avg_rating} size={15} />
+              <span className="text-sm text-clay">
+                {product.avg_rating} ({product.review_count} сэтгэгдэл)
+              </span>
+            </div>
+          )}
+
           <p className="price-tag text-2xl text-navy mt-5">{formatPrice(product.price)}</p>
           <p className="text-xs text-clay mt-1">+ Хүргэлт {formatPrice(SHIPPING_FEE)}</p>
 
@@ -255,6 +321,81 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Reviews */}
+      <section className="mt-20 max-w-2xl">
+        <p className="eyebrow mb-3"><span className="eyebrow-dot" />Сэтгэгдэл</p>
+        <h2 className="font-display font-bold text-xl md:text-2xl mb-8 uppercase">
+          Хэрэглэгчийн сэтгэгдэл {reviews.length > 0 && `(${reviews.length})`}
+        </h2>
+
+        <form onSubmit={handleSubmitReview} className="border border-rule rounded-xl p-5 mb-8 space-y-4">
+          <div>
+            <p className="text-sm font-medium mb-1.5">Таны үнэлгээ</p>
+            <StarRating
+              value={reviewForm.rating}
+              size={22}
+              interactive
+              onChange={(n) => setReviewForm((f) => ({ ...f, rating: n }))}
+            />
+          </div>
+
+          {!user && (
+            <input
+              type="text"
+              value={reviewForm.customerName}
+              onChange={(e) => setReviewForm((f) => ({ ...f, customerName: e.target.value }))}
+              placeholder="Таны нэр"
+              className="input-field"
+            />
+          )}
+
+          <textarea
+            value={reviewForm.comment}
+            onChange={(e) => setReviewForm((f) => ({ ...f, comment: e.target.value }))}
+            placeholder="Сэтгэгдлээ бичнэ үү (заавал биш)"
+            rows={3}
+            className="input-field resize-none"
+          />
+
+          {reviewError && <p className="text-sm text-rust">{reviewError}</p>}
+
+          <button type="submit" disabled={submittingReview} className="btn-primary">
+            {submittingReview ? <Loader2 size={15} className="animate-spin" /> : null}
+            {submittingReview ? 'Илгээж байна...' : 'Сэтгэгдэл илгээх'}
+          </button>
+        </form>
+
+        {reviews.length === 0 ? (
+          <p className="text-sm text-clay">Одоогоор сэтгэгдэл алга байна. Эхнийх нь та байгаарай!</p>
+        ) : (
+          <ul className="space-y-5">
+            {reviews.map((review) => (
+              <li key={review.id} className="border-b hairline border-solid pb-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">{review.customer_name}</span>
+                      <StarRating value={review.rating} size={12} />
+                    </div>
+                    <p className="text-xs text-clay mt-0.5">{formatDate(review.created_at)}</p>
+                  </div>
+                  {isAdmin && (
+                    <button
+                      onClick={() => handleDeleteReview(review.id)}
+                      aria-label="Устгах"
+                      className="text-rust hover:bg-rust-light rounded-lg p-1.5"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+                {review.comment && <p className="text-sm text-clay mt-2 leading-relaxed">{review.comment}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Related products */}
       {related.length > 0 && (

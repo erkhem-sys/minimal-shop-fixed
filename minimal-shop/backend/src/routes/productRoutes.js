@@ -6,7 +6,8 @@ import {
   updateProduct,
   deleteProduct,
 } from '../controllers/productController.js'
-import { authenticate, requireAdmin } from '../middleware/auth.js'
+import { getProductReviews, createReview } from '../controllers/reviewController.js'
+import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
 const router = express.Router()
@@ -19,6 +20,10 @@ const parseLargeJson = express.json({ limit: '20mb' })
 // Нийтэд нээлттэй
 router.get('/', asyncHandler(getProducts))
 router.get('/:id', asyncHandler(getProductById))
+
+// Сэтгэгдэл — жагсаалт нийтэд нээлттэй, бичихэд нэвтрэх заавал биш (зочин нэрээ бичиж болно)
+router.get('/:productId/reviews', asyncHandler(getProductReviews))
+router.post('/:productId/reviews', optionalAuthenticate, express.json({ limit: '50kb' }), asyncHandler(createReview))
 
 // Зөвхөн админ
 router.post('/', authenticate, requireAdmin, parseLargeJson, asyncHandler(createProduct))
