@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Facebook, MessageCircle, Mail, MapPin, Phone } from 'lucide-react'
-import logoIcon from '../assets/logo-icon.png'
+import ManulMark from './ManulMark'
 
 export default function Footer() {
   return (
@@ -9,10 +9,10 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5 mb-4">
-              <img src={logoIcon} alt="Минимал" className="w-9 h-9" />
+              <ManulMark className="w-9 h-9" />
               <span className="leading-tight">
-                <span className="block font-display font-bold text-sm">МИНИМАЛ</span>
-                <span className="block text-[9px] font-medium tracking-widest text-clay">ХЭРЭГЛЭЭ ШОП</span>
+                <span className="block font-display font-bold text-sm">MANUUL</span>
+                <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>
               </span>
             </div>
             <p className="text-sm text-clay max-w-xs leading-relaxed">
@@ -87,7 +87,7 @@ export default function Footer() {
 
         <div className="border-t hairline border-solid mt-12 pt-6 flex flex-col sm:flex-row
           justify-between items-center gap-3 text-xs text-clay">
-          <p>© 2026 Минимал Хэрэглээ Шоп. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p>© 2026 Manuul Gear. Бүх эрх хуулиар хамгаалагдсан.</p>
                  </div>
       </div>
     </footer>

@@ -14,11 +14,11 @@ ${resetUrl}
 Хэрэв та энэ хүсэлтийг илгээгээгүй бол энэ имэйлийг үл тоомсорлож болно — таны нууц үг өөрчлөгдөхгүй.
 
 Хүндэтгэсэн,
-Минимал Хэрэглээ Шоп`
+Manuul Gear`
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Минимал Хэрэглээ Шоп <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: user.email,
       subject: 'Нууц үг сэргээх хүсэлт',
       text: body,

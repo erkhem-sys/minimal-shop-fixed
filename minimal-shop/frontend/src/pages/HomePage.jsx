@@ -123,7 +123,7 @@ export default function HomePage() {
             <div className="aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-sand shadow-[0_20px_60px_rgba(26,26,30,0.10)]">
               <img
                 src={heroImageSrc}
-                alt="Минимал Хэрэглээ Шопын бараа"
+                alt="Manuul Gear-ийн бараа"
                 className="w-full h-full object-cover"
               />
             </div>

@@ -38,7 +38,7 @@ ${itemsText}
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Минимал Хэрэглээ Шоп <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: process.env.NOTIFY_EMAIL,
       subject: `Шинэ захиалга #${order.id} — ${formatMNT(order.total)}`,
       text: body,
@@ -77,11 +77,11 @@ ${itemsText}
 Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал 80701907 дугаар руу залгаарай.
 
 Хүндэтгэсэн,
-Минимал Хэрэглээ Шоп`
+Manuul Gear`
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Минимал Хэрэглээ Шоп <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: order.customer_email,
       subject: `Таны захиалга #${order.id} хүлээн авагдлаа`,
       text: body,
@@ -109,7 +109,7 @@ ${itemsText}
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Минимал Хэрэглээ Шоп <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: process.env.NOTIFY_EMAIL,
       subject: `Барааны үлдэгдэл бага байна (${products.length} бараа)`,
       text: body,

@@ -4,7 +4,7 @@ import { Search, ShoppingBag, User, Menu, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../data/products'
-import logoIcon from '../assets/logo-icon.png'
+import ManulMark from './ManulMark'
 
 export default function Header() {
   const { itemCount } = useCart()
@@ -26,10 +26,10 @@ export default function Header() {
       <div className="max-w-6xl mx-auto px-5 md:px-8">
         <div className="flex items-center justify-between h-20 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <img src={logoIcon} alt="Минимал" className="w-9 h-9" />
+            <ManulMark className="w-9 h-9" />
             <span className="leading-tight">
-              <span className="block font-display font-bold text-sm tracking-tight">МИНИМАЛ</span>
-              <span className="block text-[9px] font-medium tracking-widest text-clay">ХЭРЭГЛЭЭ ШОП</span>
+              <span className="block font-display font-bold text-sm tracking-tight">MANUUL</span>
+              <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>
             </span>
           </Link>
 
