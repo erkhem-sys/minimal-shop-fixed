@@ -7,6 +7,7 @@ import {
   deleteProduct,
 } from '../controllers/productController.js'
 import { getProductReviews, createReview } from '../controllers/reviewController.js'
+import { serveProductImage } from '../controllers/feedController.js'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
@@ -20,6 +21,7 @@ const parseLargeJson = express.json({ limit: '20mb' })
 // Нийтэд нээлттэй
 router.get('/', asyncHandler(getProducts))
 router.get('/:id', asyncHandler(getProductById))
+router.get('/:id/image', asyncHandler(serveProductImage))
 
 // Сэтгэгдэл — жагсаалт нийтэд нээлттэй, бичихэд нэвтрэх заавал биш (зочин нэрээ бичиж болно)
 router.get('/:productId/reviews', asyncHandler(getProductReviews))
