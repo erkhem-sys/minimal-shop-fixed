@@ -54,10 +54,12 @@ async function seed() {
       ['Админ', '80701907', adminEmail, hashedPassword]
     )
 
-    // Бараанууд
-    for (const p of PRODUCTS) {
-      const existing = await client.query('SELECT id FROM products WHERE name = $1', [p.name])
-      if (existing.rows.length === 0) {
+    // Бараанууд — зөвхөн сан бүрэн хоосон (анхны удаа) үед л нэмнэ. Нэрээр нь
+    // шалгадаг байсан хуучин логик нь admin устгасан барааг deploy бүрд буцаан
+    // нэмдэг асуудал үүсгэж байсан тул (seed script нь деплой бүрд ажилладаг).
+    const productCount = await client.query('SELECT COUNT(*) FROM products')
+    if (Number(productCount.rows[0].count) === 0) {
+      for (const p of PRODUCTS) {
         await client.query(
           `INSERT INTO products (name, description, price, image, category, stock)
            VALUES ($1, $2, $3, $4, $5, $6)`,
