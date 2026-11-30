@@ -31,13 +31,27 @@ function maxLengthFor(key) {
   return 200
 }
 
-// Нүүр хуудсанд эргэлдэж харагдах зургийн жагсаалт. Массив биш бол null буцааж
-// алдаа мэдэгдэнэ; хоосон утгуудыг хасаж, дээд тал нь MAX_HERO_IMAGES ширхэгээр хязгаарлана.
+// Нүүр хуудсанд эргэлдэж харагдах зургийн жагсаалт — зураг тус бүр заавал биш
+// холбогдсон барааны ID-тай байж болно (дарахад шууд тэр бараа руу орно).
+// Хуучин өгөгдөл (зөвхөн зурган string-үүдийн массив) байж болзошгүй тул
+// хоёр хэлбэрийг аль алиныг нь зөвшөөрнө. Массив биш бол null буцааж алдаа
+// мэдэгдэнэ; хоосон утгуудыг хасаж, дээд тал нь MAX_HERO_IMAGES ширхэгээр хязгаарлана.
 function sanitizeHeroImages(value) {
   if (!Array.isArray(value)) return null
   return value
-    .filter((v) => typeof v === 'string')
-    .map((v) => v.trim().slice(0, MAX_IMAGE_VALUE_LENGTH))
+    .map((item) => {
+      if (typeof item === 'string') {
+        const image = item.trim().slice(0, MAX_IMAGE_VALUE_LENGTH)
+        return image ? { image, productId: null } : null
+      }
+      if (item && typeof item === 'object' && typeof item.image === 'string') {
+        const image = item.image.trim().slice(0, MAX_IMAGE_VALUE_LENGTH)
+        if (!image) return null
+        const productId = Number.isInteger(item.productId) ? item.productId : null
+        return { image, productId }
+      }
+      return null
+    })
     .filter(Boolean)
     .slice(0, MAX_HERO_IMAGES)
 }
@@ -50,7 +64,14 @@ async function loadSettings() {
     if (row.key === 'heroImages') {
       try {
         const parsed = JSON.parse(row.value)
-        if (Array.isArray(parsed)) settings.heroImages = parsed
+        if (Array.isArray(parsed)) {
+          // Хуучин формат (зөвхөн string-үүдийн массив) байсан бол шинэ
+          // {image, productId} хэлбэрт хөрвүүлнэ — одоо байгаа зургуудыг
+          // алдахгүй байлгахын тулд.
+          settings.heroImages = parsed.map((item) =>
+            typeof item === 'string' ? { image: item, productId: null } : item
+          )
+        }
       } catch {
         // хуучин/буруу утга бол анхны хоосон жагсаалт хэвээр үлдэнэ
       }

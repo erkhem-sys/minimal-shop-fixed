@@ -24,6 +24,7 @@ const EMPTY_FORM = {
 
 export default function AdminSettingsPage() {
   const [form, setForm] = useState(EMPTY_FORM)
+  const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(null)
@@ -34,17 +35,18 @@ export default function AdminSettingsPage() {
     let active = true
     async function fetchSettings() {
       try {
-        const { data } = await api.get('/settings')
+        const [settingsRes, productsRes] = await Promise.all([api.get('/settings'), api.get('/products')])
         if (!active) return
-        const settings = data.settings
+        const settings = settingsRes.data.settings
         // Хуучнаар ганц heroImage л тохируулсан байсан бол шинэ олон зургийн
         // жагсаалтад шилжүүлж, өмнөх сонголтыг алдахгүй байлгана.
         const heroImages = settings.heroImages?.length
           ? settings.heroImages
           : settings.heroImage
-            ? [settings.heroImage]
+            ? [{ image: settings.heroImage, productId: null }]
             : []
         setForm({ ...EMPTY_FORM, ...settings, heroImages })
+        setProducts(productsRes.data.products || [])
       } catch {
         if (active) setError('Тохиргоо уншихад алдаа гарлаа.')
       } finally {
@@ -74,7 +76,10 @@ export default function AdminSettingsPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       if (field === 'heroImages') {
-        setForm((f) => ({ ...f, heroImages: [...f.heroImages, data.url].slice(0, MAX_HERO_IMAGES) }))
+        setForm((f) => ({
+          ...f,
+          heroImages: [...f.heroImages, { image: data.url, productId: null }].slice(0, MAX_HERO_IMAGES),
+        }))
       } else {
         update(field, data.url)
       }
@@ -87,6 +92,14 @@ export default function AdminSettingsPage() {
 
   function removeHeroImage(index) {
     setForm((f) => ({ ...f, heroImages: f.heroImages.filter((_, i) => i !== index) }))
+  }
+
+  function setHeroImageProduct(index, productId) {
+    setForm((f) => {
+      const next = [...f.heroImages]
+      next[index] = { ...next[index], productId: productId ? Number(productId) : null }
+      return { ...f, heroImages: next }
+    })
   }
 
   function moveHeroImage(index, direction) {
@@ -164,8 +177,9 @@ export default function AdminSettingsPage() {
         <div className="border-t hairline border-solid pt-6">
           <label className="text-sm font-medium block mb-1.5">Нүүр хуудасны зураг</label>
           <p className="text-xs text-clay mb-3">
-            Хэд хэдэн зураг нэмбэл нүүр хуудсан дээр эргэлдэж (slideshow) харагдана. Дараалал
-            өөрчлөх бол сум ашиглана уу.
+            Хэд хэдэн зураг нэмбэл нүүр хуудсан дээр эргэлдэж (slideshow) харагдана. Зураг бүрийг
+            тодорхой бараатай холбож болно — хэрэглэгч тэр зураг дээр дарахад шууд тухайн бараа
+            руу орно. Дараалал өөрчлөх бол сум ашиглана уу.
           </p>
 
           {form.heroImages.length === 0 && (
@@ -175,41 +189,50 @@ export default function AdminSettingsPage() {
           )}
 
           {form.heroImages.length > 0 && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3 max-w-lg">
-              {form.heroImages.map((img, index) => (
-                <div
-                  key={img + index}
-                  className="relative aspect-square rounded-lg overflow-hidden bg-sand border border-rule group"
-                >
-                  <img src={resolveImageUrl(img)} alt="" className="w-full h-full object-cover" />
+            <div className="space-y-3 mb-3">
+              {form.heroImages.map((slide, index) => (
+                <div key={slide.image + index} className="flex items-center gap-3 border border-rule rounded-lg p-2.5">
+                  <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-sand shrink-0">
+                    <img src={resolveImageUrl(slide.image)} alt="" className="w-full h-full object-cover" />
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => removeHeroImage(index)}
-                    aria-label="Зураг хасах"
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-rust hover:text-white transition-colors"
+                  <select
+                    value={slide.productId || ''}
+                    onChange={(e) => setHeroImageProduct(index, e.target.value)}
+                    className="input-field flex-1 text-sm"
                   >
-                    <X size={13} />
-                  </button>
+                    <option value="">Бараатай холбохгүй</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
+                    ))}
+                  </select>
 
-                  <div className="absolute bottom-1.5 right-1.5 flex gap-1">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => moveHeroImage(index, -1)}
                       disabled={index === 0}
                       aria-label="Өмнө нь зөөх"
-                      className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-navy hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:bg-sand disabled:opacity-30 disabled:pointer-events-none"
                     >
-                      <ChevronLeft size={13} />
+                      <ChevronLeft size={15} />
                     </button>
                     <button
                       type="button"
                       onClick={() => moveHeroImage(index, 1)}
                       disabled={index === form.heroImages.length - 1}
                       aria-label="Дараа нь зөөх"
-                      className="w-6 h-6 rounded-full bg-white/90 flex items-center justify-center text-ink hover:bg-navy hover:text-white transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:bg-sand disabled:opacity-30 disabled:pointer-events-none"
                     >
-                      <ChevronRight size={13} />
+                      <ChevronRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeHeroImage(index)}
+                      aria-label="Зураг хасах"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-rust hover:bg-rust-light"
+                    >
+                      <X size={15} />
                     </button>
                   </div>
                 </div>

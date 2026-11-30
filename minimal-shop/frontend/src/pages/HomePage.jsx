@@ -66,20 +66,20 @@ export default function HomePage() {
     }
   }, [])
 
-  const heroImages = settings.heroImages?.length
-    ? settings.heroImages.map(resolveImageUrl)
+  const heroSlides = settings.heroImages?.length
+    ? settings.heroImages.map((slide) => ({ src: resolveImageUrl(slide.image), productId: slide.productId || null }))
     : settings.heroImage
-      ? [resolveImageUrl(settings.heroImage)]
-      : [heroFallback]
+      ? [{ src: resolveImageUrl(settings.heroImage), productId: null }]
+      : [{ src: heroFallback, productId: null }]
 
   // Хэд хэдэн зураг байвал тогтмол хугацаанд ээлжлэн сольж харуулна.
   useEffect(() => {
-    if (heroImages.length <= 1) return
+    if (heroSlides.length <= 1) return
     const timer = setInterval(() => {
-      setHeroIndex((i) => (i + 1) % heroImages.length)
+      setHeroIndex((i) => (i + 1) % heroSlides.length)
     }, HERO_ROTATE_MS)
     return () => clearInterval(timer)
-  }, [heroImages.length])
+  }, [heroSlides.length])
 
   const titleWords = settings.heroTitle.trim().split(/\s+/)
   const titleLead = titleWords.slice(0, -1).join(' ')
@@ -139,27 +139,54 @@ export default function HomePage() {
 
           <div className="relative">
             <div className="aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-sand shadow-[0_20px_60px_rgba(26,26,30,0.10)] relative">
-              {heroImages.map((src, index) => (
-                <img
-                  key={src + index}
-                  src={src}
-                  alt="Manuul Gear-ийн бараа"
-                  className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ${
-                    index === heroIndex % heroImages.length ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-              ))}
+              {heroSlides.map((slide, index) => {
+                const isActive = index === heroIndex % heroSlides.length
+                const image = (
+                  <img
+                    src={slide.src}
+                    alt="Manuul Gear-ийн бараа"
+                    className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                )
 
-              {heroImages.length > 1 && (
+                if (!slide.productId) {
+                  return (
+                    <div key={slide.src + index} className={`absolute inset-0 ${isActive ? '' : 'pointer-events-none'}`}>
+                      {image}
+                    </div>
+                  )
+                }
+
+                return (
+                  <Link
+                    key={slide.src + index}
+                    to={`/products/${slide.productId}`}
+                    className={`absolute inset-0 group ${isActive ? '' : 'pointer-events-none'}`}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                  >
+                    {image}
+                    {isActive && (
+                      <span className="absolute bottom-4 right-4 bg-white/90 text-ink text-xs font-medium px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        Бараа үзэх →
+                      </span>
+                    )}
+                  </Link>
+                )
+              })}
+
+              {heroSlides.length > 1 && (
                 <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                  {heroImages.map((_, index) => (
+                  {heroSlides.map((_, index) => (
                     <button
                       key={index}
                       type="button"
                       onClick={() => setHeroIndex(index)}
                       aria-label={`Зураг ${index + 1}`}
                       className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                        index === heroIndex % heroImages.length ? 'bg-white' : 'bg-white/50'
+                        index === heroIndex % heroSlides.length ? 'bg-white' : 'bg-white/50'
                       }`}
                     />
                   ))}
