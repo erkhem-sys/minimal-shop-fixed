@@ -67,6 +67,15 @@ export async function getSettings(req, res) {
   res.json({ settings })
 }
 
+// Header/Footer/AdminLayout бараг БҮХ хуудсан дээр лого харуулахын тулд энэ
+// route-ыг дуудна. Иймд зөвхөн logoImage-ийг нь ганцаарчлан буцаана — бусад
+// тохиргоо (hero carousel-ийн хэд хэдэн зураг г.м.) том байж болдог тул бүх
+// хуудас ачаалах бүрт тэдгээрийг дамжуулбал сайтыг дэмий удаашруулна.
+export async function getLogoSetting(req, res) {
+  const result = await pool.query("SELECT value FROM settings WHERE key = 'logoImage'")
+  res.json({ logoImage: result.rows[0]?.value || '' })
+}
+
 export async function updateSettings(req, res) {
   const updates = []
 

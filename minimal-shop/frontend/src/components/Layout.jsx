@@ -10,9 +10,9 @@ export default function Layout() {
   useEffect(() => {
     let active = true
     api
-      .get('/settings')
+      .get('/settings/logo')
       .then(({ data }) => {
-        if (active && data.settings?.logoImage) setLogoImage(data.settings.logoImage)
+        if (active && data.logoImage) setLogoImage(data.logoImage)
       })
       .catch(() => {})
     return () => {
