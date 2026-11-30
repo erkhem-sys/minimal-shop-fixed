@@ -18,12 +18,16 @@ export async function resizeImageDataUri(dataUri, { maxWidth, quality }) {
   return `data:image/jpeg;base64,${outputBuffer.toString('base64')}`
 }
 
-// Дэлгэрэнгүй/hero/QR зурагт зориулсан хэмжээ — эрчимтэй боловч чанар мэдэгдэхүйц алдагдахгүй.
+// Дэлгэрэнгүй/hero/QR зурагт зориулсан хэмжээ. Энэ хувилбар нэг хуудсанд ганц л удаа
+// ачаалагддаг (жагсаалтын адил барааны тоогоор үржигддэггүй) тул чанарыг арай өндөр
+// байлгаж болно.
 export function resizeDetailImage(dataUri) {
-  return resizeImageDataUri(dataUri, { maxWidth: 1100, quality: 78 })
+  return resizeImageDataUri(dataUri, { maxWidth: 1400, quality: 86 })
 }
 
-// Барааны жагсаалт (нүүр хуудас, "Бүх бараа") дээрх жижиг карт зурагт зориулсан hэмжээ.
+// Барааны жагсаалт (нүүр хуудас, "Бүх бараа") дээрх жижиг карт зурагт зориулсан hэмжээ —
+// энэ нь нэг дор олон бараагаар үржигддэг тул өндөр чанар авахгүй, гэхдээ арай
+// тодруулсан (өмнөх 360px/62%-аас арай дээшлүүлсэн).
 export function resizeThumbImage(dataUri) {
-  return resizeImageDataUri(dataUri, { maxWidth: 360, quality: 62 })
+  return resizeImageDataUri(dataUri, { maxWidth: 420, quality: 68 })
 }
