@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { Package, ClipboardList, TrendingUp, AlertTriangle, Loader2 } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
+import RevenueChart from '../../components/admin/RevenueChart'
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null)
+  const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -18,12 +20,13 @@ export default function AdminDashboardPage() {
         ])
         if (!active) return
         const products = productsRes.data.products || []
-        const orders = ordersRes.data.orders || []
-        const revenue = orders.reduce((sum, o) => sum + Number(o.total), 0)
+        const fetchedOrders = ordersRes.data.orders || []
+        const revenue = fetchedOrders.reduce((sum, o) => sum + Number(o.total), 0)
         const lowStock = products.filter((p) => p.stock <= 5)
+        setOrders(fetchedOrders)
         setStats({
           productCount: products.length,
-          orderCount: orders.length,
+          orderCount: fetchedOrders.length,
           revenue,
           lowStock,
         })
@@ -67,6 +70,10 @@ export default function AdminDashboardPage() {
           <p className="price-tag text-2xl font-bold">{formatPrice(stats.revenue)}</p>
           <p className="text-sm text-clay">Нийт орлого</p>
         </div>
+      </div>
+
+      <div className="mb-10">
+        <RevenueChart orders={orders} />
       </div>
 
       {stats.lowStock.length > 0 && (

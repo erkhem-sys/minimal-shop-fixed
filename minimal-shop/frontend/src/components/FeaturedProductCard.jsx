@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Check, Phone, ShoppingBag, Images, Film } from 'lucide-react'
-import { formatPrice } from '../utils/format'
+import { formatPrice, isNewProduct } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { CATEGORIES } from '../data/products'
 import { useCart } from '../context/CartContext'
@@ -13,6 +13,7 @@ export default function FeaturedProductCard({ product }) {
   const outOfStock = product.stock <= 0
   const categoryName = CATEGORIES.find((c) => c.id === product.category)?.name
   const extraImageCount = (product.image_count || 0) - 1
+  const isNew = isNewProduct(product.created_date)
 
   function handleAddToCart() {
     if (outOfStock) return
@@ -42,6 +43,12 @@ export default function FeaturedProductCard({ product }) {
               </span>
             )}
           </div>
+        )}
+
+        {isNew && !outOfStock && (
+          <span className="absolute top-3 right-3 rounded-full bg-navy text-white text-[10px] font-semibold px-2.5 py-1">
+            Шинэ
+          </span>
         )}
       </Link>
 

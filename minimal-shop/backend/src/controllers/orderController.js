@@ -175,6 +175,46 @@ export async function getOrders(req, res) {
   res.json({ orders: ordersWithItems })
 }
 
+// Зочин (акаунтгүй) хэрэглэгч захиалгынхаа дугаар + захиалга өгөхдөө ашигласан
+// утасны дугаараараа захиалгынхаа төлөвийг шалгах боломж. Нэвтрэх шаардлагагүй
+// тул аюулгүй байдлын үүднээс зөвхөн дугаар+утас ХОЁУЛАА таарсан үед л дэлгэрэнгүй
+// мэдээлэл буцаана (аль нь буруугаас үл хамааран ижил ерөнхий алдааны мессеж).
+export async function trackOrder(req, res) {
+  const { id, phone } = req.query
+
+  if (!id || !phone || !/^\d+$/.test(String(id))) {
+    return res.status(400).json({ message: 'Захиалгын дугаар болон утасны дугаараа оруулна уу.' })
+  }
+
+  const orderResult = await pool.query('SELECT * FROM orders WHERE id = $1', [id])
+  const order = orderResult.rows[0]
+
+  const normalizedInput = String(phone).replace(/\D/g, '')
+  const normalizedStored = order ? String(order.customer_phone).replace(/\D/g, '') : ''
+
+  if (!order || !normalizedInput || normalizedStored !== normalizedInput) {
+    return res.status(404).json({ message: 'Захиалга олдсонгүй. Дугаар, утасны дугаараа шалгана уу.' })
+  }
+
+  const itemsResult = await pool.query('SELECT * FROM order_items WHERE order_id = $1', [id])
+
+  res.json({
+    order: {
+      id: order.id,
+      customer_name: order.customer_name,
+      customer_district: order.customer_district,
+      customer_address: order.customer_address,
+      delivery_method: order.delivery_method,
+      payment_method: order.payment_method,
+      status: order.status,
+      is_paid: order.is_paid,
+      total: order.total,
+      created_at: order.created_at,
+      items: itemsResult.rows,
+    },
+  })
+}
+
 export async function getOrderById(req, res) {
   const { id } = req.params
   const orderResult = await pool.query('SELECT * FROM orders WHERE id = $1', [id])

@@ -5,6 +5,7 @@ import {
   getOrderById,
   updateOrderStatus,
   deleteOrder,
+  trackOrder,
 } from '../controllers/orderController.js'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -19,6 +20,11 @@ router.post('/', optionalAuthenticate, asyncHandler(createOrder))
 
 // Захиалгын жагсаалт харахын тулд нэвтэрсэн байх ёстой (өөрийнхөө захиалгыг харна, админ бол бүгдийг)
 router.get('/', authenticate, asyncHandler(getOrders))
+
+// Зочин захиалгаа дугаар + утасны дугаараараа хянах — нэвтрэх шаардлагагүй.
+// "/:id"-ээс ӨМНӨ бүртгэгдсэн байх ёстой, эс бөгөөс "track" гэдгийг id гэж уншина.
+router.get('/track', asyncHandler(trackOrder))
+
 router.get('/:id', authenticate, asyncHandler(getOrderById))
 
 // Захиалгын төлөв шинэчлэх, устгах — зөвхөн админ

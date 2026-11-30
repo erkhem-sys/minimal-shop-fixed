@@ -33,6 +33,7 @@ export default function Footer({ logoImage }) {
               <li><Link to="/products?category=home" className="hover:text-navy transition-colors">Гэр ахуй</Link></li>
               <li><Link to="/products?category=electronics" className="hover:text-navy transition-colors">Цахилгаан хэрэгсэл</Link></li>
               <li><Link to="/products?category=accessories" className="hover:text-navy transition-colors">Дагалдах хэрэгсэл</Link></li>
+              <li><Link to="/track-order" className="hover:text-navy transition-colors">Захиалга хянах</Link></li>
             </ul>
           </div>
 

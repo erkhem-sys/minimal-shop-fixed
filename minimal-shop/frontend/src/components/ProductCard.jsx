@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ShoppingBag, Images, Film } from 'lucide-react'
-import { formatPrice } from '../utils/format'
+import { formatPrice, isNewProduct } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
@@ -9,6 +9,7 @@ export default function ProductCard({ product }) {
   const { addItem } = useCart()
   const outOfStock = product.stock <= 0
   const extraImageCount = (product.image_count || 0) - 1
+  const isNew = isNewProduct(product.created_date)
 
   function handleQuickAdd(e) {
     e.preventDefault()
@@ -29,6 +30,12 @@ export default function ProductCard({ product }) {
           <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
             <span className="text-xs font-semibold text-clay uppercase tracking-wide">Дууссан</span>
           </div>
+        )}
+
+        {isNew && !outOfStock && (
+          <span className="absolute top-3 right-3 rounded-full bg-navy text-white text-[10px] font-semibold px-2.5 py-1">
+            Шинэ
+          </span>
         )}
 
         {(extraImageCount > 0 || product.video) && (
