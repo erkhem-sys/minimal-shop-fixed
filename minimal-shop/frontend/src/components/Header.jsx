@@ -58,6 +58,9 @@ export default function Header({ logoImage }) {
             <Link to="/contact" className="hover:text-navy transition-colors">
               Холбоо барих
             </Link>
+            <Link to="/track-order" className="hover:text-navy transition-colors">
+              Захиалга хянах
+            </Link>
           </nav>
 
           {/* Right side — search, cart, account, mirrors the dotted badge from source */}
@@ -127,6 +130,9 @@ export default function Header({ logoImage }) {
           </form>
           <Link to="/products" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Бараа
+          </Link>
+          <Link to="/track-order" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
+            Захиалга хянах
           </Link>
           {CATEGORIES.map((cat) => (
             <Link
