@@ -202,7 +202,7 @@ export default function ProductDetailPage() {
             swaps the main image without a reload (per gallery UX best practice) */}
         <div>
           <div className="aspect-square rounded-xl overflow-hidden bg-sand">
-            <img src={activeImageUrl} alt={product.name} className="w-full h-full object-cover" />
+            <img src={activeImageUrl} alt={product.name} className="w-full h-full object-contain" />
           </div>
 
           {gallery.length > 1 && (

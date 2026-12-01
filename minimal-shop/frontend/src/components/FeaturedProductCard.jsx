@@ -28,7 +28,7 @@ export default function FeaturedProductCard({ product }) {
         <img
           src={resolveImageUrl(product.image)}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
         />
         {(extraImageCount > 0 || product.video) && (
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
