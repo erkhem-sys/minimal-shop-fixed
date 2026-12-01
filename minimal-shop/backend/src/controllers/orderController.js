@@ -84,7 +84,7 @@ export async function createOrder(req, res) {
       }
     }
 
-    const deliveryFee = { standard: 6000, express: 12000, pickup: 0 }[delivery] ?? 6000
+    const deliveryFee = { standard: 0, express: 12000, pickup: 0 }[delivery] ?? 0
     total += deliveryFee
 
     const orderResult = await client.query(

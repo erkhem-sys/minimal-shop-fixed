@@ -18,7 +18,7 @@ const DEFAULT_PAYMENT_SETTINGS = {
 }
 
 const DELIVERY_OPTIONS = [
-  { id: 'standard', label: 'Энгийн хүргэлт', detail: '1–2 хоног, хотын А бүсэд', fee: 6000 },
+  { id: 'standard', label: 'Энгийн хүргэлт', detail: '1–2 хоног, хотын А бүсэд', fee: 0 },
   { id: 'express', label: 'Шуурхай хүргэлт', detail: 'Тухайн өдөр, хотын А бүсэд', fee: 12000 },
   { id: 'pickup', label: 'Өөрөө очиж авах', detail: 'Дэлгүүрээс очиж авна', fee: 0 },
 ]

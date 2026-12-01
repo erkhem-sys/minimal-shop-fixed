@@ -93,7 +93,7 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-clay">Хүргэлт</span>
-                <span className="price-tag">{formatPrice(SHIPPING_FEE)}</span>
+                <span className="price-tag">{SHIPPING_FEE === 0 ? 'Үнэгүй' : formatPrice(SHIPPING_FEE)}</span>
               </div>
             </div>
 

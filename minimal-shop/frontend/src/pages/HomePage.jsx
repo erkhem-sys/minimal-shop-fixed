@@ -260,7 +260,7 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <Truck size={18} className="text-navy shrink-0" />
             <div className="text-sm">
-              <p className="font-medium">Хүргэлт: 6,000₮</p>
+              <p className="font-medium">Хүргэлт: Үнэгүй</p>
               <p className="text-clay">Хотын А бүсэд</p>
             </div>
           </div>

@@ -270,7 +270,9 @@ export default function ProductDetailPage() {
           )}
 
           <p className="price-tag text-2xl text-navy mt-5">{formatPrice(product.price)}</p>
-          <p className="text-xs text-clay mt-1">+ Хүргэлт {formatPrice(SHIPPING_FEE)}</p>
+          <p className="text-xs text-clay mt-1">
+            {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
+          </p>
 
           <p className="text-sm text-clay leading-relaxed mt-6">{product.description}</p>
 
