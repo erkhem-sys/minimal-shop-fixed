@@ -238,7 +238,7 @@ export default function HomePage() {
         ) : featuredProducts.length === 0 ? (
           <p className="text-sm text-clay text-center py-16">Одоогоор бараа байхгүй байна.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
             {featuredProducts.map((product) => (
               <FeaturedProductCard key={product.id} product={product} />
             ))}
