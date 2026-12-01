@@ -12,6 +12,7 @@ export default function Header({ logoImage }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
 
   function handleSearchSubmit(e) {
@@ -19,6 +20,7 @@ export default function Header({ logoImage }) {
     if (searchValue.trim()) {
       navigate(`/products?search=${encodeURIComponent(searchValue.trim())}`)
       setMobileOpen(false)
+      setSearchOpen(false)
     }
   }
 
@@ -79,6 +81,14 @@ export default function Header({ logoImage }) {
               </div>
             </form>
 
+            <button
+              onClick={() => setSearchOpen((v) => !v)}
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand transition-colors"
+              aria-label="Хайх"
+            >
+              {searchOpen ? <X size={19} /> : <Search size={19} />}
+            </button>
+
             <Link
               to={user ? '/profile' : '/login'}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-rule
@@ -113,21 +123,29 @@ export default function Header({ logoImage }) {
             </button>
           </div>
         </div>
+
+        {/* Хайлтын мөр — lg-ээс доош хэмжээнд (хайлт толгой хэсэгт шууд
+            харагддаггүй үед) хайх товч дарахад нээгдэнэ. */}
+        {searchOpen && (
+          <form onSubmit={handleSearchSubmit} className="lg:hidden pb-4">
+            <div className="relative">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
+              <input
+                type="text"
+                autoFocus
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                placeholder="Хайх..."
+                className="w-full rounded-full border border-rule bg-sand pl-9 pr-3 py-2.5 text-sm outline-none focus:border-navy transition-colors"
+              />
+            </div>
+          </form>
+        )}
       </div>
 
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="md:hidden border-b hairline border-solid bg-white px-5 py-4 space-y-3">
-          <form onSubmit={handleSearchSubmit} className="relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
-            <input
-              type="text"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="Хайх..."
-              className="w-full rounded-full border border-rule bg-sand pl-9 pr-3 py-2.5 text-sm outline-none"
-            />
-          </form>
           <Link to="/products" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Бараа
           </Link>
