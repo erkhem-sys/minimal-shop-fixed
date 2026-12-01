@@ -66,10 +66,20 @@ export default function HomePage() {
     }
   }, [])
 
+  // slide нь хуучин хэлбэрээр (зөвхөн string) ирэх боломжтой тул (жишээ нь
+  // хэрэглэгчийн утсан дээр түр зуур cache-лэгдсэн хуучин хуудас) аль алиныг
+  // нь зөвшөөрнө. src хэзээ ч хоосон болохгүй байхаар (өгөгдөл дутуу/буруу
+  // бол ч) бэлэн зураг руу орлуулна — <img src=""> нь хоосон харагдах эрсдэлтэй.
   const heroSlides = settings.heroImages?.length
-    ? settings.heroImages.map((slide) => ({ src: resolveImageUrl(slide.image), productId: slide.productId || null }))
+    ? settings.heroImages.map((slide) => {
+        const rawImage = typeof slide === 'string' ? slide : slide?.image
+        return {
+          src: resolveImageUrl(rawImage) || heroFallback,
+          productId: (typeof slide === 'object' && slide?.productId) || null,
+        }
+      })
     : settings.heroImage
-      ? [{ src: resolveImageUrl(settings.heroImage), productId: null }]
+      ? [{ src: resolveImageUrl(settings.heroImage) || heroFallback, productId: null }]
       : [{ src: heroFallback, productId: null }]
 
   // Хэд хэдэн зураг байвал тогтмол хугацаанд ээлжлэн сольж харуулна.
