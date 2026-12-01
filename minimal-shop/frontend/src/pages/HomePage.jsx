@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Phone, Truck, ShieldCheck, RefreshCw, Mail, Loader2, AlertCircle } from 'lucide-react'
 import api from '../utils/api'
-import FeaturedProductCard from '../components/FeaturedProductCard'
+import ProductCard from '../components/ProductCard'
 import { resolveImageUrl } from '../utils/image'
 import heroFallback from '../assets/products/mic-poster.png'
 
@@ -240,7 +240,7 @@ export default function HomePage() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
             {featuredProducts.map((product) => (
-              <FeaturedProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
