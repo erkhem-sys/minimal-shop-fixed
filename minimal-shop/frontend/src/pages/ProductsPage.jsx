@@ -134,7 +134,7 @@ export default function ProductsPage() {
               <p className="text-sm text-clay">Өөр түлхүүр үг эсвэл ангиллаар хайж үзээрэй.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+            <div className="grid grid-cols-2 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
