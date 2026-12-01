@@ -34,7 +34,7 @@ export async function serveFacebookFeed(req, res) {
     'SELECT id, name, description, price, stock, image FROM products ORDER BY id'
   )
 
-  const header = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link']
+  const header = ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand']
   const rows = result.rows.map((p) => [
     p.id,
     p.name,
@@ -44,6 +44,7 @@ export async function serveFacebookFeed(req, res) {
     `${Number(p.price).toFixed(2)} MNT`,
     `${SITE_URL}/products/${p.id}`,
     `${API_URL}/api/products/${p.id}/image`,
+    'Manuul Gear',
   ])
 
   const csv = [header, ...rows].map((row) => row.map(csvEscape).join(',')).join('\n')
