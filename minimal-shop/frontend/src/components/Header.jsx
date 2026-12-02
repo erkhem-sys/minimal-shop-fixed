@@ -48,6 +48,9 @@ export default function Header({ logoImage }) {
             <Link to="/products" className="hover:text-navy transition-colors">
               Бараа
             </Link>
+            <Link to="/products?category=content" className="hover:text-navy transition-colors">
+              Контент хэрэгсэл
+            </Link>
             <Link to="/products?category=home" className="hover:text-navy transition-colors">
               Гэр ахуй
             </Link>

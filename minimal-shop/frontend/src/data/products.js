@@ -8,4 +8,5 @@ export const CATEGORIES = [
   { id: 'home', name: 'Гэр ахуй' },
   { id: 'electronics', name: 'Цахилгаан хэрэгсэл' },
   { id: 'accessories', name: 'Дагалдах хэрэгсэл' },
+  { id: 'content', name: 'Контент хэрэгсэл' },
 ]
