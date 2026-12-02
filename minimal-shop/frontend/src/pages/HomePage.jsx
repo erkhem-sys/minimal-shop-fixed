@@ -94,11 +94,11 @@ export default function HomePage() {
 
         <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-16 relative">
           {heroSlides.length === 1 ? (
-            <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-2xl" />
+            <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-3xl" />
           ) : heroSlides.length === 2 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               {heroSlides.map((slide, index) => (
-                <HeroBanner key={slide.src + index} slide={slide} className="aspect-[4/3] rounded-2xl" />
+                <HeroBanner key={slide.src + index} slide={slide} className="aspect-[4/3] rounded-3xl" />
               ))}
             </div>
           ) : (
@@ -107,7 +107,7 @@ export default function HomePage() {
                 <HeroBanner
                   key={slide.src + index}
                   slide={slide}
-                  className={`rounded-2xl ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
+                  className={`rounded-3xl ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
                 />
               ))}
             </div>
