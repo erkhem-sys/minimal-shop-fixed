@@ -94,3 +94,25 @@
     @apply absolute rounded-full bg-blob -z-10;
   }
 }
+
+/* Шинэ жилийн улирлын цасны эффект (SeasonalSnow.jsx). drift нь тухайн
+   ширхэгийн хажуу тийш хэлбэлзэхийг JS-ээс inline custom property-ээр дамжуулна. */
+.snowflake {
+  position: absolute;
+  top: -5%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #e8f1fb 0%, #bcd4ea 65%, transparent 100%);
+  box-shadow: 0 0 3px rgba(80, 110, 140, 0.35);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(var(--drift, 0px), 110vh);
+  }
+}
