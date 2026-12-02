@@ -234,7 +234,7 @@ function HeroBanner({ slide, className = '' }) {
     <img
       src={slide.src}
       alt="Manuul Gear-ийн бараа"
-      className="absolute inset-0 w-full h-full object-cover"
+      className="absolute inset-0 w-full h-full object-contain"
     />
   )
 
