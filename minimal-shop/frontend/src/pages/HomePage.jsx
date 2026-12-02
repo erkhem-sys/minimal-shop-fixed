@@ -16,14 +16,11 @@ const DEFAULT_SETTINGS = {
   heroSubtitle: 'Өдөр тутмын хэрэгцээт ухаалаг бүтээгдэхүүнүүд. Илүүц зүйлгүй — зөвхөн ашиглах л бараа.',
 }
 
-const HERO_ROTATE_MS = 4500
-
 export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState([])
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [heroIndex, setHeroIndex] = useState(0)
 
   // Admin "Бараа" хуудаснаас одоор тэмдэглэсэн бараануудыг онцолж харуулна.
   // Хэрэв admin хараахан юу ч сонгоогүй бол (жишээ нь анхны ашиглалт) хамгийн
@@ -82,30 +79,41 @@ export default function HomePage() {
       ? [{ src: resolveImageUrl(settings.heroImage) || heroFallback, productId: null }]
       : [{ src: heroFallback, productId: null }]
 
-  // Хэд хэдэн зураг байвал тогтмол хугацаанд ээлжлэн сольж харуулна.
-  useEffect(() => {
-    if (heroSlides.length <= 1) return
-    const timer = setInterval(() => {
-      setHeroIndex((i) => (i + 1) % heroSlides.length)
-    }, HERO_ROTATE_MS)
-    return () => clearInterval(timer)
-  }, [heroSlides.length])
-
   const titleWords = settings.heroTitle.trim().split(/\s+/)
   const titleLead = titleWords.slice(0, -1).join(' ')
   const titleAccent = titleWords[titleWords.length - 1]
 
   return (
     <div>
-      {/* Hero — eyebrow, headline with accent last word, supporting copy,
-          pill CTAs on the left; real product photography on the right.
-          Image + copy are admin-editable via /admin/settings. */}
+      {/* Hero — admin-selected product banners laid out as a grid (the first
+          one larger, like a magazine cover), with the shop's tagline and
+          CTAs below. Banners + copy are admin-editable via /admin/settings. */}
       <section className="relative overflow-hidden border-b hairline border-solid">
         <div className="blob w-[420px] h-[420px] -top-40 -right-32 opacity-60" />
         <div className="blob w-[280px] h-[280px] -bottom-32 -left-24 opacity-40" />
 
-        <div className="max-w-6xl mx-auto px-5 md:px-8 py-14 md:py-24 relative grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center">
-          <div>
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-16 relative">
+          {heroSlides.length === 1 ? (
+            <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-2xl" />
+          ) : heroSlides.length === 2 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+              {heroSlides.map((slide, index) => (
+                <HeroBanner key={slide.src + index} slide={slide} className="aspect-[4/3] rounded-2xl" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[140px] sm:auto-rows-[170px] md:auto-rows-[190px]">
+              {heroSlides.map((slide, index) => (
+                <HeroBanner
+                  key={slide.src + index}
+                  slide={slide}
+                  className={`rounded-2xl ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="mt-10 md:mt-14 max-w-2xl">
             <p className="eyebrow mb-6">
               <span className="eyebrow-dot" />
               {settings.heroEyebrow}
@@ -144,68 +152,6 @@ export default function HomePage() {
                 <Phone size={15} />
                 80701907 руу залгах
               </a>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-sand shadow-[0_20px_60px_rgba(26,26,30,0.10)] relative">
-              {heroSlides.map((slide, index) => {
-                const isActive = index === heroIndex % heroSlides.length
-                const image = (
-                  <img
-                    src={slide.src}
-                    alt="Manuul Gear-ийн бараа"
-                    className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ${
-                      isActive ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                )
-
-                if (!slide.productId) {
-                  return (
-                    <div key={slide.src + index} className={`absolute inset-0 ${isActive ? '' : 'pointer-events-none'}`}>
-                      {image}
-                    </div>
-                  )
-                }
-
-                return (
-                  <Link
-                    key={slide.src + index}
-                    to={`/products/${slide.productId}`}
-                    className={`absolute inset-0 group ${isActive ? '' : 'pointer-events-none'}`}
-                    tabIndex={isActive ? 0 : -1}
-                    aria-hidden={!isActive}
-                  >
-                    {image}
-                    {isActive && (
-                      <span className="absolute bottom-4 right-4 bg-white/90 text-ink text-xs font-medium px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                        Бараа үзэх →
-                      </span>
-                    )}
-                  </Link>
-                )
-              })}
-
-              {heroSlides.length > 1 && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                  {heroSlides.map((_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => setHeroIndex(index)}
-                      aria-label={`Зураг ${index + 1}`}
-                      className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                        index === heroIndex % heroSlides.length ? 'bg-white' : 'bg-white/50'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-3 bg-white border border-rule rounded-xl px-4 py-3 shadow-[0_10px_30px_rgba(26,26,30,0.08)]">
-              <span className="w-2 h-2 rounded-full bg-navy animate-pulse" />
-              <span className="text-xs font-medium text-ink">Шууд бэлэн бараанаас</span>
             </div>
           </div>
         </div>
@@ -278,5 +224,30 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+// Нэг баннер tile — тодорхой бараатай холбогдсон бол дарахад шууд тэр
+// бараа руу очно, холбоогүй бол зөвхөн зураг л харагдана.
+function HeroBanner({ slide, className = '' }) {
+  const image = (
+    <img
+      src={slide.src}
+      alt="Manuul Gear-ийн бараа"
+      className="absolute inset-0 w-full h-full object-cover"
+    />
+  )
+
+  if (!slide.productId) {
+    return <div className={`relative overflow-hidden bg-sand ${className}`}>{image}</div>
+  }
+
+  return (
+    <Link to={`/products/${slide.productId}`} className={`relative overflow-hidden bg-sand group block ${className}`}>
+      {image}
+      <span className="absolute bottom-3 right-3 bg-white/90 text-ink text-xs font-medium px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+        Бараа үзэх →
+      </span>
+    </Link>
   )
 }
