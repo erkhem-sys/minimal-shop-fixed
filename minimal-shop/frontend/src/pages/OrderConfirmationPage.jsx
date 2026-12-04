@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CheckCircle2, Phone, Loader2 } from 'lucide-react'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
 import { trackPurchase } from '../utils/analytics'
@@ -72,10 +72,7 @@ export default function OrderConfirmationPage() {
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
-        <Link to="/products" className="btn-secondary">Дэлгүүр лүү буцах</Link>
-        <a href="tel:80701907" className="btn-primary">
-          <Phone size={15} /> 80701907 руу залгах
-        </a>
+        <Link to="/products" className="btn-primary">Дэлгүүр лүү буцах</Link>
       </div>
     </div>
   )

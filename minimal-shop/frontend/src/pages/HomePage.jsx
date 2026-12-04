@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Phone, Truck, ShieldCheck, RefreshCw, Mail, Loader2, AlertCircle } from 'lucide-react'
+import { ArrowRight, Truck, ShieldCheck, RefreshCw, Mail, Loader2, AlertCircle } from 'lucide-react'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { resolveImageUrl } from '../utils/image'
@@ -157,10 +157,6 @@ export default function HomePage() {
                 Бараа үзэх
                 <ArrowRight size={15} />
               </Link>
-              <a href="tel:80701907" className="btn-secondary">
-                <Phone size={15} />
-                80701907 руу залгах
-              </a>
             </div>
           </div>
         </div>

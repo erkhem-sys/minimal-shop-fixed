@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, Loader2, AlertCircle, Phone } from 'lucide-react'
+import { Search, Loader2, AlertCircle } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
 
@@ -121,12 +121,6 @@ export default function TrackOrderPage() {
           </div>
         </div>
       )}
-
-      <div className="flex justify-center mt-8">
-        <a href="tel:80701907" className="btn-secondary">
-          <Phone size={15} /> Асуух зүйл байвал залгах
-        </a>
-      </div>
     </div>
   )
 }

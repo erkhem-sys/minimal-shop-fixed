@@ -317,9 +317,6 @@ export default function ProductDetailPage() {
             <button onClick={handleBuyNow} disabled={outOfStock} className="btn-primary">
               Шууд авах
             </button>
-            <a href="tel:80701907" className="btn-ghost border border-rule">
-              80701907 руу залгах
-            </a>
           </div>
         </div>
       </div>
