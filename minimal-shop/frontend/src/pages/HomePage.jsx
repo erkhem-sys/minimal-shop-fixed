@@ -103,13 +103,17 @@ export default function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-              {heroSlides.map((slide, index) => (
-                <HeroBanner
-                  key={slide.src + index}
-                  slide={slide}
-                  className={`aspect-[4/3] rounded-3xl ${index === 0 ? 'col-span-2' : ''}`}
-                />
+            <div className="space-y-3 md:space-y-4">
+              {buildHeroRows(heroSlides).map((row, rowIndex) => (
+                <div key={rowIndex} className="flex flex-col md:flex-row gap-3 md:gap-4">
+                  {row.map(({ slide, big }, slideIndex) => (
+                    <HeroBanner
+                      key={slide.src + rowIndex + slideIndex}
+                      slide={slide}
+                      className={`aspect-[4/3] md:aspect-auto md:h-[190px] rounded-3xl ${big ? 'md:flex-[2_2_0%]' : 'md:flex-1'}`}
+                    />
+                  ))}
+                </div>
               ))}
             </div>
           )}
@@ -226,6 +230,18 @@ export default function HomePage() {
       </section>
     </div>
   )
+}
+
+// heroSlides-ийг мөрүүд болгон хуваана — эхний мөрөнд хамгийн ихдээ 4 (эхнийх
+// нь том), дараагийн мөр бүрт хамгийн ихдээ 4 жижиг зураг орно. Мөр бүрийг
+// flexbox-оор (grid биш) зурдаг тул сүүлийн мөр дутуу байсан ч (жишээ нь ганцхан
+// зураг үлдсэн) хоосон зай гарахгүй, байгаа зургууд үргэлж мөрийг бүтнээр дүүргэнэ.
+function buildHeroRows(slides) {
+  const rows = [slides.slice(0, 4).map((slide, i) => ({ slide, big: i === 0 }))]
+  for (let i = 4; i < slides.length; i += 4) {
+    rows.push(slides.slice(i, i + 4).map((slide) => ({ slide, big: false })))
+  }
+  return rows
 }
 
 // Нэг баннер tile — тодорхой бараатай холбогдсон бол дарахад шууд тэр
