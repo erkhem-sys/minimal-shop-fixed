@@ -102,12 +102,12 @@ export default function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[140px] sm:auto-rows-[170px] md:auto-rows-[190px]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               {heroSlides.map((slide, index) => (
                 <HeroBanner
                   key={slide.src + index}
                   slide={slide}
-                  className={`rounded-3xl ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
+                  className={`aspect-[4/3] rounded-3xl ${index === 0 ? 'col-span-2' : ''}`}
                 />
               ))}
             </div>
