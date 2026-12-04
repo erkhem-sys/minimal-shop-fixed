@@ -48,7 +48,8 @@ function sanitizeHeroImages(value) {
         const image = item.image.trim().slice(0, MAX_IMAGE_VALUE_LENGTH)
         if (!image) return null
         const productId = Number.isInteger(item.productId) ? item.productId : null
-        return { image, productId }
+        const label = typeof item.label === 'string' ? item.label.trim().slice(0, 40) : ''
+        return { image, productId, label }
       }
       return null
     })
