@@ -73,6 +73,7 @@ export default function HomePage() {
         return {
           src: resolveImageUrl(rawImage) || heroFallback,
           productId: (typeof slide === 'object' && slide?.productId) || null,
+          label: (typeof slide === 'object' && slide?.label) || '',
         }
       })
     : settings.heroImage
@@ -230,22 +231,32 @@ export default function HomePage() {
 // Нэг баннер tile — тодорхой бараатай холбогдсон бол дарахад шууд тэр
 // бараа руу очно, холбоогүй бол зөвхөн зураг л харагдана.
 function HeroBanner({ slide, className = '' }) {
-  const image = (
-    <img
-      src={slide.src}
-      alt="Manuul Gear-ийн бараа"
-      className="absolute inset-0 w-full h-full object-contain"
-    />
+  const content = (
+    <>
+      <img
+        src={slide.src}
+        alt="Manuul Gear-ийн бараа"
+        className="absolute inset-0 z-10 w-full h-full object-contain"
+      />
+      {slide.label && (
+        <>
+          <span className="absolute inset-x-0 bottom-0 z-20 h-2/3 bg-gradient-to-t from-black/55 via-black/0 to-transparent pointer-events-none" />
+          <span className="absolute bottom-4 left-4 right-4 z-20 font-display font-black uppercase leading-none tracking-tight text-white text-xl sm:text-2xl md:text-3xl drop-shadow select-none">
+            {slide.label}
+          </span>
+        </>
+      )}
+    </>
   )
 
   if (!slide.productId) {
-    return <div className={`relative overflow-hidden bg-sand ${className}`}>{image}</div>
+    return <div className={`relative overflow-hidden bg-sand ${className}`}>{content}</div>
   }
 
   return (
     <Link to={`/products/${slide.productId}`} className={`relative overflow-hidden bg-sand group block ${className}`}>
-      {image}
-      <span className="absolute bottom-3 right-3 bg-white/90 text-ink text-xs font-medium px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+      {content}
+      <span className="absolute bottom-3 right-3 z-20 bg-white/90 text-ink text-xs font-medium px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
         Бараа үзэх →
       </span>
     </Link>

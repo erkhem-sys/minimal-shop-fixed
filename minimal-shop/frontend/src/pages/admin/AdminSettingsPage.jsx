@@ -102,6 +102,14 @@ export default function AdminSettingsPage() {
     })
   }
 
+  function setHeroImageLabel(index, label) {
+    setForm((f) => {
+      const next = [...f.heroImages]
+      next[index] = { ...next[index], label }
+      return { ...f, heroImages: next }
+    })
+  }
+
   function moveHeroImage(index, direction) {
     setForm((f) => {
       const next = [...f.heroImages]
@@ -179,8 +187,9 @@ export default function AdminSettingsPage() {
           <p className="text-xs text-clay mb-3">
             Нэмсэн зургууд нүүр хуудсан дээр баннер хэлбэрээр (хамтдаа, grid болгож) харагдана.
             Зураг бүрийг тодорхой бараатай холбож болно — хэрэглэгч тэр зураг дээр дарахад шууд
-            тухайн бараа руу орно. Эхний зураг хамгийн том харагдана. Дараалал өөрчлөх бол сум
-            ашиглана уу.
+            тухайн бараа руу орно. Эхний зураг хамгийн том харагдана. Том бичиг оруулбал тухайн
+            баннер дээр брэнд нэр мэт том, тод үсгээр харагдана (gadget.mn-ийн баннер шиг).
+            Дараалал өөрчлөх бол сум ашиглана уу.
           </p>
 
           {form.heroImages.length === 0 && (
@@ -197,16 +206,25 @@ export default function AdminSettingsPage() {
                     <img src={resolveImageUrl(slide.image)} alt="" className="w-full h-full object-cover" />
                   </div>
 
-                  <select
-                    value={slide.productId || ''}
-                    onChange={(e) => setHeroImageProduct(index, e.target.value)}
-                    className="input-field flex-1 text-sm"
-                  >
-                    <option value="">Бараатай холбохгүй</option>
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
+                  <div className="flex-1 flex flex-col gap-1.5">
+                    <input
+                      type="text"
+                      value={slide.label || ''}
+                      onChange={(e) => setHeroImageLabel(index, e.target.value)}
+                      placeholder="Том бичиг (заавал биш)"
+                      className="input-field text-sm"
+                    />
+                    <select
+                      value={slide.productId || ''}
+                      onChange={(e) => setHeroImageProduct(index, e.target.value)}
+                      className="input-field text-sm"
+                    >
+                      <option value="">Бараатай холбохгүй</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
 
                   <div className="flex items-center gap-1 shrink-0">
                     <button
