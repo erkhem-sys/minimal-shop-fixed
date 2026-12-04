@@ -106,14 +106,17 @@ export default function HomePage() {
             <div className="space-y-3 md:space-y-4">
               <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-3xl" />
               {chunkSlides(heroSlides.slice(1)).map((row, rowIndex) => (
-                <div key={rowIndex} className="flex flex-col md:flex-row gap-3 md:gap-4">
-                  {row.map((slide, slideIndex) => (
-                    <HeroBanner
-                      key={slide.src + rowIndex + slideIndex}
-                      slide={slide}
-                      className="aspect-[4/3] md:aspect-auto md:h-[190px] rounded-3xl md:flex-1"
-                    />
-                  ))}
+                <div key={rowIndex} className="grid grid-cols-2 gap-3 md:flex md:flex-row md:gap-4">
+                  {row.map((slide, slideIndex) => {
+                    const fillsLeftoverCell = row.length % 2 === 1 && slideIndex === row.length - 1
+                    return (
+                      <HeroBanner
+                        key={slide.src + rowIndex + slideIndex}
+                        slide={slide}
+                        className={`aspect-[4/3] md:aspect-auto md:h-[190px] rounded-3xl md:flex-1 ${fillsLeftoverCell ? 'col-span-2' : ''}`}
+                      />
+                    )
+                  })}
                 </div>
               ))}
             </div>
