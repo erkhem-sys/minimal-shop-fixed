@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Trash2, CheckCircle2, Circle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Loader2, Trash2, CheckCircle2, Circle, Printer } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
 
@@ -118,6 +119,15 @@ export default function AdminOrdersPage() {
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                   </select>
+                  <Link
+                    to={`/admin/orders/${order.id}/voucher`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Падаан хэвлэх"
+                    className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-ink hover:bg-sand"
+                  >
+                    <Printer size={15} />
+                  </Link>
                   <button
                     onClick={() => handleDelete(order.id)}
                     disabled={deletingId === order.id}

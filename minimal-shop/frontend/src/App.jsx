@@ -23,6 +23,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 import AdminProductsPage from './pages/admin/AdminProductsPage'
 import AdminProductFormPage from './pages/admin/AdminProductFormPage'
 import AdminOrdersPage from './pages/admin/AdminOrdersPage'
+import AdminOrderVoucherPage from './pages/admin/AdminOrderVoucherPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import { trackPageView } from './utils/analytics'
 
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
+        <Route path="orders/:id/voucher" element={<AdminOrderVoucherPage />} />
       </Route>
     </Routes>
   )
