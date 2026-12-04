@@ -116,3 +116,16 @@
     transform: translate(var(--drift, 0px), 110vh);
   }
 }
+
+/* Гараар бичдэг падааныг (AdminManualVoucherPage) хэвлэхэд number input-ийн
+   дээш/доош сум идэвхгүй болгоно — хэвлэгдсэн баримт дээр харагдах учиргүй. */
+@media print {
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    appearance: textfield;
+  }
+}

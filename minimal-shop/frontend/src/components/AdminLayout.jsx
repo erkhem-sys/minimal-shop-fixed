@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { LayoutDashboard, Package, ClipboardList, LogOut, ArrowLeft, Settings, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Package, ClipboardList, LogOut, ArrowLeft, Settings, Menu, X, FileText } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Хянах самбар', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Бараа', icon: Package },
   { to: '/admin/orders', label: 'Захиалга', icon: ClipboardList },
+  { to: '/admin/voucher', label: 'Падаан бичих', icon: FileText },
   { to: '/admin/settings', label: 'Тохиргоо', icon: Settings },
 ]
 
@@ -33,7 +34,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-sand">
-      <aside className="w-60 bg-white border-r hairline border-solid shrink-0 hidden md:flex flex-col">
+      <aside className="w-60 bg-white border-r hairline border-solid shrink-0 hidden md:flex flex-col print:hidden">
         <div className="h-20 flex items-center px-6 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5">
             {logoImage ? (
@@ -80,7 +81,7 @@ export default function AdminLayout() {
       </aside>
 
       <div className="flex-1 min-w-0">
-        <header className="md:hidden h-16 bg-white border-b hairline border-solid flex items-center justify-between px-5">
+        <header className="md:hidden h-16 bg-white border-b hairline border-solid flex items-center justify-between px-5 print:hidden">
           <span className="font-display font-bold text-sm">Админ самбар</span>
           <button
             onClick={() => setMobileNavOpen((v) => !v)}
@@ -127,7 +128,7 @@ export default function AdminLayout() {
           </nav>
         )}
 
-        <main className="p-5 md:p-8">
+        <main className="p-5 md:p-8 print:p-0">
           <Outlet />
         </main>
       </div>
