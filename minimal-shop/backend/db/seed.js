@@ -51,7 +51,7 @@ async function seed() {
       `INSERT INTO users (name, phone, email, password, role)
        VALUES ($1, $2, $3, $4, 'admin')
        ON CONFLICT (email) DO NOTHING`,
-      ['Админ', '80701907', adminEmail, hashedPassword]
+      ['Админ', '91911642', adminEmail, hashedPassword]
     )
 
     // Бараанууд — зөвхөн сан бүрэн хоосон (анхны удаа) үед л нэмнэ. Нэрээр нь

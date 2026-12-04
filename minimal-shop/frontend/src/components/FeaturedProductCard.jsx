@@ -80,13 +80,13 @@ export default function FeaturedProductCard({ product }) {
         <div className="mt-4 flex items-center justify-between flex-wrap gap-2">
           <span className="price-tag text-lg text-navy">{formatPrice(product.price)}</span>
           <a
-            href="tel:80701907"
+            href="tel:91911642"
             onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center gap-1.5 text-xs font-medium border border-rule
               rounded-full px-3 py-1.5 hover:border-navy hover:text-navy transition-colors"
           >
             <Phone size={12} />
-            80701907
+            91911642
           </a>
         </div>
 

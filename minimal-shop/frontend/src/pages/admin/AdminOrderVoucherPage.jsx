@@ -85,7 +85,7 @@ export default function AdminOrderVoucherPage() {
         <div className="flex items-start justify-between mb-6">
           <div>
             <p className="font-display font-bold text-lg">MANUUL GEAR</p>
-            <p className="text-xs text-clay">Утас: 80701907 · minimalheregleeshop@gmail.com</p>
+            <p className="text-xs text-clay">Утас: 91911642 · manuulgear@gmail.com</p>
           </div>
           <div className="text-right">
             <p className="font-display font-bold text-xl">ЗАРЛАГЫН ПАДААН</p>

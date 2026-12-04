@@ -217,7 +217,7 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-3">
             <Mail size={18} className="text-navy shrink-0" />
-            <p className="text-sm text-clay break-all">minimalheregleeshop@gmail.com</p>
+            <p className="text-sm text-clay break-all">manuulgear@gmail.com</p>
           </div>
           <div className="flex items-center gap-3">
             <ShieldCheck size={18} className="text-navy shrink-0" />

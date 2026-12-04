@@ -74,7 +74,7 @@ ${itemsText}
 Төлбөр: ${PAYMENT_LABELS[order.payment_method] || order.payment_method}
 Хаяг: ${order.customer_address}, ${order.customer_district}
 
-Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал 80701907 дугаар руу залгаарай.
+Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал 91911642 дугаар руу залгаарай.
 
 Хүндэтгэсэн,
 Manuul Gear`

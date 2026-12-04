@@ -24,19 +24,19 @@ export default function ContactPage() {
       <h1 className="font-display font-bold text-2xl md:text-3xl mb-8">Бидэнтэй холбогдоорой</h1>
 
       <div className="space-y-5">
-        <a href="tel:80701907" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
+        <a href="tel:91911642" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
           <Phone size={20} className="text-navy" />
           <div>
             <p className="font-medium text-sm">Утас</p>
-            <p className="text-sm text-clay">80701907</p>
+            <p className="text-sm text-clay">91911642</p>
           </div>
         </a>
 
-        <a href="mailto:minimalheregleeshop@gmail.com" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
+        <a href="mailto:manuulgear@gmail.com" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
           <Mail size={20} className="text-navy" />
           <div>
             <p className="font-medium text-sm">Имэйл</p>
-            <p className="text-sm text-clay break-all">minimalheregleeshop@gmail.com</p>
+            <p className="text-sm text-clay break-all">manuulgear@gmail.com</p>
           </div>
         </a>
 

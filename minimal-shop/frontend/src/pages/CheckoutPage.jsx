@@ -12,7 +12,7 @@ const DEFAULT_PAYMENT_SETTINGS = {
   bankAccount: 'MN960032005005824809',
   bankAccountHolder: 'Эрхэмээ Оюунчимэг',
   qrImage: '',
-  qrNote: '80701907 - Эрхэмээ',
+  qrNote: '91911642 - Эрхэмээ',
   pickupAddress: '',
   pickupMapUrl: '',
 }

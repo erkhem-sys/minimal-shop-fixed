@@ -42,20 +42,20 @@ export default function Footer({ logoImage }) {
             <ul className="space-y-2.5 text-sm text-clay">
               <li>
                 <a 
-                   href="tel:80701907" 
+                   href="tel:91911642"
                    className="hover:text-navy transition-colors flex items-center gap-2"
                 >
                    <Phone size={20} />
-                   80701907
+                   91911642
                  </a>
               </li>
               <li>
-                <a 
-                  href="mailto:minimalheregleeshop@gmail.com" 
+                <a
+                  href="mailto:manuulgear@gmail.com"
                   className="hover:text-navy transition-colors flex items-center gap-2"
                >
                   <Mail size={20} />
-                  minimalheregleeshop@gmail.com
+                  manuulgear@gmail.com
                 </a>
               </li>
                <li className="flex items-center gap-2">

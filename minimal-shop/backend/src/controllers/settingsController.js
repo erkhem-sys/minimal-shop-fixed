@@ -14,7 +14,7 @@ const DEFAULTS = {
   bankAccount: 'MN960032005005824809',
   bankAccountHolder: 'Эрхэмээ Оюунчимэг',
   qrImage: '',
-  qrNote: '80701907 - Эрхэмээ',
+  qrNote: '91911642 - Эрхэмээ',
   pickupAddress: '',
   pickupMapUrl: 'https://maps.app.goo.gl/EqbSU7HAitxPioyQA',
   signatureImage: '',
