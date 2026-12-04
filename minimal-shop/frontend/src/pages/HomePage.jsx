@@ -104,13 +104,14 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="space-y-3 md:space-y-4">
-              {buildHeroRows(heroSlides).map((row, rowIndex) => (
+              <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-3xl" />
+              {chunkSlides(heroSlides.slice(1)).map((row, rowIndex) => (
                 <div key={rowIndex} className="flex flex-col md:flex-row gap-3 md:gap-4">
-                  {row.map(({ slide, big }, slideIndex) => (
+                  {row.map((slide, slideIndex) => (
                     <HeroBanner
                       key={slide.src + rowIndex + slideIndex}
                       slide={slide}
-                      className={`aspect-[4/3] md:aspect-auto md:h-[190px] rounded-3xl ${big ? 'md:flex-[2_2_0%]' : 'md:flex-1'}`}
+                      className="aspect-[4/3] md:aspect-auto md:h-[190px] rounded-3xl md:flex-1"
                     />
                   ))}
                 </div>
@@ -232,14 +233,14 @@ export default function HomePage() {
   )
 }
 
-// heroSlides-ийг мөрүүд болгон хуваана — эхний мөрөнд хамгийн ихдээ 4 (эхнийх
-// нь том), дараагийн мөр бүрт хамгийн ихдээ 4 жижиг зураг орно. Мөр бүрийг
-// flexbox-оор (grid биш) зурдаг тул сүүлийн мөр дутуу байсан ч (жишээ нь ганцхан
-// зураг үлдсэн) хоосон зай гарахгүй, байгаа зургууд үргэлж мөрийг бүтнээр дүүргэнэ.
-function buildHeroRows(slides) {
-  const rows = [slides.slice(0, 4).map((slide, i) => ({ slide, big: i === 0 }))]
-  for (let i = 4; i < slides.length; i += 4) {
-    rows.push(slides.slice(i, i + 4).map((slide) => ({ slide, big: false })))
+// Эхний (том) зургийн дараах жижиг зургуудыг мөрүүд болгон хуваана — мөр бүрт
+// хамгийн ихдээ 4 орно. Мөр бүрийг flexbox-оор (grid биш) зурдаг тул сүүлийн
+// мөр дутуу байсан ч (жишээ нь ганцхан зураг үлдсэн) хоосон зай гарахгүй,
+// байгаа зургууд үргэлж мөрийг бүтнээр дүүргэнэ.
+function chunkSlides(slides) {
+  const rows = []
+  for (let i = 0; i < slides.length; i += 4) {
+    rows.push(slides.slice(i, i + 4))
   }
   return rows
 }
