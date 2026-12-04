@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Loader2, Printer, ArrowLeft } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
+import { resolveImageUrl } from '../../utils/image'
 
 const DELIVERY_LABELS = { standard: 'Энгийн хүргэлт', express: 'Шуурхай хүргэлт', pickup: 'Өөрөө очиж авах' }
 const PAYMENT_LABELS = {
@@ -18,6 +19,7 @@ const DELIVERY_FEES = { standard: 0, express: 12000, pickup: 0 }
 export default function AdminOrderVoucherPage() {
   const { id } = useParams()
   const [order, setOrder] = useState(null)
+  const [signatureImage, setSignatureImage] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -27,8 +29,13 @@ export default function AdminOrderVoucherPage() {
       setLoading(true)
       setError(null)
       try {
-        const { data } = await api.get(`/orders/${id}`)
-        if (active) setOrder(data.order)
+        const [orderRes, settingsRes] = await Promise.all([
+          api.get(`/orders/${id}`),
+          api.get('/settings').catch(() => null),
+        ])
+        if (!active) return
+        setOrder(orderRes.data.order)
+        setSignatureImage(settingsRes?.data?.settings?.signatureImage || '')
       } catch {
         if (active) setError('Захиалга олдсонгүй.')
       } finally {
@@ -144,7 +151,10 @@ export default function AdminOrderVoucherPage() {
 
         <div className="grid grid-cols-2 gap-10 text-sm">
           <div>
-            <p className="mb-8">Тушаасан: _____________________</p>
+            <div className="h-14 flex items-end">
+              {signatureImage && <img src={resolveImageUrl(signatureImage)} alt="" className="max-h-14 object-contain" />}
+            </div>
+            <p className="border-t hairline border-solid pt-1">Тушаасан</p>
             <p className="text-xs text-clay">(гарын үсэг)</p>
           </div>
           <div>

@@ -3,6 +3,7 @@ import { Loader2, Save, Upload, Check, X, ChevronLeft, ChevronRight } from 'luci
 import api from '../../utils/api'
 import { resolveImageUrl } from '../../utils/image'
 import heroFallback from '../../assets/products/mic-poster.png'
+import SignaturePad from '../../components/SignaturePad'
 
 const MAX_HERO_IMAGES = 6
 
@@ -20,6 +21,7 @@ const EMPTY_FORM = {
   qrNote: '',
   pickupAddress: '',
   pickupMapUrl: '',
+  signatureImage: '',
 }
 
 export default function AdminSettingsPage() {
@@ -396,6 +398,30 @@ export default function AdminSettingsPage() {
               />
             </div>
           </div>
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
+          <p className="eyebrow mb-1"><span className="eyebrow-dot" />Гарын үсэг</p>
+          <p className="text-xs text-clay mb-4">
+            Нэг удаа зурж хадгалбал Зарлагын падаан бүрт "Тушаасан" мөрөнд автоматаар гарч ирнэ.
+          </p>
+
+          {form.signatureImage ? (
+            <div className="flex items-center gap-3">
+              <div className="w-40 h-20 rounded-lg border border-rule bg-white flex items-center justify-center overflow-hidden">
+                <img src={resolveImageUrl(form.signatureImage)} alt="" className="max-w-full max-h-full object-contain" />
+              </div>
+              <button
+                type="button"
+                onClick={() => update('signatureImage', '')}
+                className="text-sm font-medium text-rust hover:underline"
+              >
+                Дахин зурах
+              </button>
+            </div>
+          ) : (
+            <SignaturePad onChange={(dataUrl) => update('signatureImage', dataUrl)} />
+          )}
         </div>
 
         {error && <p className="text-sm text-rust">{error}</p>}

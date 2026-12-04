@@ -17,6 +17,7 @@ const DEFAULTS = {
   qrNote: '80701907 - Эрхэмээ',
   pickupAddress: '',
   pickupMapUrl: 'https://maps.app.goo.gl/EqbSU7HAitxPioyQA',
+  signatureImage: '',
 }
 
 const SETTINGS_KEYS = Object.keys(DEFAULTS)
@@ -26,7 +27,7 @@ const MAX_IMAGE_VALUE_LENGTH = 3_000_000
 // heroImage/qrImage нь base64 data URI байж болох тул бусад текст талбаруудаас
 // тэс өөр, хамаагүй том хязгаартай байх ёстой (тайрвал зургийг эвдэнэ).
 function maxLengthFor(key) {
-  if (key === 'logoImage' || key === 'heroImage' || key === 'qrImage') return MAX_IMAGE_VALUE_LENGTH
+  if (key === 'logoImage' || key === 'heroImage' || key === 'qrImage' || key === 'signatureImage') return MAX_IMAGE_VALUE_LENGTH
   if (key === 'heroSubtitle') return 500
   return 200
 }

@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Trash2, Printer } from 'lucide-react'
+import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
+import { resolveImageUrl } from '../../utils/image'
 
 function emptyItem() {
   return { name: '', quantity: 1, price: 0, amount: 0 }
@@ -28,6 +30,14 @@ export default function AdminManualVoucherPage() {
   const [recipientPhone, setRecipientPhone] = useState('')
   const [recipientAddress, setRecipientAddress] = useState('')
   const [items, setItems] = useState([emptyItem()])
+  const [signatureImage, setSignatureImage] = useState('')
+
+  useEffect(() => {
+    api
+      .get('/settings')
+      .then(({ data }) => setSignatureImage(data.settings?.signatureImage || ''))
+      .catch(() => {})
+  }, [])
 
   // Тоо/нэгж үнэ өөрчлөгдвөл Дүнг автоматаар дахин бодно. Харин Дүнг шууд
   // бичсэн бол (жишээ нь хямдралтай, тохиролцсон үнэ) тэрийг нь даруй
@@ -207,7 +217,10 @@ export default function AdminManualVoucherPage() {
 
         <div className="grid grid-cols-2 gap-10 text-sm">
           <div>
-            <p className="mb-8">Тушаасан: _____________________</p>
+            <div className="h-14 flex items-end">
+              {signatureImage && <img src={resolveImageUrl(signatureImage)} alt="" className="max-h-14 object-contain" />}
+            </div>
+            <p className="border-t hairline border-solid pt-1">Тушаасан</p>
             <p className="text-xs text-clay">(гарын үсэг)</p>
           </div>
           <div>
