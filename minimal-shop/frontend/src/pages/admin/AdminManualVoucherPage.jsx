@@ -3,7 +3,7 @@ import { Plus, Trash2, Printer } from 'lucide-react'
 import { formatPrice } from '../../utils/format'
 
 function emptyItem() {
-  return { name: '', quantity: 1, price: 0 }
+  return { name: '', quantity: 1, price: 0, amount: 0 }
 }
 
 function todayInputValue() {
@@ -29,8 +29,20 @@ export default function AdminManualVoucherPage() {
   const [recipientAddress, setRecipientAddress] = useState('')
   const [items, setItems] = useState([emptyItem()])
 
+  // Тоо/нэгж үнэ өөрчлөгдвөл Дүнг автоматаар дахин бодно. Харин Дүнг шууд
+  // бичсэн бол (жишээ нь хямдралтай, тохиролцсон үнэ) тэрийг нь даруй
+  // ашиглана — тоо/нэгж үнэтэй заавал тааруулахгүй.
   function updateItem(index, field, value) {
-    setItems((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)))
+    setItems((prev) =>
+      prev.map((item, i) => {
+        if (i !== index) return item
+        const next = { ...item, [field]: value }
+        if (field === 'quantity' || field === 'price') {
+          next.amount = Number(next.quantity || 0) * Number(next.price || 0)
+        }
+        return next
+      })
+    )
   }
 
   function addItem() {
@@ -41,7 +53,7 @@ export default function AdminManualVoucherPage() {
     setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev))
   }
 
-  const total = items.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0)
+  const total = items.reduce((sum, item) => sum + Number(item.amount || 0), 0)
 
   return (
     <div>
@@ -154,8 +166,14 @@ export default function AdminManualVoucherPage() {
                     className="w-full text-right outline-none"
                   />
                 </td>
-                <td className="py-2 text-right price-tag">
-                  {formatPrice(Number(item.quantity || 0) * Number(item.price || 0))}
+                <td className="py-2 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    value={item.amount}
+                    onChange={(e) => updateItem(i, 'amount', e.target.value)}
+                    className="w-full text-right outline-none price-tag"
+                  />
                 </td>
                 <td className="py-2 pl-2 print:hidden">
                   <button
