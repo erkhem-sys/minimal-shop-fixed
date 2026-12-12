@@ -16,6 +16,15 @@ export function getDiscountPercent(product) {
   return Math.round(((oldPrice - price) / oldPrice) * 100)
 }
 
+// Үлдэгдэл энэ тооноос бага буюу тэнцүү бол "Цөөн үлдсэн" тэмдэг харуулна
+// (Admin самбарын "нөөц багассан" жагсаалттай ижил босго).
+export const LOW_STOCK_LIMIT = 5
+
+export function isLowStock(product) {
+  const stock = Number(product?.stock)
+  return stock > 0 && stock <= LOW_STOCK_LIMIT
+}
+
 const NEW_BADGE_DAYS = 7
 
 // Бараа сүүлийн N хоногт нэмэгдсэн эсэхийг шалгана ("Шинэ" тэмдэг харуулахад ашиглана).

@@ -129,3 +129,11 @@
     appearance: textfield;
   }
 }
+
+/* Барааны хуудсанд утсан дээрх бэхлэгдсэн "Сагсанд нэмэх" мөр гарсан үед
+   Messenger товч түүнийг дарахгүйн тулд дээш зөөгдөнө. */
+@media (max-width: 767px) {
+  body.has-sticky-cta .messenger-fab {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}

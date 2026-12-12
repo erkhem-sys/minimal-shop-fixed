@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Images, Film, Eye } from 'lucide-react'
-import { isNewProduct, getDiscountPercent } from '../utils/format'
+import { ShoppingBag, Images, Film, Eye, Flame } from 'lucide-react'
+import { isNewProduct, getDiscountPercent, isLowStock } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
@@ -14,6 +14,7 @@ export default function ProductCard({ product }) {
   const extraImageCount = (product.image_count || 0) - 1
   const isNew = isNewProduct(product.created_date)
   const discountPercent = getDiscountPercent(product)
+  const lowStock = isLowStock(product)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
 
   function handleQuickView(e) {
@@ -68,6 +69,13 @@ export default function ProductCard({ product }) {
               </span>
             )}
           </div>
+        )}
+
+        {lowStock && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95
+            text-rust text-[10px] font-semibold px-2 py-1 shadow-sm">
+            <Flame size={11} /> {product.stock} үлдсэн
+          </span>
         )}
 
         <button

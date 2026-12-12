@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, Minus, Plus, ShoppingBag, Check, Loader2, ArrowRight } from 'lucide-react'
+import { X, Minus, Plus, ShoppingBag, Check, Loader2, ArrowRight, Flame } from 'lucide-react'
+import { isLowStock } from '../utils/format'
 import api from '../utils/api'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
@@ -122,6 +123,11 @@ export default function QuickViewModal({ product: listProduct, onClose }) {
               </div>
             )}
             <PriceDisplay product={product} size="lg" className="mt-3" />
+            {isLowStock(product) && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-rust mt-2">
+                <Flame size={13} /> Ердөө {product.stock} ширхэг үлдлээ
+              </p>
+            )}
 
             {loading ? (
               <div className="flex items-center gap-2 text-xs text-clay mt-4">

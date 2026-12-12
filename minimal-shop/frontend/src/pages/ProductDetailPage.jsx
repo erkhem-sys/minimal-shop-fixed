@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2 } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2, Flame } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
-import { formatPrice, formatDate } from '../utils/format'
+import { formatPrice, formatDate, isLowStock } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { getEmbeddableVideoUrl } from '../utils/video'
 import { SHIPPING_FEE } from '../utils/constants'
@@ -35,6 +35,8 @@ export default function ProductDetailPage() {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
+  const [showStickyBar, setShowStickyBar] = useState(false)
+  const buyButtonsRef = useRef(null)
 
   const [reviews, setReviews] = useState([])
   const [reviewForm, setReviewForm] = useState({ rating: 0, comment: '', customerName: '' })
@@ -121,6 +123,27 @@ export default function ProductDetailPage() {
     }
   }, [product?.name])
 
+  // Үндсэн "Сагсанд нэмэх / Шууд авах" товчнууд дэлгэцийн дээд талаар гарсан
+  // үед утсан дээрх бэхлэгдсэн мөрийг харуулна.
+  useEffect(() => {
+    const el = buyButtonsRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      setShowStickyBar(false)
+    }
+  }, [product?.id, loading])
+
+  // Бэхлэгдсэн мөр гарсан үед Messenger товчийг дээш нь зөөнө.
+  useEffect(() => {
+    document.body.classList.toggle('has-sticky-cta', showStickyBar)
+    return () => document.body.classList.remove('has-sticky-cta')
+  }, [showStickyBar])
+
   if (loading) {
     return (
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-24 flex items-center justify-center gap-2 text-sm text-clay">
@@ -150,6 +173,7 @@ export default function ProductDetailPage() {
 
   const categoryName = CATEGORIES.find((c) => c.id === product.category)?.name
   const outOfStock = product.stock <= 0
+  const lowStock = isLowStock(product)
 
   const gallery = [product.image, ...(product.images || [])].filter(
     (img, index, arr) => img && arr.indexOf(img) === index
@@ -305,14 +329,21 @@ export default function ProductDetailPage() {
 
           <p className="text-sm text-clay leading-relaxed mt-6">{product.description}</p>
 
-          <div className="mt-5 flex items-center gap-2 text-sm">
-            <span className={`w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-clay' : 'bg-navy'}`} />
-            {outOfStock ? (
-              <span className="text-clay">Үлдэгдэлгүй</span>
-            ) : (
-              <span className="text-clay">Боломжит үлдэгдэл: {product.stock}</span>
-            )}
-          </div>
+          {lowStock ? (
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
+              <Flame size={15} />
+              Ердөө {product.stock} ширхэг үлдлээ — яараарай!
+            </div>
+          ) : (
+            <div className="mt-5 flex items-center gap-2 text-sm">
+              <span className={`w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-clay' : 'bg-navy'}`} />
+              {outOfStock ? (
+                <span className="text-clay">Үлдэгдэлгүй</span>
+              ) : (
+                <span className="text-clay">Боломжит үлдэгдэл: {product.stock}</span>
+              )}
+            </div>
+          )}
 
           {/* Quantity selector */}
           {!outOfStock && (
@@ -338,7 +369,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div ref={buyButtonsRef} className="mt-8 flex flex-wrap gap-3">
             <button onClick={handleAddToCart} disabled={outOfStock} className="btn-secondary">
               {added ? <Check size={15} /> : <ShoppingBag size={15} />}
               {added ? 'Нэмэгдсэн' : 'Сагсанд нэмэх'}
@@ -439,6 +470,42 @@ export default function ProductDetailPage() {
       )}
 
       <RecentlyViewed excludeId={product.id} className="mt-20" />
+
+      {/* Утсан дээр: үндсэн товчнууд дэлгэцнээс гарсан үед доод талд бэхлэгдсэн
+          "Сагсанд нэмэх" мөр гарна. Дэлгэцийн доод хэсгийг эзлэх тул хуудасны
+          төгсгөлд ижил өндөртэй зай үлдээнэ. */}
+      {!outOfStock && (
+        <>
+          <div className="h-20 md:hidden" aria-hidden="true" />
+          <div
+            className={`md:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-rule
+              px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 print:hidden ${
+                showStickyBar ? 'translate-y-0' : 'translate-y-full'
+              }`}
+            aria-hidden={!showStickyBar}
+          >
+            <div className="flex items-center gap-3">
+              <img
+                src={resolveImageUrl(product.image)}
+                alt=""
+                className="w-11 h-11 rounded-lg object-contain bg-sand shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium truncate">{product.name}</p>
+                <p className="font-mono text-sm font-semibold">{formatPrice(product.price)}</p>
+              </div>
+              <button
+                onClick={handleAddToCart}
+                tabIndex={showStickyBar ? 0 : -1}
+                className="btn-primary shrink-0 !px-4"
+              >
+                {added ? <Check size={15} /> : <ShoppingBag size={15} />}
+                {added ? 'Нэмэгдсэн' : 'Сагсанд нэмэх'}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
