@@ -101,6 +101,16 @@ export default function ProductDetailPage() {
     }
   }, [id])
 
+  // Хөтчийн таб дээр барааны нэрийг харуулна (хуудаснаас гарахад буцаана).
+  useEffect(() => {
+    if (!product?.name) return
+    const previous = document.title
+    document.title = `${product.name} | Manuul Gear`
+    return () => {
+      document.title = previous
+    }
+  }, [product?.name])
+
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto px-5 md:px-8 py-24 flex items-center justify-center gap-2 text-sm text-clay">

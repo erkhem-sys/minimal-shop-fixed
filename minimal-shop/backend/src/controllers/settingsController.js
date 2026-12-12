@@ -1,5 +1,6 @@
 import pool from '../config/db.js'
 import { sanitizeString } from '../utils/validation.js'
+import { toImageUrl } from '../utils/imageData.js'
 
 // Нүүр хуудасны hero хэсэг болон checkout-ийн төлбөрийн мэдээллийн анхны
 // (админ хараахан засаагүй үеийн) утгууд.
@@ -18,6 +19,8 @@ const DEFAULTS = {
   pickupAddress: '',
   pickupMapUrl: 'https://maps.app.goo.gl/EqbSU7HAitxPioyQA',
   signatureImage: '',
+  // Сайтын буланд харагдах Messenger товчны холбоос (жишээ нь https://m.me/manuulgear).
+  messengerUrl: '',
 }
 
 const SETTINGS_KEYS = Object.keys(DEFAULTS)
@@ -85,7 +88,39 @@ async function loadSettings() {
   return settings
 }
 
+// Нийтэд нээлттэй тохиргоо: гарын үсэг (signatureImage) хасагдсан, зургууд нь
+// cache хийгдэх URL хэлбэртэй. ?fields=a,b өгвөл зөвхөн тэдгээр талбарыг буцаана
+// (жишээ нь checkout нүүр хуудасны том hero зургуудыг татах шаардлагагүй).
+function toPublicSettings(settings) {
+  // eslint-disable-next-line no-unused-vars
+  const { signatureImage, ...rest } = settings
+  return {
+    ...rest,
+    logoImage: toImageUrl('/api/settings/image/logoImage', settings.logoImage),
+    heroImage: toImageUrl('/api/settings/image/heroImage', settings.heroImage),
+    qrImage: toImageUrl('/api/settings/image/qrImage', settings.qrImage),
+    heroImages: settings.heroImages.map((item, i) => ({
+      ...item,
+      image: toImageUrl(`/api/settings/hero/${i}`, item.image),
+    })),
+  }
+}
+
 export async function getSettings(req, res) {
+  const settings = toPublicSettings(await loadSettings())
+  const fields = typeof req.query.fields === 'string' ? req.query.fields.split(',').map((f) => f.trim()) : null
+  if (fields) {
+    const picked = {}
+    for (const key of fields) {
+      if (key in settings) picked[key] = settings[key]
+    }
+    return res.json({ settings: picked })
+  }
+  res.json({ settings })
+}
+
+// Админы тохиргооны хуудас болон падаан (гарын үсэг хэрэгтэй) — бүрэн, анхны утгууд.
+export async function getAdminSettings(req, res) {
   const settings = await loadSettings()
   res.json({ settings })
 }
@@ -95,8 +130,13 @@ export async function getSettings(req, res) {
 // тохиргоо (hero carousel-ийн хэд хэдэн зураг г.м.) том байж болдог тул бүх
 // хуудас ачаалах бүрт тэдгээрийг дамжуулбал сайтыг дэмий удаашруулна.
 export async function getLogoSetting(req, res) {
-  const result = await pool.query("SELECT value FROM settings WHERE key = 'logoImage'")
-  res.json({ logoImage: result.rows[0]?.value || '' })
+  // Messenger холбоосыг ч энд хамт өгнө — бүх хуудас ачаалагдах бүрд нэмэлт хүсэлт гаргахгүйн тулд.
+  const result = await pool.query("SELECT key, value FROM settings WHERE key IN ('logoImage', 'messengerUrl')")
+  const values = Object.fromEntries(result.rows.map((r) => [r.key, r.value]))
+  res.json({
+    logoImage: toImageUrl('/api/settings/image/logoImage', values.logoImage || ''),
+    messengerUrl: values.messengerUrl || '',
+  })
 }
 
 export async function updateSettings(req, res) {
@@ -111,6 +151,10 @@ export async function updateSettings(req, res) {
         return res.status(400).json({ message: 'Нүүр хуудасны зургийн жагсаалт буруу байна.' })
       }
       updates.push([key, JSON.stringify(images)])
+    } else if (key === 'messengerUrl') {
+      // Зөвхөн https холбоос зөвшөөрнө (javascript: г.м. хортой утгаас сэргийлнэ).
+      const url = sanitizeString(req.body[key], 200)
+      updates.push([key, /^https:\/\/\S+$/i.test(url) ? url : ''])
     } else {
       updates.push([key, sanitizeString(req.body[key], maxLengthFor(key))])
     }

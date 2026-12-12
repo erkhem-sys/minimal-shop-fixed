@@ -34,7 +34,7 @@ export default function AdminManualVoucherPage() {
 
   useEffect(() => {
     api
-      .get('/settings')
+      .get('/settings/admin')
       .then(({ data }) => setSignatureImage(data.settings?.signatureImage || ''))
       .catch(() => {})
   }, [])

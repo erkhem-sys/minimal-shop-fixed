@@ -8,7 +8,7 @@ export default function ContactPage() {
   useEffect(() => {
     let active = true
     api
-      .get('/settings')
+      .get('/settings', { params: { fields: 'pickupAddress,pickupMapUrl' } })
       .then(({ data }) => {
         if (active && data.settings) setSettings(data.settings)
       })

@@ -22,6 +22,7 @@ const EMPTY_FORM = {
   pickupAddress: '',
   pickupMapUrl: '',
   signatureImage: '',
+  messengerUrl: '',
 }
 
 export default function AdminSettingsPage() {
@@ -37,7 +38,7 @@ export default function AdminSettingsPage() {
     let active = true
     async function fetchSettings() {
       try {
-        const [settingsRes, productsRes] = await Promise.all([api.get('/settings'), api.get('/products')])
+        const [settingsRes, productsRes] = await Promise.all([api.get('/settings/admin'), api.get('/products')])
         if (!active) return
         const settings = settingsRes.data.settings
         // Хуучнаар ганц heroImage л тохируулсан байсан бол шинэ олон зургийн
@@ -368,6 +369,20 @@ export default function AdminSettingsPage() {
               />
             </div>
           </div>
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
+          <p className="eyebrow mb-1"><span className="eyebrow-dot" />Messenger чат</p>
+          <p className="text-xs text-clay mb-4">
+            Бөглөвөл сайтын баруун доод буланд Messenger товч гарна. Facebook хуудасныхаа нэрийг m.me/ ард бичнэ.
+          </p>
+          <input
+            type="url"
+            value={form.messengerUrl}
+            onChange={(e) => update('messengerUrl', e.target.value)}
+            placeholder="https://m.me/manuulgear"
+            className="input-field max-w-md"
+          />
         </div>
 
         <div className="border-t hairline border-solid pt-6">

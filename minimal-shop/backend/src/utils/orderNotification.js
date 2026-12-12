@@ -125,3 +125,56 @@ ${itemsText}
     console.error('Барааны үлдэгдлийн мэдэгдэл илгээхэд алдаа гарлаа:', err)
   }
 }
+
+// Админ захиалгын төлөвийг өөрчлөхөд худалдан авагчид мэдэгдэнэ (имэйл өгсөн бол).
+// "pending" руу буцаах үед мэдэгдэхгүй.
+const STATUS_MESSAGES = {
+  processing: {
+    subject: (id) => `Таны захиалга #${id} бэлтгэгдэж байна`,
+    text: 'Таны захиалгыг бэлтгэж эхэллээ. Удахгүй хүргэлтэд гарна.',
+  },
+  shipped: {
+    subject: (id) => `Таны захиалга #${id} хүргэлтэд гарлаа`,
+    text: 'Таны захиалга хүргэлтэд гарлаа. Хүргэгч тантай удахгүй холбогдоно.',
+  },
+  delivered: {
+    subject: (id) => `Таны захиалга #${id} хүргэгдлээ`,
+    text: 'Таны захиалга хүргэгдлээ. Манайхаас худалдан авалт хийсэнд баярлалаа! Бараа таалагдсан бол сайт дээр сэтгэгдэл үлдээгээрэй.',
+  },
+  cancelled: {
+    subject: (id) => `Таны захиалга #${id} цуцлагдлаа`,
+    text: 'Таны захиалга цуцлагдлаа. Хэрэв энэ алдаа гэж бодож байвал бидэнтэй холбогдоно уу.',
+  },
+}
+
+export async function sendOrderStatusEmail(order) {
+  const message = STATUS_MESSAGES[order.status]
+  if (!resend || !message || !order.customer_email) return
+
+  const siteUrl = (process.env.FRONTEND_URL || 'https://minimalheregleeshop.com').replace(/\/$/, '')
+  const body = `Сайн байна уу, ${order.customer_name}!
+
+${message.text}
+
+Захиалгын дугаар: #${order.id}
+Нийт дүн: ${formatMNT(order.total)}
+
+Захиалгаа хянах: ${siteUrl}/track-order
+
+Асуух зүйл байвал 91901642 дугаар руу залгаарай.
+
+Хүндэтгэсэн,
+Manuul Gear`
+
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      to: order.customer_email,
+      subject: message.subject(order.id),
+      text: body,
+    })
+    if (error) throw error
+  } catch (err) {
+    console.error('Захиалгын төлвийн имэйл илгээхэд алдаа гарлаа:', err)
+  }
+}

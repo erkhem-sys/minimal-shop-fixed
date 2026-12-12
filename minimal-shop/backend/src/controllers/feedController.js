@@ -3,25 +3,8 @@ import pool from '../config/db.js'
 const SITE_URL = 'https://minimalheregleeshop.com'
 const API_URL = process.env.PUBLIC_BASE_URL || 'https://minimal-shop-fixed.onrender.com'
 
-// Бараа тус бүрийн зургийг жинхэнэ зурагны URL (Content-Type: image/*) хэлбэрээр
-// гаргаж өгнө. Зураг нь base64 data URI хэлбэрээр Postgres-д хадгалагддаг тул
-// Facebook/Instagram-ийн каталог feed шиг гадны үйлчилгээ зөвхөн жинхэнэ
-// зурагны URL л уншиж чаддаг тул (base64 JSON биш) энэ endpoint шаардлагатай.
-export async function serveProductImage(req, res) {
-  const { id } = req.params
-  const result = await pool.query('SELECT image FROM products WHERE id = $1', [id])
-
-  const dataUri = result.rows[0]?.image
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUri || '')
-  if (!match) {
-    return res.status(404).end()
-  }
-
-  res.setHeader('Content-Type', match[1])
-  res.setHeader('Cache-Control', 'public, max-age=86400')
-  res.send(Buffer.from(match[2], 'base64'))
-}
-
+// Барааны зургийг feed-д /api/products/:id/image URL-аар өгнө
+// (imageController.serveProductMainImage).
 function csvEscape(value) {
   return `"${String(value ?? '').replace(/"/g, '""')}"`
 }

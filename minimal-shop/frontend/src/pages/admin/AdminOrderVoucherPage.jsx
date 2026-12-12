@@ -31,7 +31,7 @@ export default function AdminOrderVoucherPage() {
       try {
         const [orderRes, settingsRes] = await Promise.all([
           api.get(`/orders/${id}`),
-          api.get('/settings').catch(() => null),
+          api.get('/settings/admin').catch(() => null),
         ])
         if (!active) return
         setOrder(orderRes.data.order)

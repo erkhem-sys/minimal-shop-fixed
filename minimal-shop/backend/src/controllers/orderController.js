@@ -1,6 +1,11 @@
 import pool from '../config/db.js'
 import { isNonEmptyString, isValidEmail, sanitizeString } from '../utils/validation.js'
-import { sendNewOrderEmail, sendOrderConfirmationEmail, sendLowStockEmail } from '../utils/orderNotification.js'
+import {
+  sendNewOrderEmail,
+  sendOrderConfirmationEmail,
+  sendLowStockEmail,
+  sendOrderStatusEmail,
+} from '../utils/orderNotification.js'
 import { normalizePromoCode, evaluatePromo } from '../utils/promo.js'
 
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
@@ -300,6 +305,7 @@ export async function updateOrderStatus(req, res) {
         [nextStatus, nextIsPaid, id]
       )
       await client.query('COMMIT')
+      sendOrderStatusEmail(result.rows[0])
       return res.json({ order: result.rows[0] })
     } catch (err) {
       await client.query('ROLLBACK')
@@ -313,6 +319,12 @@ export async function updateOrderStatus(req, res) {
     'UPDATE orders SET status = $1, is_paid = $2 WHERE id = $3 RETURNING *',
     [nextStatus, nextIsPaid, id]
   )
+
+  // Зөвхөн төлөв бодитоор өөрчлөгдсөн үед мэдэгдэнэ (жишээ нь зөвхөн "Төлөгдсөн"
+  // гэж тэмдэглэхэд имэйл явуулахгүй). "await"-гүй — хариуг удаашруулахгүй.
+  if (nextStatus !== current.status) {
+    sendOrderStatusEmail(result.rows[0])
+  }
 
   res.json({ order: result.rows[0] })
 }

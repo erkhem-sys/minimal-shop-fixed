@@ -36,7 +36,7 @@ export default function AdminProductFormPage() {
     let active = true
     async function fetchProduct() {
       try {
-        const { data } = await api.get(`/products/${id}`)
+        const { data } = await api.get(`/products/${id}`, { params: { raw: 1 } })
         if (!active) return
         const product = data.product
         // Хуучин бараанд зөвхөн ганц "image" талбар байж болзошгүй тул

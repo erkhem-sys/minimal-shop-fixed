@@ -54,7 +54,9 @@ export default function CheckoutPage() {
   useEffect(() => {
     let active = true
     api
-      .get('/settings')
+      .get('/settings', {
+        params: { fields: 'bankName,bankAccount,bankAccountHolder,qrImage,qrNote,pickupAddress,pickupMapUrl' },
+      })
       .then(({ data }) => {
         if (active && data.settings) {
           setPaymentSettings({ ...DEFAULT_PAYMENT_SETTINGS, ...data.settings })
@@ -128,6 +130,12 @@ export default function CheckoutPage() {
         total,
       }
       const { data } = await api.post('/orders', payload)
+      // Баталгаажуулах хуудас (зочин хэрэглэгч ч) захиалгаа харахад дугаар + утас хэрэгтэй.
+      try {
+        window.sessionStorage.setItem('last-order', JSON.stringify({ id: data.order.id, phone: form.phone }))
+      } catch {
+        // sessionStorage хаалттай бол алгасна
+      }
       clearCart()
       navigate(`/order-confirmation/${data.order.id}`)
     } catch (err) {

@@ -4,16 +4,20 @@ import api from '../utils/api'
 import Header from './Header'
 import Footer from './Footer'
 import SeasonalSnow from './SeasonalSnow'
+import MessengerButton from './MessengerButton'
 
 export default function Layout() {
   const [logoImage, setLogoImage] = useState('')
+  const [messengerUrl, setMessengerUrl] = useState('')
 
   useEffect(() => {
     let active = true
     api
       .get('/settings/logo')
       .then(({ data }) => {
-        if (active && data.logoImage) setLogoImage(data.logoImage)
+        if (!active) return
+        if (data.logoImage) setLogoImage(data.logoImage)
+        if (data.messengerUrl) setMessengerUrl(data.messengerUrl)
       })
       .catch(() => {})
     return () => {
@@ -29,6 +33,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer logoImage={logoImage} />
+      <MessengerButton url={messengerUrl} />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import pool from '../config/db.js'
 import { isNonEmptyString, isPositiveNumber, sanitizeString } from '../utils/validation.js'
 import { isValidCategory, VALID_CATEGORIES } from '../utils/categories.js'
 import { resizeThumbImage } from '../utils/imageResize.js'
+import { toImageUrl } from '../utils/imageData.js'
 
 const MAX_PRODUCT_IMAGES = 6
 // Зураг нь base64 data URI (жишээ нь data:image/jpeg;base64,...) хэлбэрээр
@@ -84,7 +85,29 @@ export async function getProducts(req, res) {
   }
 
   const result = await pool.query(query, params)
-  res.json({ products: result.rows })
+  const products = result.rows.map((p) => ({
+    ...p,
+    image: toImageUrl(`/api/products/${p.id}/thumb`, p.image),
+  }))
+  res.json({ products })
+}
+
+// Нийтэд харагдах барааны хариунд base64 зургуудыг URL болгоно (хариу жижиг,
+// зураг тус бүр хөтөчид cache хийгдэнэ). image_thumb нь зөвхөн жагсаалтад
+// хэрэгтэй тул энд хасна.
+function withImageUrls(product) {
+  // eslint-disable-next-line no-unused-vars
+  const { image_thumb, ...rest } = product
+  const rawImages = product.images || []
+  const images = rawImages.map((img, i) => toImageUrl(`/api/products/${product.id}/images/${i}`, img))
+  // Үндсэн зураг ихэвчлэн галерейн эхний зурагтай ижил байдаг. Ижил URL өгвөл
+  // frontend давхардлыг хасаж, хөтөч зургийг ганц удаа татна.
+  const sameIndex = rawImages.indexOf(product.image)
+  return {
+    ...rest,
+    image: sameIndex >= 0 ? images[sameIndex] : toImageUrl(`/api/products/${product.id}/image`, product.image),
+    images,
+  }
 }
 
 export async function getProductById(req, res) {
@@ -104,7 +127,11 @@ export async function getProductById(req, res) {
     return res.status(404).json({ message: 'Бараа олдсонгүй.' })
   }
 
-  res.json({ product: result.rows[0] })
+  // Админы засварын маягт (?raw=1) зургийн анхны өгөгдлийг авч, хадгалахдаа
+  // буцааж илгээдэг тул түүнд URL биш жинхэнэ утгыг өгнө.
+  const wantsRaw = req.query.raw === '1' && req.user?.role === 'admin'
+  const product = result.rows[0]
+  res.json({ product: wantsRaw ? product : withImageUrls(product) })
 }
 
 export async function createProduct(req, res) {

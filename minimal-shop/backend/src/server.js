@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import compression from 'compression'
 import dotenv from 'dotenv'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -23,6 +24,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
 
 app.set('trust proxy', 1)
+
+// JSON/текст хариуг gzip-ээр шахна (зураг зэрэг аль хэдийн шахагдсан төрлийг алгасна).
+app.use(compression())
 
 // --- Security middleware ---
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))

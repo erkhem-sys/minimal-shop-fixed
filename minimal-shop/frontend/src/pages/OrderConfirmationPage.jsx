@@ -5,6 +5,18 @@ import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
 import { trackPurchase } from '../utils/analytics'
 
+// Checkout захиалгын дугаар + утсыг энд хадгалдаг. Зочин (нэвтрээгүй)
+// хэрэглэгч /orders/:id-г харах эрхгүй тул захиалга хянах эндпойнтоор
+// (дугаар + утас) мэдээллээ авна.
+function readLastOrder(orderId) {
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem('last-order') || 'null')
+    return saved && String(saved.id) === String(orderId) ? saved : null
+  } catch {
+    return null
+  }
+}
+
 export default function OrderConfirmationPage() {
   const { orderId } = useParams()
   const [order, setOrder] = useState(null)
@@ -16,7 +28,14 @@ export default function OrderConfirmationPage() {
     let active = true
     async function fetchOrder() {
       try {
-        const { data } = await api.get(`/orders/${orderId}`)
+        let data
+        try {
+          ;({ data } = await api.get(`/orders/${orderId}`))
+        } catch (err) {
+          const saved = readLastOrder(orderId)
+          if (!saved) throw err
+          ;({ data } = await api.get('/orders/track', { params: { id: orderId, phone: saved.phone } }))
+        }
         if (active) {
           setOrder(data.order)
           if (!trackedRef.current) {
