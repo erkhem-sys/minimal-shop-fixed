@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Search, Loader2, AlertCircle } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
+import OrderProgress from '../components/OrderProgress'
 
 const STATUS_LABELS = {
   pending: 'Хүлээгдэж байна',
@@ -86,6 +87,9 @@ export default function TrackOrderPage() {
           <div className="flex justify-between items-baseline mb-4">
             <span className="text-sm text-clay">Огноо</span>
             <span className="text-sm">{formatDate(order.created_at)}</span>
+          </div>
+          <div className="my-6">
+            <OrderProgress status={order.status} />
           </div>
           <div className="flex justify-between items-baseline mb-4">
             <span className="text-sm text-clay">Төлөв</span>

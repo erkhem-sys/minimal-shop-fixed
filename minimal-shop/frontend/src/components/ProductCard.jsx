@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Images, Film } from 'lucide-react'
+import { ShoppingBag, Images, Film, Eye } from 'lucide-react'
 import { isNewProduct, getDiscountPercent } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
 import PriceDisplay from './PriceDisplay'
+import QuickViewModal from './QuickViewModal'
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart()
@@ -12,6 +14,13 @@ export default function ProductCard({ product }) {
   const extraImageCount = (product.image_count || 0) - 1
   const isNew = isNewProduct(product.created_date)
   const discountPercent = getDiscountPercent(product)
+  const [quickViewOpen, setQuickViewOpen] = useState(false)
+
+  function handleQuickView(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    setQuickViewOpen(true)
+  }
 
   function handleQuickAdd(e) {
     e.preventDefault()
@@ -62,6 +71,16 @@ export default function ProductCard({ product }) {
         )}
 
         <button
+          onClick={handleQuickView}
+          aria-label="Хурдан харах"
+          title="Хурдан харах"
+          className="absolute bottom-3 right-14 w-9 h-9 rounded-full bg-white shadow-md flex items-center
+            justify-center text-ink hover:bg-ink hover:text-white transition-colors"
+        >
+          <Eye size={15} />
+        </button>
+
+        <button
           onClick={handleQuickAdd}
           disabled={outOfStock}
           aria-label="Сагсанд нэмэх"
@@ -82,6 +101,7 @@ export default function ProductCard({ product }) {
         )}
         <PriceDisplay product={product} size="sm" className="mt-1" />
       </div>
+      {quickViewOpen && <QuickViewModal product={product} onClose={() => setQuickViewOpen(false)} />}
     </Link>
   )
 }

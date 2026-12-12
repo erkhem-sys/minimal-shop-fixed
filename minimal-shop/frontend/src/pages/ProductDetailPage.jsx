@@ -12,6 +12,10 @@ import { useAuth } from '../context/AuthContext'
 import FeaturedProductCard from '../components/FeaturedProductCard'
 import StarRating from '../components/StarRating'
 import PriceDisplay from '../components/PriceDisplay'
+import ZoomableImage from '../components/ZoomableImage'
+import ImageLightbox from '../components/ImageLightbox'
+import RecentlyViewed from '../components/RecentlyViewed'
+import { addRecentlyViewed } from '../utils/recentlyViewed'
 
 const RELATED_COUNT = 2
 
@@ -28,6 +32,7 @@ export default function ProductDetailPage() {
   const [error, setError] = useState(null)
 
   const [quantity, setQuantity] = useState(1)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
 
@@ -100,6 +105,11 @@ export default function ProductDetailPage() {
       active = false
     }
   }, [id])
+
+  // "Саяхан үзсэн бараа"-нд нэмнэ.
+  useEffect(() => {
+    if (product?.id) addRecentlyViewed(product.id)
+  }, [product?.id])
 
   // Хөтчийн таб дээр барааны нэрийг харуулна (хуудаснаас гарахад буцаана).
   useEffect(() => {
@@ -213,8 +223,16 @@ export default function ProductDetailPage() {
             swaps the main image without a reload (per gallery UX best practice) */}
         <div>
           <div className="aspect-square rounded-xl overflow-hidden bg-sand">
-            <img src={activeImageUrl} alt={product.name} className="w-full h-full object-contain" />
+            <ZoomableImage src={activeImageUrl} alt={product.name} onOpen={() => setLightboxOpen(true)} />
           </div>
+          {lightboxOpen && (
+            <ImageLightbox
+              images={gallery}
+              startIndex={Math.min(activeImage, gallery.length - 1)}
+              alt={product.name}
+              onClose={() => setLightboxOpen(false)}
+            />
+          )}
 
           {gallery.length > 1 && (
             <div className="mt-3 grid grid-cols-5 gap-2.5">
@@ -419,6 +437,8 @@ export default function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      <RecentlyViewed excludeId={product.id} className="mt-20" />
     </div>
   )
 }

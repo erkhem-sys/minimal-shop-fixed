@@ -49,3 +49,19 @@ export async function deleteReview(req, res) {
 
   res.json({ message: 'Сэтгэгдэл устгагдлаа.', id: result.rows[0].id })
 }
+
+// Нүүр хуудасны "Хэрэглэгчдийн сэтгэгдэл" хэсэгт — сэтгэгдэл бичсэн, 4-5 одтой
+// хамгийн сүүлийн үнэлгээнүүд (барааны нэртэй).
+export async function getLatestReviews(req, res) {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 6, 1), 12)
+  const result = await pool.query(
+    `SELECT r.id, r.product_id, r.customer_name, r.rating, r.comment, r.created_at, p.name AS product_name
+     FROM reviews r
+     JOIN products p ON p.id = r.product_id
+     WHERE r.rating >= 4 AND length(trim(r.comment)) > 0
+     ORDER BY r.created_at DESC
+     LIMIT $1`,
+    [limit]
+  )
+  res.json({ reviews: result.rows })
+}

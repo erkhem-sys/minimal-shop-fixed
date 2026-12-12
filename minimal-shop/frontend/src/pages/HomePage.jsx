@@ -5,6 +5,8 @@ import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { resolveImageUrl } from '../utils/image'
 import heroFallback from '../assets/products/mic-poster.png'
+import Testimonials from '../components/Testimonials'
+import RecentlyViewed from '../components/RecentlyViewed'
 
 const FEATURED_COUNT = 3
 
@@ -204,6 +206,10 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      <Testimonials />
+
+      <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-16" />
 
       {/* Info strip — delivery, email, returns */}
       <section className="border-t hairline border-solid bg-sand">
