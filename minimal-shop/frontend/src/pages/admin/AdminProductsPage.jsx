@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Loader2, AlertCircle, Star } from 'lucide-react'
 import api from '../../utils/api'
-import { formatPrice } from '../../utils/format'
+import PriceDisplay from '../../components/PriceDisplay'
 import { resolveImageUrl } from '../../utils/image'
 import { CATEGORIES } from '../../data/products'
 
@@ -99,7 +99,7 @@ export default function AdminProductsPage() {
                     </div>
                   </td>
                   <td className="px-5 py-3 text-clay">{CATEGORIES.find((c) => c.id === p.category)?.name || p.category}</td>
-                  <td className="px-5 py-3 price-tag">{formatPrice(p.price)}</td>
+                  <td className="px-5 py-3"><PriceDisplay product={p} size="sm" /></td>
                   <td className="px-5 py-3">
                     <span className={p.stock <= 5 ? 'text-rust font-medium' : ''}>{p.stock}</span>
                   </td>

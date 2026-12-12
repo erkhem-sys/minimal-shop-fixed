@@ -1,0 +1,28 @@
+import { formatPrice, getDiscountPercent } from '../utils/format'
+
+const SIZES = {
+  sm: { price: 'text-sm', old: 'text-xs', badge: 'text-[10px] px-1.5 py-0.5' },
+  lg: { price: 'text-lg', old: 'text-sm', badge: 'text-[11px] px-2 py-0.5' },
+  xl: { price: 'text-2xl', old: 'text-base', badge: 'text-xs px-2 py-1' },
+}
+
+// Барааны үнэ. Хямдралтай (compare_at_price > price) бол хуучин үнийг зураастай,
+// хямдралын хувийг тэмдгээр хамт харуулна.
+export default function PriceDisplay({ product, size = 'sm', className = '' }) {
+  const s = SIZES[size] || SIZES.sm
+  const percent = getDiscountPercent(product)
+
+  return (
+    <span className={`inline-flex items-baseline flex-wrap gap-x-2 gap-y-0.5 ${className}`}>
+      <span className={`price-tag ${s.price} ${percent ? 'text-rust' : 'text-navy'}`}>
+        {formatPrice(product.price)}
+      </span>
+      {percent > 0 && (
+        <>
+          <span className={`price-tag ${s.old} text-clay line-through`}>{formatPrice(product.compare_at_price)}</span>
+          <span className={`rounded-full bg-rust-light text-rust font-semibold self-center ${s.badge}`}>-{percent}%</span>
+        </>
+      )}
+    </span>
+  )
+}

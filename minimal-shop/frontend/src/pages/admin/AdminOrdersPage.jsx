@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, Trash2, CheckCircle2, Circle, Printer } from 'lucide-react'
+import { Loader2, Trash2, CheckCircle2, Circle, Printer, Download, X } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
+import { exportOrdersToExcel } from '../../utils/exportOrders'
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Хүлээгдэж байна' },
@@ -12,16 +13,68 @@ const STATUS_OPTIONS = [
   { value: 'cancelled', label: 'Цуцлагдсан' },
 ]
 
+const EMPTY_FILTERS = { dateFrom: '', dateTo: '', status: '', paid: '' }
+
+// "2026-12-01" хэлбэрийн огноог хэрэглэгчийн цагийн бүсээр тухайн өдрийн
+// эхлэл (00:00) эсвэл төгсгөл (23:59:59.999) болгон хувиргана.
+function parseDayBoundary(value, endOfDay) {
+  if (!value) return null
+  const [y, m, d] = value.split('-').map(Number)
+  return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d)
+}
+
+function todayString() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const filterInputClass =
+  'w-full text-sm border border-rule rounded-lg px-3 py-2 bg-white outline-none focus:border-navy'
+
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [updatingId, setUpdatingId] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
   const [payingId, setPayingId] = useState(null)
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     fetchOrders()
   }, [])
+
+  const filteredOrders = useMemo(() => {
+    const from = parseDayBoundary(filters.dateFrom, false)
+    const to = parseDayBoundary(filters.dateTo, true)
+    return orders.filter((o) => {
+      const created = new Date(o.created_at)
+      if (from && created < from) return false
+      if (to && created > to) return false
+      if (filters.status && o.status !== filters.status) return false
+      if (filters.paid === 'paid' && !o.is_paid) return false
+      if (filters.paid === 'unpaid' && o.is_paid) return false
+      return true
+    })
+  }, [orders, filters])
+
+  const filteredTotal = filteredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
+  const hasActiveFilters = Object.values(filters).some(Boolean)
+
+  function updateFilter(key, value) {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+  }
+
+  async function handleExport() {
+    setExporting(true)
+    try {
+      await exportOrdersToExcel(filteredOrders, `zakhialga-${todayString()}.xlsx`)
+    } catch {
+      window.alert('Excel файл үүсгэхэд алдаа гарлаа.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   async function fetchOrders() {
     setLoading(true)
@@ -74,7 +127,84 @@ export default function AdminOrdersPage() {
 
   return (
     <div>
-      <h1 className="font-display font-bold text-2xl mb-8">Захиалга</h1>
+      <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
+        <h1 className="font-display font-bold text-2xl">Захиалга</h1>
+        <button
+          onClick={handleExport}
+          disabled={loading || exporting || filteredOrders.length === 0}
+          className="inline-flex items-center gap-2 text-sm font-semibold rounded-full px-4 py-2 bg-navy text-white hover:bg-navy/90 disabled:opacity-50 transition-colors"
+        >
+          {exporting ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+          Excel татах
+        </button>
+      </div>
+
+      <div className="bg-white border border-rule rounded-xl p-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <label className="block">
+            <span className="block text-xs text-clay mb-1">Эхлэх огноо</span>
+            <input
+              type="date"
+              value={filters.dateFrom}
+              max={filters.dateTo || undefined}
+              onChange={(e) => updateFilter('dateFrom', e.target.value)}
+              className={filterInputClass}
+            />
+          </label>
+          <label className="block">
+            <span className="block text-xs text-clay mb-1">Дуусах огноо</span>
+            <input
+              type="date"
+              value={filters.dateTo}
+              min={filters.dateFrom || undefined}
+              onChange={(e) => updateFilter('dateTo', e.target.value)}
+              className={filterInputClass}
+            />
+          </label>
+          <label className="block">
+            <span className="block text-xs text-clay mb-1">Төлөв</span>
+            <select
+              value={filters.status}
+              onChange={(e) => updateFilter('status', e.target.value)}
+              className={filterInputClass}
+            >
+              <option value="">Бүгд</option>
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-xs text-clay mb-1">Төлбөр</span>
+            <select
+              value={filters.paid}
+              onChange={(e) => updateFilter('paid', e.target.value)}
+              className={filterInputClass}
+            >
+              <option value="">Бүгд</option>
+              <option value="paid">Төлөгдсөн</option>
+              <option value="unpaid">Төлөгдөөгүй</option>
+            </select>
+          </label>
+        </div>
+
+        {!loading && (
+          <div className="flex items-center justify-between flex-wrap gap-2 mt-3 pt-3 border-t hairline border-solid">
+            <p className="text-xs text-clay">
+              {filteredOrders.length} захиалга · Нийт{' '}
+              <span className="price-tag font-semibold text-ink">{formatPrice(filteredTotal)}</span>
+            </p>
+            {hasActiveFilters && (
+              <button
+                onClick={() => setFilters(EMPTY_FILTERS)}
+                className="inline-flex items-center gap-1 text-xs text-clay hover:text-ink"
+              >
+                <X size={13} /> Шүүлтүүр арилгах
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-clay">
@@ -82,7 +212,7 @@ export default function AdminOrdersPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {orders.map((order) => (
+          {filteredOrders.map((order) => (
             <div key={order.id} className="bg-white border border-rule rounded-xl p-5">
               <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
                 <div>
@@ -154,14 +284,22 @@ export default function AdminOrdersPage() {
                       <span className="price-tag">{formatPrice(item.price * item.quantity)}</span>
                     </li>
                   ))}
+                  {Number(order.discount) > 0 && (
+                    <li className="flex justify-between text-xs text-rust">
+                      <span>Хямдрал ({order.promo_code})</span>
+                      <span className="price-tag">-{formatPrice(order.discount)}</span>
+                    </li>
+                  )}
                 </ul>
               )}
             </div>
           ))}
 
-          {orders.length === 0 && (
+          {filteredOrders.length === 0 && (
             <div className="text-center py-16 border border-rule rounded-xl bg-white">
-              <p className="text-sm text-clay">Захиалга алга байна</p>
+              <p className="text-sm text-clay">
+                {orders.length === 0 ? 'Захиалга алга байна' : 'Шүүлтүүрт тохирох захиалга олдсонгүй'}
+              </p>
             </div>
           )}
         </div>

@@ -4,6 +4,12 @@ function formatMNT(amount) {
   return `${Number(amount).toLocaleString('mn-MN')}₮`
 }
 
+// Промо код ашигласан бол "Хямдрал (CODE): -X₮" мөр, үгүй бол хоосон мөр.
+function discountLine(order) {
+  if (!order.promo_code || !(Number(order.discount) > 0)) return ''
+  return `Хямдрал (${order.promo_code}): -${formatMNT(order.discount)}\n`
+}
+
 const DELIVERY_LABELS = { standard: 'Энгийн хүргэлт', express: 'Шуурхай хүргэлт', pickup: 'Өөрөө очиж авах' }
 const PAYMENT_LABELS = {
   bank_transfer: 'Банкны шилжүүлэг',
@@ -31,7 +37,7 @@ export async function sendNewOrderEmail(order, items) {
 
 Бараа:
 ${itemsText}
-
+${discountLine(order)}
 Нийт дүн: ${formatMNT(order.total)}
 
 Захиалгыг admin панелаас удирдана уу: https://minimal-shop-fixed.vercel.app/admin/orders`
@@ -67,7 +73,7 @@ export async function sendOrderConfirmationEmail(order, items) {
 
 Бараа:
 ${itemsText}
-
+${discountLine(order)}
 Нийт дүн: ${formatMNT(order.total)}
 
 Хүргэлт: ${DELIVERY_LABELS[order.delivery_method] || order.delivery_method}

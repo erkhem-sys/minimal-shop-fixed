@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom'
 import { ShoppingBag, Images, Film } from 'lucide-react'
-import { formatPrice, isNewProduct } from '../utils/format'
+import { isNewProduct, getDiscountPercent } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
+import PriceDisplay from './PriceDisplay'
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart()
   const outOfStock = product.stock <= 0
   const extraImageCount = (product.image_count || 0) - 1
   const isNew = isNewProduct(product.created_date)
+  const discountPercent = getDiscountPercent(product)
 
   function handleQuickAdd(e) {
     e.preventDefault()
@@ -32,7 +34,13 @@ export default function ProductCard({ product }) {
           </div>
         )}
 
-        {isNew && !outOfStock && (
+        {discountPercent > 0 && !outOfStock && (
+          <span className="absolute top-3 right-3 rounded-full bg-rust text-white text-[10px] font-semibold px-2.5 py-1">
+            -{discountPercent}%
+          </span>
+        )}
+
+        {isNew && !discountPercent && !outOfStock && (
           <span className="absolute top-3 right-3 rounded-full bg-navy text-white text-[10px] font-semibold px-2.5 py-1">
             Шинэ
           </span>
@@ -72,7 +80,7 @@ export default function ProductCard({ product }) {
             <span className="text-xs text-clay">({product.review_count})</span>
           </div>
         )}
-        <p className="price-tag text-sm text-navy mt-1">{formatPrice(product.price)}</p>
+        <PriceDisplay product={product} size="sm" className="mt-1" />
       </div>
     </Link>
   )

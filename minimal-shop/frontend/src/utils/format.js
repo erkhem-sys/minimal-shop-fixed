@@ -8,6 +8,14 @@ export function formatDate(dateStr) {
   return d.toLocaleDateString('mn-MN', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+// Бараа хямдралтай бол хямдралын хувийг (жишээ нь 20), үгүй бол 0 буцаана.
+export function getDiscountPercent(product) {
+  const oldPrice = Number(product?.compare_at_price)
+  const price = Number(product?.price)
+  if (!oldPrice || !(oldPrice > price)) return 0
+  return Math.round(((oldPrice - price) / oldPrice) * 100)
+}
+
 const NEW_BADGE_DAYS = 7
 
 // Бараа сүүлийн N хоногт нэмэгдсэн эсэхийг шалгана ("Шинэ" тэмдэг харуулахад ашиглана).

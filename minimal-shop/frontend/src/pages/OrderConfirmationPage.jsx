@@ -64,6 +64,12 @@ export default function OrderConfirmationPage() {
             <span className="text-sm text-clay">Огноо</span>
             <span className="text-sm">{formatDate(order.created_at)}</span>
           </div>
+          {Number(order.discount) > 0 && (
+            <div className="flex justify-between items-baseline mb-4">
+              <span className="text-sm text-rust">Хямдрал ({order.promo_code})</span>
+              <span className="price-tag text-sm text-rust">-{formatPrice(order.discount)}</span>
+            </div>
+          )}
           <div className="flex justify-between items-baseline border-t hairline border-solid pt-4">
             <span className="font-medium">Нийт дүн</span>
             <span className="price-tag text-lg text-navy">{formatPrice(order.total)}</span>

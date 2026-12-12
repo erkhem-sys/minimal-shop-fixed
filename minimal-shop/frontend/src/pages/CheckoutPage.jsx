@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink } from 'lucide-react'
+import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../utils/format'
@@ -46,6 +46,10 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [paymentSettings, setPaymentSettings] = useState(DEFAULT_PAYMENT_SETTINGS)
+  const [promoInput, setPromoInput] = useState('')
+  const [promo, setPromo] = useState(null) // { code, discount }
+  const [promoError, setPromoError] = useState(null)
+  const [applyingPromo, setApplyingPromo] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -62,8 +66,41 @@ export default function CheckoutPage() {
     }
   }, [])
 
+  // Сагсны дүн өөрчлөгдвөл (жишээ нь өөр таб дээр бараа нэмэхэд) хямдрал буруу
+  // болох тул кодыг дахин шалгуулна.
+  useEffect(() => {
+    if (promo && promo.subtotal !== subtotal) {
+      setPromo(null)
+      setPromoInput(promo.code)
+      setPromoError('Сагс өөрчлөгдсөн тул промо кодоо дахин хэрэглэнэ үү.')
+    }
+  }, [subtotal, promo])
+
   const deliveryFee = DELIVERY_OPTIONS.find((d) => d.id === form.delivery)?.fee || 0
-  const total = subtotal + deliveryFee
+  const discount = promo?.discount || 0
+  const total = subtotal - discount + deliveryFee
+
+  async function handleApplyPromo() {
+    const code = promoInput.trim()
+    if (!code) return
+    setApplyingPromo(true)
+    setPromoError(null)
+    try {
+      const { data } = await api.post('/promo/validate', { code, subtotal })
+      setPromo({ code: data.promo.code, discount: Number(data.discount) || 0, subtotal })
+      setPromoInput('')
+    } catch (err) {
+      setPromo(null)
+      setPromoError(err.response?.data?.message || 'Промо код шалгахад алдаа гарлаа.')
+    } finally {
+      setApplyingPromo(false)
+    }
+  }
+
+  function handleRemovePromo() {
+    setPromo(null)
+    setPromoError(null)
+  }
 
   function update(key, value) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -87,6 +124,7 @@ export default function CheckoutPage() {
         delivery: form.delivery,
         payment: form.payment,
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity, price: i.price })),
+        promo_code: promo?.code || '',
         total,
       }
       const { data } = await api.post('/orders', payload)
@@ -283,10 +321,59 @@ export default function CheckoutPage() {
                 <span className="text-clay">Барааны нийт үнэ</span>
                 <span className="price-tag">{formatPrice(subtotal)}</span>
               </div>
+              {promo && (
+                <div className="flex justify-between text-rust">
+                  <span>Хямдрал ({promo.code})</span>
+                  <span className="price-tag">-{formatPrice(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-clay">Хүргэлт</span>
                 <span className="price-tag">{deliveryFee === 0 ? 'Үнэгүй' : formatPrice(deliveryFee)}</span>
               </div>
+            </div>
+
+            <div className="border-t hairline border-solid mt-4 pt-4">
+              {promo ? (
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-rust-light px-3 py-2 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-rust">
+                    <Tag size={14} /> {promo.code}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRemovePromo}
+                    aria-label="Промо код арилгах"
+                    className="text-clay hover:text-ink"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Промо код"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        handleApplyPromo()
+                      }
+                    }}
+                    className="input-field flex-1 min-w-0 uppercase"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    disabled={applyingPromo || !promoInput.trim()}
+                    className="shrink-0 rounded-lg border border-navy px-3 text-sm font-medium text-navy hover:bg-navy hover:text-white transition-colors disabled:opacity-50"
+                  >
+                    {applyingPromo ? <Loader2 size={15} className="animate-spin" /> : 'Хэрэглэх'}
+                  </button>
+                </div>
+              )}
+              {promoError && <p className="text-xs text-rust mt-2">{promoError}</p>}
             </div>
 
             <div className="border-t hairline border-solid mt-4 pt-4 flex justify-between items-baseline">

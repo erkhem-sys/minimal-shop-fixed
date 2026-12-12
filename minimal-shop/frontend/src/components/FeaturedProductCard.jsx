@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import { Check, Phone, ShoppingBag, Images, Film } from 'lucide-react'
-import { formatPrice, isNewProduct } from '../utils/format'
+import { isNewProduct } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { CATEGORIES } from '../data/products'
 import { useCart } from '../context/CartContext'
 import { useState } from 'react'
 import StarRating from './StarRating'
+import PriceDisplay from './PriceDisplay'
 
 export default function FeaturedProductCard({ product }) {
   const { addItem } = useCart()
@@ -78,7 +79,7 @@ export default function FeaturedProductCard({ product }) {
         </p>
 
         <div className="mt-4 flex items-center justify-between flex-wrap gap-2">
-          <span className="price-tag text-lg text-navy">{formatPrice(product.price)}</span>
+          <PriceDisplay product={product} size="lg" />
           <a
             href="tel:91901642"
             onClick={(e) => e.stopPropagation()}

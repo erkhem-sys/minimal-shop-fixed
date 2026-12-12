@@ -29,10 +29,27 @@ function sanitizeImageList(value) {
 // харуулдаг тул images массивын бодит base64 агуулгыг энд дамжуулах шаардлагагүй.
 // Тэдгээрийг илгээвэл (бараа тус бүрт хэдэн зураг × ~100-300KB) хариу хэт том
 // (~1.4MB+) болж, удаан ачаалагдах шалтгаан болдог байсан.
+// Хямдралаас өмнөх үнэ (compare_at_price). Хоосон/0 бол хямдралгүй (null).
+// Утга өгсөн бол худалдах үнээс их байх ёстой — эс бөгөөс зураастай үнэ
+// худалдах үнээс бага/тэнцүү харагдаж утгагүй болно.
+function parseCompareAtPrice(value, price) {
+  if (value === '' || value === null || value === undefined || Number(value) === 0) {
+    return { value: null }
+  }
+  const n = Number(value)
+  if (!Number.isFinite(n) || n < 0) {
+    return { error: 'Хуучин үнэ зөв тоо байх ёстой.' }
+  }
+  if (n <= Number(price)) {
+    return { error: 'Хуучин үнэ одоогийн үнээс их байх ёстой.' }
+  }
+  return { value: n }
+}
+
 export async function getProducts(req, res) {
   const { category, search, sort, featured } = req.query
 
-  let query = `SELECT p.id, p.name, p.description, p.price, p.category, p.stock, p.created_date, p.video, p.is_featured,
+  let query = `SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured,
     COALESCE(NULLIF(p.image_thumb, ''), p.image) AS image,
     COALESCE(array_length(p.images, 1), 0) AS image_count,
     COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
@@ -114,15 +131,19 @@ export async function createProduct(req, res) {
   }
   const video = sanitizeString(req.body.video, 500)
   const isFeatured = Boolean(req.body.is_featured)
+  const compareAt = parseCompareAtPrice(req.body.compare_at_price, price)
+  if (compareAt.error) {
+    return res.status(400).json({ message: compareAt.error })
+  }
 
   const cleanImage = sanitizeImageValue(image)
   const imageThumb = await resizeThumbImage(cleanImage)
 
   const result = await pool.query(
-    `INSERT INTO products (name, description, price, image, image_thumb, images, video, category, stock, is_featured)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    `INSERT INTO products (name, description, price, compare_at_price, image, image_thumb, images, video, category, stock, is_featured)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING *`,
-    [name, description, price, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured]
+    [name, description, price, compareAt.value, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured]
   )
 
   res.status(201).json({ product: result.rows[0] })
@@ -162,6 +183,23 @@ export async function updateProduct(req, res) {
   const video = req.body.video !== undefined ? sanitizeString(req.body.video, 500) : current.video
   const isFeatured = req.body.is_featured !== undefined ? Boolean(req.body.is_featured) : current.is_featured
 
+  // compare_at_price илгээгээгүй ч үнэ өөрчлөгдсөн байж болох тул одоогийн
+  // утгыг шинэ үнэтэй харьцуулж шалгана; хуучин үнэ шинэ үнээс бага/тэнцүү
+  // болсон бол хямдралыг автоматаар арилгана.
+  let compareAtPrice
+  if (req.body.compare_at_price !== undefined) {
+    const compareAt = parseCompareAtPrice(req.body.compare_at_price, price)
+    if (compareAt.error) {
+      return res.status(400).json({ message: compareAt.error })
+    }
+    compareAtPrice = compareAt.value
+  } else {
+    compareAtPrice =
+      current.compare_at_price !== null && Number(current.compare_at_price) > Number(price)
+        ? current.compare_at_price
+        : null
+  }
+
   // Зөвхөн үндсэн зураг өөрчлөгдсөн үед л дахин жижигрүүлж (шахаж) шинэ thumb үүсгэнэ —
   // өөрчлөгдөөгүй бол хуучин thumb-аа хэвээр үлдээнэ (дэмий ажил хийхгүйн тулд).
   const imageThumb =
@@ -169,9 +207,9 @@ export async function updateProduct(req, res) {
 
   const result = await pool.query(
     `UPDATE products SET name = $1, description = $2, price = $3, image = $4, image_thumb = $5, images = $6, video = $7,
-       category = $8, stock = $9, is_featured = $10
-     WHERE id = $11 RETURNING *`,
-    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, id]
+       category = $8, stock = $9, is_featured = $10, compare_at_price = $11
+     WHERE id = $12 RETURNING *`,
+    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, id]
   )
 
   res.json({ product: result.rows[0] })

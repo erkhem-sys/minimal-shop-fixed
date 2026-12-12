@@ -11,6 +11,7 @@ import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import FeaturedProductCard from '../components/FeaturedProductCard'
 import StarRating from '../components/StarRating'
+import PriceDisplay from '../components/PriceDisplay'
 
 const RELATED_COUNT = 2
 
@@ -269,7 +270,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <p className="price-tag text-2xl text-navy mt-5">{formatPrice(product.price)}</p>
+          <PriceDisplay product={product} size="xl" className="mt-5" />
           <p className="text-xs text-clay mt-1">
             {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
           </p>

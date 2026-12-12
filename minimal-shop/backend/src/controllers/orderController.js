@@ -1,6 +1,7 @@
 import pool from '../config/db.js'
 import { isNonEmptyString, isValidEmail, sanitizeString } from '../utils/validation.js'
 import { sendNewOrderEmail, sendOrderConfirmationEmail, sendLowStockEmail } from '../utils/orderNotification.js'
+import { normalizePromoCode, evaluatePromo } from '../utils/promo.js'
 
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 // AdminDashboardPage-ийн "Үлдэгдэл багатай бараа" мэдээллийн хязгаартай ижил байлгав.
@@ -23,7 +24,7 @@ async function restoreOrderStock(client, orderId) {
 }
 
 export async function createOrder(req, res) {
-  const { customer, delivery, payment, items } = req.body
+  const { customer, delivery, payment, items, promo_code } = req.body
 
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return res.status(400).json({ message: 'Хүргэлтийн мэдээллээ бөглөнө үү.' })
@@ -84,13 +85,31 @@ export async function createOrder(req, res) {
       }
     }
 
+    // Промо код: хямдралыг зөвхөн барааны дүнгээс (хүргэлтгүй) серверт дахин
+    // тооцоолно. FOR UPDATE нь хязгаартай кодыг зэрэг олон захиалга давж
+    // ашиглахаас сэргийлнэ.
+    let appliedPromoCode = ''
+    let discount = 0
+    const promoCode = normalizePromoCode(promo_code)
+    if (promoCode) {
+      const promoResult = await client.query('SELECT * FROM promo_codes WHERE code = $1 FOR UPDATE', [promoCode])
+      const evaluation = evaluatePromo(promoResult.rows[0], total)
+      if (evaluation.error) {
+        throw Object.assign(new Error(evaluation.error), { status: 400 })
+      }
+      discount = evaluation.discount
+      appliedPromoCode = promoCode
+      total -= discount
+      await client.query('UPDATE promo_codes SET used_count = used_count + 1 WHERE code = $1', [promoCode])
+    }
+
     const deliveryFee = { standard: 0, express: 12000, pickup: 0 }[delivery] ?? 0
     total += deliveryFee
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11)
        RETURNING *`,
       [
         req.user?.id || null,
@@ -102,6 +121,8 @@ export async function createOrder(req, res) {
         sanitizeString(delivery, 30) || 'standard',
         sanitizeString(payment, 30) || 'bank_transfer',
         total,
+        appliedPromoCode,
+        discount,
       ]
     )
 
@@ -209,6 +230,8 @@ export async function trackOrder(req, res) {
       status: order.status,
       is_paid: order.is_paid,
       total: order.total,
+      promo_code: order.promo_code,
+      discount: order.discount,
       created_at: order.created_at,
       items: itemsResult.rows,
     },

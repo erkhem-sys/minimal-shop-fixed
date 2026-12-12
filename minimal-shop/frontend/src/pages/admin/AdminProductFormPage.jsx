@@ -12,6 +12,7 @@ const EMPTY_FORM = {
   name: '',
   description: '',
   price: '',
+  compare_at_price: '',
   stock: '',
   category: CATEGORIES[0]?.id || '',
   images: [],
@@ -41,7 +42,7 @@ export default function AdminProductFormPage() {
         // Хуучин бараанд зөвхөн ганц "image" талбар байж болзошгүй тул
         // images массивт нэгтгэж харуулна.
         const images = product.images?.length ? product.images : [product.image].filter(Boolean)
-        setForm({ ...EMPTY_FORM, ...product, images })
+        setForm({ ...EMPTY_FORM, ...product, images, compare_at_price: product.compare_at_price ?? '' })
       } catch {
         if (active) setError('Бараа уншихад алдаа гарлаа.')
       } finally {
@@ -100,6 +101,7 @@ export default function AdminProductFormPage() {
       const payload = {
         ...form,
         price: Number(form.price),
+        compare_at_price: form.compare_at_price === '' ? null : Number(form.compare_at_price),
         stock: Number(form.stock),
         image: form.images[0] || '',
         video: form.video.trim(),
@@ -156,7 +158,7 @@ export default function AdminProductFormPage() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="text-sm font-medium block mb-1.5">Үнэ (₮)</label>
             <input
@@ -167,6 +169,22 @@ export default function AdminProductFormPage() {
               onChange={(e) => update('price', e.target.value)}
               className="input-field"
             />
+          </div>
+          <div>
+            <label className="text-sm font-medium block mb-1.5">Хуучин үнэ (₮)</label>
+            <input
+              type="number"
+              min={0}
+              placeholder="Хямдралгүй"
+              value={form.compare_at_price}
+              onChange={(e) => update('compare_at_price', e.target.value)}
+              className="input-field"
+            />
+            <p className="text-xs text-clay mt-1">
+              {form.compare_at_price && Number(form.compare_at_price) > Number(form.price)
+                ? `Хямдрал: -${Math.round(((form.compare_at_price - form.price) / form.compare_at_price) * 100)}%`
+                : 'Хямдрал зарлах бол хуучин үнийг бичнэ'}
+            </p>
           </div>
           <div>
             <label className="text-sm font-medium block mb-1.5">Үлдэгдэл</label>
