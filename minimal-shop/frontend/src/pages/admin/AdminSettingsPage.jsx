@@ -363,7 +363,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={form.qrNote}
                 onChange={(e) => update('qrNote', e.target.value)}
-                placeholder="91911642 - Эрхэмээ"
+                placeholder="91901642 - Эрхэмээ"
                 className="input-field max-w-xs"
               />
             </div>

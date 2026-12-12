@@ -42,11 +42,11 @@ export default function Footer({ logoImage }) {
             <ul className="space-y-2.5 text-sm text-clay">
               <li>
                 <a 
-                   href="tel:91911642"
+                   href="tel:91901642"
                    className="hover:text-navy transition-colors flex items-center gap-2"
                 >
                    <Phone size={20} />
-                   91911642
+                   91901642
                  </a>
               </li>
               <li>

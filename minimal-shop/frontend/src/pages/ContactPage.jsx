@@ -24,11 +24,11 @@ export default function ContactPage() {
       <h1 className="font-display font-bold text-2xl md:text-3xl mb-8">Бидэнтэй холбогдоорой</h1>
 
       <div className="space-y-5">
-        <a href="tel:91911642" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
+        <a href="tel:91901642" className="flex items-center gap-4 border border-rule rounded-xl p-5 hover:border-navy transition-colors">
           <Phone size={20} className="text-navy" />
           <div>
             <p className="font-medium text-sm">Утас</p>
-            <p className="text-sm text-clay">91911642</p>
+            <p className="text-sm text-clay">91901642</p>
           </div>
         </a>
 
