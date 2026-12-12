@@ -12,22 +12,24 @@ export async function resizeImageDataUri(dataUri, { maxWidth, quality }) {
   const outputBuffer = await sharp(inputBuffer)
     .rotate() // EXIF orientation-ийг зөв харуулна (утасны зураг ихэвчлэн эргэсэн metadata-той)
     .resize({ width: maxWidth, withoutEnlargement: true })
-    .jpeg({ quality })
+    // mozjpeg нь ижил чанарт ~10-20% бага хэмжээтэй файл гаргадаг.
+    .jpeg({ quality, mozjpeg: true })
     .toBuffer()
 
   return `data:image/jpeg;base64,${outputBuffer.toString('base64')}`
 }
 
-// Дэлгэрэнгүй/hero/QR зурагт зориулсан хэмжээ. Энэ хувилбар нэг хуудсанд ганц л удаа
-// ачаалагддаг (жагсаалтын адил барааны тоогоор үржигддэггүй) тул чанарыг арай өндөр
-// байлгаж болно.
+// Дэлгэрэнгүй/hero/QR зурагт зориулсан хэмжээ. Зургууд одоо JSON дотор биш тусдаа,
+// cache хийгдэх URL-аар татагддаг тул том дэлгэц (retina) дээр тод харагдахаар
+// өндөр нягтралтай хадгална.
 export function resizeDetailImage(dataUri) {
-  return resizeImageDataUri(dataUri, { maxWidth: 1400, quality: 86 })
+  return resizeImageDataUri(dataUri, { maxWidth: 2000, quality: 88 })
 }
 
-// Барааны жагсаалт (нүүр хуудас, "Бүх бараа") дээрх жижиг карт зурагт зориулсан hэмжээ —
-// энэ нь нэг дор олон бараагаар үржигддэг тул өндөр чанар авахгүй, гэхдээ арай
-// тодруулсан (өмнөх 360px/62%-аас арай дээшлүүлсэн).
+// Барааны жагсаалт (нүүр хуудас, "Бүх бараа") дээрх карт зураг. Карт нь утсан дээр
+// ~400px, retina дэлгэц 2x нягтралтай тул 800px хэрэгтэй — 420px/68% нь бүдэг
+// харагдаж байсан. Зураг тусдаа cache-тэй, lazy ачаалагддаг тул хурдад нөлөө бага.
+export const THUMB_VERSION = 2
 export function resizeThumbImage(dataUri) {
-  return resizeImageDataUri(dataUri, { maxWidth: 420, quality: 68 })
+  return resizeImageDataUri(dataUri, { maxWidth: 800, quality: 82 })
 }

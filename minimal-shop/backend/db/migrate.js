@@ -2,6 +2,7 @@
 // Ажиллуулах: npm run migrate
 
 import pool from '../src/config/db.js'
+import { resizeThumbImage, THUMB_VERSION } from '../src/utils/imageResize.js'
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -104,10 +105,35 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(40) NOT NULL DEFA
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount NUMERIC(12,2) NOT NULL DEFAULT 0;
 `
 
+// Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны
+// thumb-ийг үндсэн зургаас нь нэг удаа шинээр үүсгэнэ. Хувилбарыг settings-д
+// тэмдэглэдэг тул дараагийн эхлэлүүдэд дахин ажиллахгүй.
+async function regenerateThumbsIfOutdated() {
+  const current = await pool.query("SELECT value FROM settings WHERE key = 'thumbVersion'")
+  if (Number(current.rows[0]?.value) >= THUMB_VERSION) return
+
+  const { rows } = await pool.query("SELECT id, image FROM products WHERE image LIKE 'data:image/%'")
+  for (const product of rows) {
+    try {
+      const thumb = await resizeThumbImage(product.image)
+      await pool.query('UPDATE products SET image_thumb = $1 WHERE id = $2', [thumb, product.id])
+    } catch (err) {
+      console.error(`Thumb үүсгэхэд алдаа (#${product.id}):`, err.message)
+    }
+  }
+  await pool.query(
+    `INSERT INTO settings (key, value) VALUES ('thumbVersion', $1)
+     ON CONFLICT (key) DO UPDATE SET value = $1`,
+    [String(THUMB_VERSION)]
+  )
+  console.log(`✅ ${rows.length} барааны thumb шинэчлэгдлээ (хувилбар ${THUMB_VERSION}).`)
+}
+
 async function migrate() {
   try {
     await pool.query(SCHEMA)
     console.log('✅ Database schema амжилттай үүсгэгдлээ.')
+    await regenerateThumbsIfOutdated()
   } catch (err) {
     console.error('❌ Migration алдаа:', err)
     process.exitCode = 1
