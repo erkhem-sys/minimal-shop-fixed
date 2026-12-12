@@ -61,7 +61,7 @@ export default function ProductsPage() {
   const activeCategoryName = CATEGORIES.find((c) => c.id === activeCategory)?.name
 
   return (
-    <div className="max-w-6xl mx-auto px-5 md:px-8 py-12">
+    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12">
       <p className="eyebrow mb-3"><span className="eyebrow-dot" />Дэлгүүр</p>
       <h1 className="font-display font-semibold text-2xl md:text-3xl mb-1">
         {activeCategoryName || 'Бүх бараа'}
@@ -134,7 +134,7 @@ export default function ProductsPage() {
               <p className="text-sm text-clay">Өөр түлхүүр үг эсвэл ангиллаар хайж үзээрэй.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5">
+            <div className="grid grid-cols-2 xl:grid-cols-3 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

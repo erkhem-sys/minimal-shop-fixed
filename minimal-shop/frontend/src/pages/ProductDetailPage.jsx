@@ -113,7 +113,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-24 flex items-center justify-center gap-2 text-sm text-clay">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-24 flex items-center justify-center gap-2 text-sm text-clay">
         <Loader2 size={18} className="animate-spin" /> Уншиж байна...
       </div>
     )
@@ -121,7 +121,7 @@ export default function ProductDetailPage() {
 
   if (notFound || !product) {
     return (
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-20 text-center">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-20 text-center">
         <p className="text-lg font-medium mb-4">Бараа олдсонгүй</p>
         <Link to="/products" className="btn-secondary">Бараа руу буцах</Link>
       </div>
@@ -130,7 +130,7 @@ export default function ProductDetailPage() {
 
   if (error) {
     return (
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-20 text-center flex flex-col items-center gap-3">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-20 text-center flex flex-col items-center gap-3">
         <AlertCircle size={22} className="text-rust" />
         <p className="text-sm text-clay">{error}</p>
         <Link to="/products" className="btn-secondary">Бараа руу буцах</Link>
@@ -198,7 +198,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-5 md:px-8 py-10">
+    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-10">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-clay mb-8">
         <Link to="/" className="hover:text-navy">Нүүр</Link>

@@ -26,7 +26,7 @@ export default function Header({ logoImage }) {
 
   return (
     <header className="sticky top-0 z-50 bg-white">
-      <div className="max-w-6xl mx-auto px-5 md:px-8">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8">
         <div className="flex items-center justify-between h-20 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             {logoImage ? (
@@ -40,11 +40,10 @@ export default function Header({ logoImage }) {
             </span>
           </Link>
 
-          {/* Center nav — desktop only */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-ink/80">
-            <Link to="/" className="hover:text-navy transition-colors">
-              Нүүр
-            </Link>
+          {/* Center nav — том дэлгэцэнд л. Цэс хоёр мөр болж логотой давхцахгүйн
+              тулд whitespace-nowrap; "Нүүр" (лого өөрөө нүүр рүү ордог), "Бидний
+              тухай", "Холбоо барих" нь footer болон утасны цэсэнд байна. */}
+          <nav className="hidden lg:flex items-center gap-6 mx-6 text-sm font-medium text-ink/80 whitespace-nowrap">
             <Link to="/products" className="hover:text-navy transition-colors">
               Бараа
             </Link>
@@ -57,12 +56,6 @@ export default function Header({ logoImage }) {
             <Link to="/products?category=electronics" className="hover:text-navy transition-colors">
               Цахилгаан хэрэгсэл
             </Link>
-            <Link to="/about" className="hover:text-navy transition-colors">
-              Бидний тухай
-            </Link>
-            <Link to="/contact" className="hover:text-navy transition-colors">
-              Холбоо барих
-            </Link>
             <Link to="/track-order" className="hover:text-navy transition-colors">
               Захиалга хянах
             </Link>
@@ -70,7 +63,7 @@ export default function Header({ logoImage }) {
 
           {/* Right side — search, cart, account, mirrors the dotted badge from source */}
           <div className="flex items-center gap-2">
-            <form onSubmit={handleSearchSubmit} className="hidden lg:flex items-center">
+            <form onSubmit={handleSearchSubmit} className="hidden xl:flex items-center">
               <div className="relative">
                 <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
                 <input
@@ -86,7 +79,7 @@ export default function Header({ logoImage }) {
 
             <button
               onClick={() => setSearchOpen((v) => !v)}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand transition-colors"
+              className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand transition-colors"
               aria-label="Хайх"
             >
               {searchOpen ? <X size={19} /> : <Search size={19} />}
@@ -95,7 +88,7 @@ export default function Header({ logoImage }) {
             <Link
               to={user ? '/profile' : '/login'}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-rule
-                pl-2 pr-3.5 py-1.5 text-sm font-medium hover:border-navy transition-colors"
+                pl-2 pr-3.5 py-1.5 text-sm font-medium hover:border-navy transition-colors whitespace-nowrap"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-navy" />
               <User size={15} />
@@ -119,7 +112,7 @@ export default function Header({ logoImage }) {
 
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand"
               aria-label="Цэс"
             >
               {mobileOpen ? <X size={19} /> : <Menu size={19} />}
@@ -127,10 +120,10 @@ export default function Header({ logoImage }) {
           </div>
         </div>
 
-        {/* Хайлтын мөр — lg-ээс доош хэмжээнд (хайлт толгой хэсэгт шууд
+        {/* Хайлтын мөр — xl-ээс доош хэмжээнд (хайлт толгой хэсэгт шууд
             харагддаггүй үед) хайх товч дарахад нээгдэнэ. */}
         {searchOpen && (
-          <form onSubmit={handleSearchSubmit} className="lg:hidden pb-4">
+          <form onSubmit={handleSearchSubmit} className="xl:hidden pb-4">
             <div className="relative">
               <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
               <input
@@ -148,7 +141,10 @@ export default function Header({ logoImage }) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-b hairline border-solid bg-white px-5 py-4 space-y-3">
+        <div className="lg:hidden border-b hairline border-solid bg-white px-5 py-4 space-y-3">
+          <Link to="/" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
+            Нүүр
+          </Link>
           <Link to="/products" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Бараа
           </Link>
@@ -165,6 +161,12 @@ export default function Header({ logoImage }) {
               {cat.name}
             </Link>
           ))}
+          <Link to="/about" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
+            Бидний тухай
+          </Link>
+          <Link to="/contact" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
+            Холбоо барих
+          </Link>
           <Link
             to={user ? '/profile' : '/login'}
             className="block py-2 text-sm font-medium"

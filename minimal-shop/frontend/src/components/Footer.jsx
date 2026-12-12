@@ -6,7 +6,7 @@ import ManulMark from './ManulMark'
 export default function Footer({ logoImage }) {
   return (
     <footer className="border-t hairline border-solid mt-24">
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-14">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5 mb-4">
@@ -34,6 +34,8 @@ export default function Footer({ logoImage }) {
               <li><Link to="/products?category=electronics" className="hover:text-navy transition-colors">Цахилгаан хэрэгсэл</Link></li>
               <li><Link to="/products?category=accessories" className="hover:text-navy transition-colors">Дагалдах хэрэгсэл</Link></li>
               <li><Link to="/track-order" className="hover:text-navy transition-colors">Захиалга хянах</Link></li>
+              <li><Link to="/about" className="hover:text-navy transition-colors">Бидний тухай</Link></li>
+              <li><Link to="/contact" className="hover:text-navy transition-colors">Холбоо барих</Link></li>
             </ul>
           </div>
 

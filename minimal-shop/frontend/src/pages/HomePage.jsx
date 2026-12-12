@@ -93,7 +93,7 @@ export default function HomePage() {
         <div className="blob w-[420px] h-[420px] -top-40 -right-32 opacity-60" />
         <div className="blob w-[280px] h-[280px] -bottom-32 -left-24 opacity-40" />
 
-        <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-16 relative">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-10 md:py-16 relative">
           {heroSlides.length === 1 ? (
             <HeroBanner slide={heroSlides[0]} className="aspect-[16/9] md:aspect-[21/9] rounded-3xl" />
           ) : heroSlides.length === 2 ? (
@@ -163,7 +163,7 @@ export default function HomePage() {
       </section>
 
       {/* Featured products — pulled live from the API */}
-      <section id="featured" className="max-w-6xl mx-auto px-5 md:px-8 py-16">
+      <section id="featured" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-16">
         <div className="flex items-end justify-between mb-8">
           <div>
             <p className="eyebrow mb-3"><span className="eyebrow-dot" />Онцлох бараа</p>
@@ -207,7 +207,7 @@ export default function HomePage() {
 
       {/* Info strip — delivery, email, returns */}
       <section className="border-t hairline border-solid bg-sand">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="flex items-center gap-3">
             <Truck size={18} className="text-navy shrink-0" />
             <div className="text-sm">
