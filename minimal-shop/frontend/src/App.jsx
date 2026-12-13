@@ -28,6 +28,7 @@ import AdminManualVoucherPage from './pages/admin/AdminManualVoucherPage'
 import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import AdminPromoPage from './pages/admin/AdminPromoPage'
 import { trackPageView } from './utils/analytics'
+import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
   const location = useLocation()
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       <Route path="/admin" element={<ProtectedAdminRoute />}>

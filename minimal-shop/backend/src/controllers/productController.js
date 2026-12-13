@@ -48,11 +48,25 @@ function parseCompareAtPrice(value, price) {
   return { value: n }
 }
 
+// Жагсаалтын хариунд зургийн base64 агуулгыг DB-ээс татахгүйгээр хувилбарын
+// hash-ийг (imageVersion-тэй ижил: md5-ийн эхний 10 тэмдэгт) DB дотор нь бодно.
+// Ингэснээр бараа бүрийн ~100KB+ зураг сүлжээгээр дамжихгүй, хариу хурдан болно.
+const THUMB_EXPR = "COALESCE(NULLIF(p.image_thumb, ''), p.image)"
+const THUMB_COLUMNS = `
+    CASE WHEN ${THUMB_EXPR} LIKE 'data:image/%' THEN NULL ELSE ${THUMB_EXPR} END AS image_raw,
+    left(md5(${THUMB_EXPR}), 10) AS image_v,`
+
+function thumbUrl(row) {
+  const { image_raw, image_v } = row
+  const image = image_v === null ? null : image_raw ?? `/api/products/${row.id}/thumb?v=${image_v}`
+  return { image, image_raw: undefined, image_v: undefined }
+}
+
 export async function getProducts(req, res) {
   const { category, search, sort, featured } = req.query
 
   let query = `SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured,
-    COALESCE(NULLIF(p.image_thumb, ''), p.image) AS image,
+    ${THUMB_COLUMNS}
     COALESCE(array_length(p.images, 1), 0) AS image_count,
     COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
     COUNT(r.id)::int AS review_count
@@ -90,7 +104,7 @@ export async function getProducts(req, res) {
   const result = await pool.query(query, params)
   const products = result.rows.map((p) => ({
     ...p,
-    image: toImageUrl(`/api/products/${p.id}/thumb`, p.image),
+    ...thumbUrl(p),
   }))
   res.json({ products })
 }
@@ -116,7 +130,7 @@ export async function getRecommendations(req, res) {
        GROUP BY oi2.product_id
      )
      SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured,
-       COALESCE(NULLIF(p.image_thumb, ''), p.image) AS image,
+       ${THUMB_COLUMNS}
        COALESCE(array_length(p.images, 1), 0) AS image_count,
        COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
        COUNT(r.id)::int AS review_count
@@ -133,7 +147,7 @@ export async function getRecommendations(req, res) {
   )
   const products = result.rows.map((p) => ({
     ...p,
-    image: toImageUrl(`/api/products/${p.id}/thumb`, p.image),
+    ...thumbUrl(p),
   }))
   res.json({ products })
 }

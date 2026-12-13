@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
@@ -151,6 +151,7 @@ export default function CheckoutPage() {
       <div className="max-w-xl mx-auto px-5 py-24 text-center">
         <p className="text-lg font-medium mb-2">Сагс хоосон байна</p>
         <p className="text-sm text-clay">Захиалга өгөхийн өмнө сагсандаа бараа нэмээрэй.</p>
+        <Link to="/products" className="btn-primary mt-6">Бараа үзэх</Link>
       </div>
     )
   }
