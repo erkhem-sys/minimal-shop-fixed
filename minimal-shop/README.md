@@ -65,11 +65,7 @@ npm run dev
 
 Backend `http://localhost:4000` дээр ажиллана.
 
-Admin нэвтрэх мэдээлэл (`.env`-д `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`-аар өөрчилж болно):
-```
-Имэйл: admin@minimalshop.mn
-Нууц үг: Admin12345!
-```
+Admin бүртгэл `npm run seed` ажиллахад `.env` дэх `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`-аар үүснэ. Нэвтэрсний дараа Профайл хуудаснаас нууц үгээ заавал солино уу.
 
 ### Frontend суулгах
 
