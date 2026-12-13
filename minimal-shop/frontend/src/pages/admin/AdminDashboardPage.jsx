@@ -4,6 +4,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 import api from '../../utils/api'
 import RevenueChart from '../../components/admin/RevenueChart'
 import SalesReport from '../../components/admin/SalesReport'
+import TrafficSources from '../../components/admin/TrafficSources'
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null)
@@ -49,6 +50,8 @@ export default function AdminDashboardPage() {
       <h1 className="font-display font-bold text-2xl mb-8">Хянах самбар</h1>
 
       <SalesReport orders={orders} />
+
+      <TrafficSources />
 
       <div className="mb-10">
         {/* Цуцлагдсан захиалга орлогод тооцогдохгүй. */}

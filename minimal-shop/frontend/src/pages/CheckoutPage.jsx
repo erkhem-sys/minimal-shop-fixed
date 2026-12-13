@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
+import { getOrderAttribution } from '../utils/trafficSource'
 
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
@@ -129,7 +130,7 @@ export default function CheckoutPage() {
         promo_code: promo?.code || '',
         total,
       }
-      const { data } = await api.post('/orders', payload)
+      const { data } = await api.post('/orders', { ...payload, ...getOrderAttribution() })
       // Баталгаажуулах хуудас (зочин хэрэглэгч ч) захиалгаа харахад дугаар + утас хэрэгтэй.
       try {
         window.sessionStorage.setItem('last-order', JSON.stringify({ id: data.order.id, phone: form.phone }))

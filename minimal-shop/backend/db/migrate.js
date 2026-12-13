@@ -103,6 +103,22 @@ CREATE TABLE IF NOT EXISTS promo_codes (
 );
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(40) NOT NULL DEFAULT '';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount NUMERIC(12,2) NOT NULL DEFAULT 0;
+
+-- Зочин хаанаас ирсэн (Facebook, Google, шууд г.м.) — admin-ы "Хаанаас ирсэн" тайланд.
+CREATE TABLE IF NOT EXISTS visits (
+  id SERIAL PRIMARY KEY,
+  visitor_id VARCHAR(40) NOT NULL DEFAULT '',
+  source VARCHAR(40) NOT NULL DEFAULT 'direct',
+  medium VARCHAR(40) NOT NULL DEFAULT '',
+  campaign VARCHAR(100) NOT NULL DEFAULT '',
+  referrer_host VARCHAR(120) NOT NULL DEFAULT '',
+  landing_path VARCHAR(200) NOT NULL DEFAULT '',
+  device VARCHAR(10) NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS visits_created_at_idx ON visits (created_at);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS source VARCHAR(40) NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS campaign VARCHAR(100) NOT NULL DEFAULT '';
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

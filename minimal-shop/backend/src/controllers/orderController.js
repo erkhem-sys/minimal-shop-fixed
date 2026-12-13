@@ -7,6 +7,7 @@ import {
   sendOrderStatusEmail,
 } from '../utils/orderNotification.js'
 import { normalizePromoCode, evaluatePromo } from '../utils/promo.js'
+import { normalizeSource } from './visitController.js'
 
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 // AdminDashboardPage-ийн "Үлдэгдэл багатай бараа" мэдээллийн хязгаартай ижил байлгав.
@@ -29,7 +30,7 @@ async function restoreOrderStock(client, orderId) {
 }
 
 export async function createOrder(req, res) {
-  const { customer, delivery, payment, items, promo_code } = req.body
+  const { customer, delivery, payment, items, promo_code, source, campaign } = req.body
 
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return res.status(400).json({ message: 'Хүргэлтийн мэдээллээ бөглөнө үү.' })
@@ -113,8 +114,8 @@ export async function createOrder(req, res) {
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13)
        RETURNING *`,
       [
         req.user?.id || null,
@@ -128,6 +129,8 @@ export async function createOrder(req, res) {
         total,
         appliedPromoCode,
         discount,
+        normalizeSource(source) || 'direct',
+        sanitizeString(campaign, 100),
       ]
     )
 

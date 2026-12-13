@@ -5,9 +5,11 @@ import App from './App.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { initAnalytics } from './utils/analytics.js'
+import { trackVisit } from './utils/trafficSource.js'
 import './index.css'
 
 initAnalytics()
+trackVisit()
 
 // PWA: сайтыг утасны нүүр дэлгэцэд апп шиг суулгах боломжтой болгоно.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
