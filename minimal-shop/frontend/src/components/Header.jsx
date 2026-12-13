@@ -41,9 +41,12 @@ export default function Header({ logoImage }) {
           </Link>
 
           {/* Center nav — том дэлгэцэнд л. Цэс хоёр мөр болж логотой давхцахгүйн
-              тулд whitespace-nowrap; "Нүүр" (лого өөрөө нүүр рүү ордог), "Бидний
-              тухай", "Холбоо барих" нь footer болон утасны цэсэнд байна. */}
-          <nav className="hidden lg:flex items-center gap-6 mx-6 text-sm font-medium text-ink/80 whitespace-nowrap">
+              тулд whitespace-nowrap; "Бидний тухай", "Холбоо барих" нь footer
+              болон утасны цэсэнд байна. */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 mx-6 text-sm font-medium text-ink/80 whitespace-nowrap">
+            <Link to="/" className="hover:text-navy transition-colors">
+              Нүүр
+            </Link>
             <Link to="/products" className="hover:text-navy transition-colors">
               Бараа
             </Link>
