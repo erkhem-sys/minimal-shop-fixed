@@ -179,7 +179,7 @@ export async function sendOrderStatusEmail(order) {
   const message = STATUS_MESSAGES[order.status]
   if (!resend || !message || !order.customer_email) return
 
-  const siteUrl = (process.env.FRONTEND_URL || 'https://minimalheregleeshop.com').replace(/\/$/, '')
+  const siteUrl = (process.env.FRONTEND_URL || 'https://www.minimalheregleeshop.com').replace(/\/$/, '')
   const body = `Сайн байна уу, ${order.customer_name}!
 
 ${message.text}
@@ -212,7 +212,7 @@ Manuul Gear`
 // Амжилттай илгээсэн бол true буцаана.
 export async function sendBackInStockEmail(alert, product) {
   if (!resend || !alert.email) return false
-  const siteUrl = (process.env.FRONTEND_URL || 'https://minimalheregleeshop.com').replace(/\/$/, '')
+  const siteUrl = (process.env.FRONTEND_URL || 'https://www.minimalheregleeshop.com').replace(/\/$/, '')
   const body = `Сайн байна уу${alert.name ? `, ${alert.name}` : ''}!
 
 Таны хүлээж байсан "${product.name}" бараа ирлээ. Үнэ: ${formatMNT(product.price)}

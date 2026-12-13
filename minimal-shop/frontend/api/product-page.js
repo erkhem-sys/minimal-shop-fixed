@@ -5,7 +5,7 @@
 // хуудсанд тухайн барааны нэр, тайлбар, зураг, үнийг index.html-д шууд оруулж
 // өгнө. Хэрэглэгчид ялгаагүй — React ачаалагдаад ердийнхөөрөө ажиллана.
 
-const SITE_URL = 'https://minimalheregleeshop.com'
+const SITE_URL = 'https://www.minimalheregleeshop.com'
 const API_URL = process.env.VITE_API_URL || 'https://minimal-shop-fixed.onrender.com/api'
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, '')
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`

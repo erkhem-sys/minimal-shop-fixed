@@ -2,7 +2,7 @@
 // Барааны жагсаалт нь admin панелаас байнга өөрчлөгддөг тул static файлын оронд
 // хүсэлт бүрт backend-ээс шууд татаж, XML-ийг тухай бүрд нь үүсгэнэ.
 
-const SITE_URL = 'https://minimalheregleeshop.com'
+const SITE_URL = 'https://www.minimalheregleeshop.com'
 const API_URL = process.env.VITE_API_URL || 'https://minimal-shop-fixed.onrender.com/api'
 
 const STATIC_PATHS = ['', '/products', '/about', '/contact']

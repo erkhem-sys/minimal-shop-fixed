@@ -1,6 +1,6 @@
 import pool from '../config/db.js'
 
-const SITE_URL = 'https://minimalheregleeshop.com'
+const SITE_URL = 'https://www.minimalheregleeshop.com'
 const API_URL = process.env.PUBLIC_BASE_URL || 'https://minimal-shop-fixed.onrender.com'
 
 // Барааны зургийг feed-д /api/products/:id/image URL-аар өгнө
