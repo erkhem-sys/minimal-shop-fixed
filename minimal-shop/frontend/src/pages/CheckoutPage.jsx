@@ -112,6 +112,12 @@ export default function CheckoutPage() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (items.length === 0) return
+    // Буруу дугаартай захиалгатай холбогдох боломжгүй тул илгээхээс өмнө шалгана.
+    const phoneDigits = form.phone.replace(/\D/g, '')
+    if (phoneDigits.length < 8 || phoneDigits.length > 12) {
+      setError('Утасны дугаараа зөв оруулна уу (8 оронтой).')
+      return
+    }
     setSubmitting(true)
     setError(null)
 
@@ -172,10 +178,13 @@ export default function CheckoutPage() {
                 placeholder="Нэр"
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
+                autoComplete="name"
                 className="input-field"
               />
               <input
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 required
                 placeholder="Утасны дугаар"
                 value={form.phone}
@@ -187,6 +196,7 @@ export default function CheckoutPage() {
                 placeholder="Имэйл (баталгаа авахыг хүсвэл)"
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
+                autoComplete="email"
                 className="input-field sm:col-span-2"
               />
               <input

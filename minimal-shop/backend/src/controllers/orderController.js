@@ -35,6 +35,10 @@ export async function createOrder(req, res) {
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return res.status(400).json({ message: 'Хүргэлтийн мэдээллээ бөглөнө үү.' })
   }
+  const phoneDigits = String(customer.phone).replace(/\D/g, '')
+  if (phoneDigits.length < 8 || phoneDigits.length > 12) {
+    return res.status(400).json({ message: 'Утасны дугаараа зөв оруулна уу (8 оронтой).' })
+  }
   if (!isNonEmptyString(customer.address) || !isNonEmptyString(customer.district)) {
     return res.status(400).json({ message: 'Хаягаа бөглөнө үү.' })
   }
