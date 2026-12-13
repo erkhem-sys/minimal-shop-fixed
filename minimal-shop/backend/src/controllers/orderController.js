@@ -162,6 +162,23 @@ export async function createOrder(req, res) {
   }
 }
 
+// Админ самбарт шинэ захиалга ирснийг мэдэхэд зориулсан хөнгөн хүсэлт —
+// бүх захиалгыг татахгүйгээр хамгийн сүүлийн захиалга болон хүлээгдэж буй тоог буцаана.
+export async function getOrdersSummary(req, res) {
+  const result = await pool.query(
+    `SELECT
+       (SELECT COUNT(*)::int FROM orders WHERE status = 'pending') AS pending_count,
+       o.id, o.customer_name, o.total, o.created_at
+     FROM (SELECT 1) AS one
+     LEFT JOIN LATERAL (SELECT id, customer_name, total, created_at FROM orders ORDER BY id DESC LIMIT 1) o ON true`
+  )
+  const row = result.rows[0]
+  res.json({
+    pendingCount: row.pending_count,
+    latest: row.id ? { id: row.id, customerName: row.customer_name, total: row.total, createdAt: row.created_at } : null,
+  })
+}
+
 export async function getOrders(req, res) {
   // Админ бол бүх захиалгыг, энгийн хэрэглэгч бол өөрийнхөө захиалгыг харна.
   const isAdmin = req.user?.role === 'admin'

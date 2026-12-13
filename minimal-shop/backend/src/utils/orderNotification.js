@@ -1,4 +1,13 @@
 import resend, { isMailConfigured } from '../config/resend.js'
+import { getBankDetails } from '../controllers/settingsController.js'
+
+// Хэрэглэгч рүү явсан имэйлд "Хариу бичих" дарахад дэлгүүрийн имэйл рүү очно.
+const customerReplyTo = process.env.NOTIFY_EMAIL || undefined
+
+// Банкны шилжүүлгийн "гүйлгээний утга" — frontend-ийн BankTransferInfo-той ижил хэлбэр.
+export function transferReference(order) {
+  return `${order.id} ${order.customer_phone || ''}`.trim()
+}
 
 function formatMNT(amount) {
   return `${Number(amount).toLocaleString('mn-MN')}₮`
@@ -65,6 +74,24 @@ export async function sendOrderConfirmationEmail(order, items) {
     .map((item) => `  • ${item.product_name} × ${item.quantity} — ${formatMNT(item.price * item.quantity)}`)
     .join('\n')
 
+  let bankBlock = ''
+  if (order.payment_method === 'bank_transfer') {
+    try {
+      const bank = await getBankDetails()
+      bankBlock = `
+Төлбөр шилжүүлэх данс:
+  ${bank.bankName}: ${bank.bankAccount}
+  Хүлээн авагч: ${bank.bankAccountHolder} (Manuul Gear)
+  Дүн: ${formatMNT(order.total)}
+  Гүйлгээний утга: ${transferReference(order)}
+
+Гүйлгээний утга дээр заавал дээрх утгыг бичнэ үү — ингэснээр таны төлбөрийг шуурхай баталгаажуулна.
+`
+    } catch (err) {
+      console.error('Дансны мэдээлэл уншихад алдаа гарлаа:', err)
+    }
+  }
+
   const body = `Сайн байна уу, ${order.customer_name}!
 
 Таны захиалгыг бид хүлээн авлаа. Баярлалаа!
@@ -79,7 +106,7 @@ ${discountLine(order)}
 Хүргэлт: ${DELIVERY_LABELS[order.delivery_method] || order.delivery_method}
 Төлбөр: ${PAYMENT_LABELS[order.payment_method] || order.payment_method}
 Хаяг: ${order.customer_address}, ${order.customer_district}
-
+${bankBlock}
 Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал 91901642 дугаар руу залгаарай.
 
 Хүндэтгэсэн,
@@ -89,6 +116,7 @@ Manuul Gear`
     const { error } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: order.customer_email,
+      replyTo: customerReplyTo,
       subject: `Таны захиалга #${order.id} хүлээн авагдлаа`,
       text: body,
     })
@@ -170,6 +198,7 @@ Manuul Gear`
     const { error } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
       to: order.customer_email,
+      replyTo: customerReplyTo,
       subject: message.subject(order.id),
       text: body,
     })

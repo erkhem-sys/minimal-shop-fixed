@@ -4,6 +4,7 @@ import { Loader2, Trash2, CheckCircle2, Circle, Printer, Download, X } from 'luc
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
 import { exportOrdersToExcel } from '../../utils/exportOrders'
+import { NEW_ORDER_EVENT } from '../../hooks/useNewOrderAlerts'
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Хүлээгдэж байна' },
@@ -42,6 +43,10 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     fetchOrders()
+    // Шинэ захиалга ирэхэд (AdminLayout-ийн мэдэгдэл) жагсаалтыг чимээгүй шинэчилнэ.
+    const onNewOrder = () => fetchOrders({ silent: true })
+    window.addEventListener(NEW_ORDER_EVENT, onNewOrder)
+    return () => window.removeEventListener(NEW_ORDER_EVENT, onNewOrder)
   }, [])
 
   const filteredOrders = useMemo(() => {
@@ -76,13 +81,13 @@ export default function AdminOrdersPage() {
     }
   }
 
-  async function fetchOrders() {
-    setLoading(true)
+  async function fetchOrders({ silent = false } = {}) {
+    if (!silent) setLoading(true)
     try {
       const { data } = await api.get('/orders')
       setOrders(data.orders || [])
     } catch {
-      setOrders([])
+      if (!silent) setOrders([])
     } finally {
       setLoading(false)
     }

@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
 import { trackPurchase } from '../utils/analytics'
+import BankTransferInfo from '../components/BankTransferInfo'
 
 // Checkout захиалгын дугаар + утсыг энд хадгалдаг. Зочин (нэвтрээгүй)
 // хэрэглэгч /orders/:id-г харах эрхгүй тул захиалга хянах эндпойнтоор
@@ -94,6 +95,15 @@ export default function OrderConfirmationPage() {
             <span className="price-tag text-lg text-navy">{formatPrice(order.total)}</span>
           </div>
         </div>
+      )}
+
+      {order && order.payment_method === 'bank_transfer' && !order.is_paid && order.status !== 'cancelled' && (
+        <BankTransferInfo
+          orderId={order.id}
+          phone={readLastOrder(orderId)?.phone || order.customer_phone}
+          total={order.total}
+          className="mt-6"
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-3 mt-8">

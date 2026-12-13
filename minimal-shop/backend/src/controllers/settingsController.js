@@ -61,6 +61,16 @@ function sanitizeHeroImages(value) {
     .slice(0, MAX_HERO_IMAGES)
 }
 
+// Захиалгын баталгаажуулах имэйлд шилжүүлгийн мэдээлэл оруулахад ашиглана.
+export async function getBankDetails() {
+  const result = await pool.query(
+    "SELECT key, value FROM settings WHERE key IN ('bankName', 'bankAccount', 'bankAccountHolder')"
+  )
+  const bank = { bankName: DEFAULTS.bankName, bankAccount: DEFAULTS.bankAccount, bankAccountHolder: DEFAULTS.bankAccountHolder }
+  for (const row of result.rows) if (row.value) bank[row.key] = row.value
+  return bank
+}
+
 async function loadSettings() {
   const result = await pool.query('SELECT key, value FROM settings')
 

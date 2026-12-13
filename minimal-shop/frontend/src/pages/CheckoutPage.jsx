@@ -24,7 +24,7 @@ const DELIVERY_OPTIONS = [
 ]
 
 const PAYMENT_OPTIONS = [
-  { id: 'bank_transfer', label: 'Банкны шилжүүлэг', icon: Landmark, detail: 'Дансны мэдээллийг захиалгын дараа илгээнэ' },
+  { id: 'bank_transfer', label: 'Банкны шилжүүлэг', icon: Landmark, detail: 'Захиалга өгсний дараа гүйлгээний утгыг харуулна' },
   { id: 'qr', label: 'QR төлбөр', icon: QrCode, detail: 'QPay болон бусад банкны апп ашиглан төлнө' },
   { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараа хүлээж авахдаа бэлнээр төлнө' },
 ]
@@ -296,7 +296,11 @@ export default function CheckoutPage() {
                         <div className="mt-3 text-sm space-y-0.5">
                           <p className="font-semibold">{paymentSettings.bankName}</p>
                           <p>Данс: {paymentSettings.bankAccount}</p>
-                          <p>Нэр: {paymentSettings.bankAccountHolder}</p>
+                          <p>Нэр: {paymentSettings.bankAccountHolder} <span className="text-clay">(Manuul Gear)</span></p>
+                          <p className="text-xs text-clay leading-relaxed pt-2">
+                            Гүйлгээний утга дээр <span className="font-semibold text-ink">захиалгын дугаар + утасны дугаараа</span>{' '}
+                            бичнэ үү (жишээ нь «125 99112233»). Захиалгын дугаар захиалга өгсний дараа гарна.
+                          </p>
                         </div>
                       )}
                     </div>

@@ -3,6 +3,7 @@ import { Search, Loader2, AlertCircle } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice, formatDate } from '../utils/format'
 import OrderProgress from '../components/OrderProgress'
+import BankTransferInfo from '../components/BankTransferInfo'
 
 const STATUS_LABELS = {
   pending: 'Хүлээгдэж байна',
@@ -33,7 +34,7 @@ export default function TrackOrderPage() {
     setOrder(null)
     try {
       const { data } = await api.get('/orders/track', { params: { id: orderId.trim(), phone: phone.trim() } })
-      setOrder(data.order)
+      setOrder({ ...data.order, searchedPhone: phone.trim() })
     } catch (err) {
       setError(err.response?.data?.message || 'Захиалга хайхад алдаа гарлаа.')
     } finally {
@@ -131,6 +132,10 @@ export default function TrackOrderPage() {
             <span className="price-tag text-lg text-navy">{formatPrice(order.total)}</span>
           </div>
         </div>
+      )}
+
+      {order && order.payment_method === 'bank_transfer' && !order.is_paid && order.status !== 'cancelled' && (
+        <BankTransferInfo orderId={order.id} phone={order.searchedPhone} total={order.total} className="mt-5" />
       )}
     </div>
   )

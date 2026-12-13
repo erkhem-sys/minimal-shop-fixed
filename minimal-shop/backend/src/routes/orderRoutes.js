@@ -6,6 +6,7 @@ import {
   updateOrderStatus,
   deleteOrder,
   trackOrder,
+  getOrdersSummary,
 } from '../controllers/orderController.js'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -24,6 +25,9 @@ router.get('/', authenticate, asyncHandler(getOrders))
 // Зочин захиалгаа дугаар + утасны дугаараараа хянах — нэвтрэх шаардлагагүй.
 // "/:id"-ээс ӨМНӨ бүртгэгдсэн байх ёстой, эс бөгөөс "track" гэдгийг id гэж уншина.
 router.get('/track', asyncHandler(trackOrder))
+
+// Админ: шинэ захиалгын мэдэгдэлд зориулсан товч мэдээлэл ("/:id"-ээс өмнө байх ёстой).
+router.get('/admin/summary', authenticate, requireAdmin, asyncHandler(getOrdersSummary))
 
 router.get('/:id', authenticate, asyncHandler(getOrderById))
 
