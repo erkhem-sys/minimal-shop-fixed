@@ -207,3 +207,63 @@ Manuul Gear`
     console.error('Захиалгын төлвийн имэйл илгээхэд алдаа гарлаа:', err)
   }
 }
+
+// "Бараа ирэхэд мэдэгдэх"-д имэйлээ үлдээсэн хэрэглэгчид бараа ирснийг мэдэгдэнэ.
+// Амжилттай илгээсэн бол true буцаана.
+export async function sendBackInStockEmail(alert, product) {
+  if (!resend || !alert.email) return false
+  const siteUrl = (process.env.FRONTEND_URL || 'https://minimalheregleeshop.com').replace(/\/$/, '')
+  const body = `Сайн байна уу${alert.name ? `, ${alert.name}` : ''}!
+
+Таны хүлээж байсан "${product.name}" бараа ирлээ. Үнэ: ${formatMNT(product.price)}
+
+Тоо хэмжээ хязгаартай тул эртхэн захиалаарай:
+${siteUrl}/products/${product.id}?utm_source=email&utm_campaign=back_in_stock
+
+Асуух зүйл байвал 91901642 дугаар руу залгаарай.
+
+Хүндэтгэсэн,
+Manuul Gear`
+
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      to: alert.email,
+      replyTo: customerReplyTo,
+      subject: `"${product.name}" бараа ирлээ!`,
+      text: body,
+    })
+    if (error) throw error
+    return true
+  } catch (err) {
+    console.error('Бараа ирсэн имэйл илгээхэд алдаа гарлаа:', err)
+    return false
+  }
+}
+
+// Бараа ирэхэд админд хэн хүлээж байсныг (утасны жагсаалт) мэдэгдэнэ.
+export async function sendRestockAdminEmail(product, alerts) {
+  if (!isMailConfigured || alerts.length === 0) return
+  const lines = alerts
+    .map((a) => `  • ${a.phone}${a.name ? ` — ${a.name}` : ''}${a.email ? ` (${a.email}, имэйлээр мэдэгдсэн)` : ''}`)
+    .join('\n')
+  const body = `"${product.name}" бараа ирлээ (үлдэгдэл: ${product.stock}).
+
+Энэ барааг ${alerts.length} хүн хүлээж байсан:
+${lines}
+
+Имэйлгүй хүмүүст утсаар залгаж эсвэл мессеж бичиж мэдэгдээрэй. Мэдэгдсэний дараа
+Admin → Хянах самбар → "Бараа хүлээж буй хүмүүс" хэсэгт "Мэдэгдсэн" гэж тэмдэглэнэ.`
+
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      to: process.env.NOTIFY_EMAIL,
+      subject: `"${product.name}" ирлээ — ${alerts.length} хүн хүлээж байна`,
+      text: body,
+    })
+    if (error) throw error
+  } catch (err) {
+    console.error('Бараа ирсэн тухай админы имэйл илгээхэд алдаа гарлаа:', err)
+  }
+}

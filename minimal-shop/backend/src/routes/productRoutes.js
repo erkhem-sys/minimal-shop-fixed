@@ -5,7 +5,10 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
+  getRecommendations,
 } from '../controllers/productController.js'
+import { createStockAlert, getStockAlerts, markStockAlertNotified } from '../controllers/stockAlertController.js'
+import rateLimit from 'express-rate-limit'
 import { getProductReviews, createReview } from '../controllers/reviewController.js'
 import {
   serveProductThumb,
@@ -22,8 +25,15 @@ const router = express.Router()
 // эрхгүй хүсэлт том body-г бүрэн уншиж/задлахаас өмнө шууд цуцлагдана.
 const parseLargeJson = express.json({ limit: '20mb' })
 
+// "Бараа ирэхэд мэдэгдэх" маягтыг spam-аас хамгаална.
+const stockAlertLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false })
+
 // Нийтэд нээлттэй
 router.get('/', asyncHandler(getProducts))
+// "/:id"-ээс ӨМНӨ бүртгэгдэх ёстой.
+router.get('/recommendations', asyncHandler(getRecommendations))
+router.get('/stock-alerts', authenticate, requireAdmin, asyncHandler(getStockAlerts))
+router.put('/stock-alerts/:alertId/notified', authenticate, requireAdmin, asyncHandler(markStockAlertNotified))
 router.get('/:id', optionalAuthenticate, asyncHandler(getProductById))
 router.get('/:id/image', asyncHandler(serveProductMainImage))
 router.get('/:id/thumb', asyncHandler(serveProductThumb))
@@ -31,6 +41,7 @@ router.get('/:id/images/:index', asyncHandler(serveProductGalleryImage))
 
 // Сэтгэгдэл — жагсаалт нийтэд нээлттэй, бичихэд нэвтрэх заавал биш (зочин нэрээ бичиж болно)
 router.get('/:productId/reviews', asyncHandler(getProductReviews))
+router.post('/:id/stock-alert', stockAlertLimiter, express.json({ limit: '10kb' }), asyncHandler(createStockAlert))
 router.post('/:productId/reviews', optionalAuthenticate, express.json({ limit: '50kb' }), asyncHandler(createReview))
 
 // Зөвхөн админ

@@ -119,6 +119,19 @@ CREATE TABLE IF NOT EXISTS visits (
 CREATE INDEX IF NOT EXISTS visits_created_at_idx ON visits (created_at);
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS source VARCHAR(40) NOT NULL DEFAULT '';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS campaign VARCHAR(100) NOT NULL DEFAULT '';
+
+-- "Бараа ирэхэд мэдэгдэх" — дууссан бараан дээр үлдээсэн утас/имэйл.
+CREATE TABLE IF NOT EXISTS stock_alerts (
+  id SERIAL PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  emailed_at TIMESTAMPTZ,
+  notified_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS stock_alerts_pending_idx ON stock_alerts (product_id) WHERE notified_at IS NULL;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

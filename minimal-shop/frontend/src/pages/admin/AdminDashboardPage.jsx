@@ -5,6 +5,7 @@ import api from '../../utils/api'
 import RevenueChart from '../../components/admin/RevenueChart'
 import SalesReport from '../../components/admin/SalesReport'
 import TrafficSources from '../../components/admin/TrafficSources'
+import StockAlertsPanel from '../../components/admin/StockAlertsPanel'
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null)
@@ -48,6 +49,8 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <h1 className="font-display font-bold text-2xl mb-8">Хянах самбар</h1>
+
+      <StockAlertsPanel />
 
       <SalesReport orders={orders} />
 

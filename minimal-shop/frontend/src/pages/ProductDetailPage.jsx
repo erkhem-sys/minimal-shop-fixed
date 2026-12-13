@@ -15,6 +15,7 @@ import PriceDisplay from '../components/PriceDisplay'
 import ZoomableImage from '../components/ZoomableImage'
 import ImageLightbox from '../components/ImageLightbox'
 import RecentlyViewed from '../components/RecentlyViewed'
+import StockAlertForm from '../components/StockAlertForm'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 
 const RELATED_COUNT = 2
@@ -345,6 +346,8 @@ export default function ProductDetailPage() {
             </div>
           )}
 
+          {outOfStock && <StockAlertForm productId={product.id} />}
+
           {/* Quantity selector */}
           {!outOfStock && (
             <div className="mt-7 flex items-center gap-4">
@@ -369,7 +372,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <div ref={buyButtonsRef} className="mt-8 flex flex-wrap gap-3">
+          <div ref={buyButtonsRef} className={`mt-8 flex flex-wrap gap-3 ${outOfStock ? 'hidden' : ''}`}>
             <button onClick={handleAddToCart} disabled={outOfStock} className="btn-secondary">
               {added ? <Check size={15} /> : <ShoppingBag size={15} />}
               {added ? 'Нэмэгдсэн' : 'Сагсанд нэмэх'}

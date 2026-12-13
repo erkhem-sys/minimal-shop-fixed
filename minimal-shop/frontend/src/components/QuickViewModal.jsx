@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { X, Minus, Plus, ShoppingBag, Check, Loader2, ArrowRight, Flame } from 'lucide-react'
 import { isLowStock } from '../utils/format'
+import StockAlertForm from './StockAlertForm'
 import api from '../utils/api'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
@@ -143,7 +144,10 @@ export default function QuickViewModal({ product: listProduct, onClose }) {
 
             <div className="mt-auto pt-6 space-y-3">
               {outOfStock ? (
-                <p className="text-sm font-medium text-rust">Дууссан</p>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-rust">Дууссан</p>
+                  <StockAlertForm productId={product.id} compact />
+                </div>
               ) : (
                 <div className="flex items-center gap-3">
                   <div className="inline-flex items-center border border-rule rounded-full">

@@ -2,6 +2,8 @@
 // Excel үүсгэх санг зөвхөн экспорт хийх үед ачаалдаг тул (dynamic import) бусад
 // хуудасны ачаалах хурдад нөлөөлөхгүй.
 
+import { sourceLabel } from './sourceLabels'
+
 const STATUS_LABELS = {
   pending: 'Хүлээгдэж байна',
   processing: 'Боловсруулж байна',
@@ -34,6 +36,8 @@ const COLUMNS = [
   { header: 'Төлөв', width: 18 },
   { header: 'Хүргэлт', width: 17 },
   { header: 'Төлбөрийн хэлбэр', width: 19 },
+  { header: 'Хаанаас ирсэн', width: 15 },
+  { header: 'Кампанит ажил', width: 18 },
 ]
 
 // Excel огноонд цагийн бүс байдаггүй бөгөөд сан нь Date-ийг UTC-ээр бичдэг.
@@ -66,6 +70,8 @@ function orderToRow(order) {
     { type: String, value: STATUS_LABELS[order.status] || order.status || '' },
     { type: String, value: DELIVERY_LABELS[order.delivery_method] || order.delivery_method || '' },
     { type: String, value: PAYMENT_LABELS[order.payment_method] || order.payment_method || '' },
+    { type: String, value: sourceLabel(order.source) },
+    { type: String, value: order.campaign || '' },
   ]
 }
 
@@ -82,7 +88,7 @@ export async function exportOrdersToExcel(orders, fileName) {
       { value: 'Нийт', fontWeight: 'bold' },
       { type: Number, value: discountTotal, format: '#,##0', fontWeight: 'bold' },
       { type: Number, value: total, format: '#,##0', fontWeight: 'bold' },
-      null, null, null, null,
+      null, null, null, null, null, null,
     ],
   ]
 

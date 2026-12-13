@@ -5,6 +5,7 @@ import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
 import { exportOrdersToExcel } from '../../utils/exportOrders'
 import { NEW_ORDER_EVENT } from '../../hooks/useNewOrderAlerts'
+import { sourceLabel } from '../../utils/sourceLabels'
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Хүлээгдэж байна' },
@@ -222,7 +223,18 @@ export default function AdminOrdersPage() {
               <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
                 <div>
                   <p className="font-medium text-sm">Захиалга #{order.id}</p>
-                  <p className="text-xs text-clay">{formatDate(order.created_at)}</p>
+                  <p className="text-xs text-clay">
+                    {formatDate(order.created_at)}
+                    {order.source && (
+                      <span
+                        className="ml-2 inline-flex items-center rounded-full bg-sand text-ink text-[11px] font-medium px-2 py-0.5"
+                        title={order.campaign ? `Кампанит ажил: ${order.campaign}` : 'Хэрэглэгч хаанаас ирсэн'}
+                      >
+                        {sourceLabel(order.source)}
+                        {order.campaign && <span className="text-clay">&nbsp;· {order.campaign}</span>}
+                      </span>
+                    )}
+                  </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="price-tag text-sm font-semibold">{formatPrice(order.total)}</span>

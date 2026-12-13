@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Loader2, Smartphone, Monitor, Tablet, Info } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
+import { sourceLabel } from '../../utils/sourceLabels'
 
 const PERIODS = [
   { id: '7d', label: '7 хоног' },
@@ -9,19 +10,6 @@ const PERIODS = [
   { id: 'month', label: 'Энэ сар' },
   { id: 'all', label: 'Бүх хугацаа' },
 ]
-
-const SOURCE_LABELS = {
-  facebook: 'Facebook',
-  instagram: 'Instagram',
-  messenger: 'Messenger',
-  google: 'Google',
-  tiktok: 'TikTok',
-  youtube: 'YouTube',
-  twitter: 'X (Twitter)',
-  bing: 'Bing',
-  direct: 'Шууд орсон',
-  unknown: 'Тодорхойгүй',
-}
 
 const SOURCE_NOTES = {
   direct: 'Хаягийг бичиж, хадгалсан холбоосоор эсвэл чатаас',
@@ -140,7 +128,7 @@ export default function TrafficSources() {
                     </thead>
                     <tbody>
                       {sources.map((s) => {
-                        const label = SOURCE_LABELS[s.source] || s.source
+                        const label = sourceLabel(s.source)
                         return (
                           <tr
                             key={s.source}

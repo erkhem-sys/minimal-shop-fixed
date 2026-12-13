@@ -3,6 +3,7 @@ import { isNonEmptyString, isPositiveNumber, sanitizeString } from '../utils/val
 import { isValidCategory, VALID_CATEGORIES } from '../utils/categories.js'
 import { resizeThumbImage } from '../utils/imageResize.js'
 import { toImageUrl } from '../utils/imageData.js'
+import { handleRestock } from './stockAlertController.js'
 
 const MAX_PRODUCT_IMAGES = 6
 // Зураг нь base64 data URI (жишээ нь data:image/jpeg;base64,...) хэлбэрээр
@@ -85,6 +86,49 @@ export async function getProducts(req, res) {
   }
 
   const result = await pool.query(query, params)
+  const products = result.rows.map((p) => ({
+    ...p,
+    image: toImageUrl(`/api/products/${p.id}/thumb`, p.image),
+  }))
+  res.json({ products })
+}
+
+// Сагсанд байгаа бараатай "хамт авдаг" бараа: өмнөх захиалгуудад хамт
+// захиалагдсан бараа эхэнд, дараа нь ижил ангиллын, дараа нь онцлох/шинэ бараа.
+// Сагсанд байгаа болон дууссан барааг оруулахгүй.
+export async function getRecommendations(req, res) {
+  const ids = String(req.query.ids || '')
+    .split(',')
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0)
+    .slice(0, 50)
+  const limit = Math.min(Math.max(Number(req.query.limit) || 3, 1), 8)
+
+  const result = await pool.query(
+    `WITH co AS (
+       SELECT oi2.product_id, COUNT(DISTINCT oi2.order_id) AS score
+       FROM order_items oi1
+       JOIN order_items oi2 ON oi2.order_id = oi1.order_id AND oi2.product_id <> oi1.product_id
+       JOIN orders o ON o.id = oi1.order_id AND o.status <> 'cancelled'
+       WHERE oi1.product_id = ANY($1::int[])
+       GROUP BY oi2.product_id
+     )
+     SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured,
+       COALESCE(NULLIF(p.image_thumb, ''), p.image) AS image,
+       COALESCE(array_length(p.images, 1), 0) AS image_count,
+       COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
+       COUNT(r.id)::int AS review_count
+     FROM products p
+     LEFT JOIN co ON co.product_id = p.id
+     LEFT JOIN reviews r ON r.product_id = p.id
+     WHERE p.stock > 0 AND NOT (p.id = ANY($1::int[]))
+     GROUP BY p.id, co.score
+     ORDER BY COALESCE(co.score, 0) DESC,
+       (p.category IN (SELECT category FROM products WHERE id = ANY($1::int[]))) DESC,
+       p.is_featured DESC, p.created_date DESC
+     LIMIT $2`,
+    [ids, limit]
+  )
   const products = result.rows.map((p) => ({
     ...p,
     image: toImageUrl(`/api/products/${p.id}/thumb`, p.image),
@@ -238,6 +282,9 @@ export async function updateProduct(req, res) {
      WHERE id = $12 RETURNING *`,
     [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, id]
   )
+
+  // Дууссан бараа дахин ирсэн бол хүлээж байсан хүмүүст мэдэгдэнэ (хариуг хүлээлгэхгүй).
+  if (Number(current.stock) <= 0 && Number(stock) > 0) handleRestock(result.rows[0])
 
   res.json({ product: result.rows[0] })
 }
