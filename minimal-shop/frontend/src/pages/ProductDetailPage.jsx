@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2, Flame } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
 import { formatPrice, formatDate, isLowStock } from '../utils/format'
@@ -9,7 +9,8 @@ import { getEmbeddableVideoUrl } from '../utils/video'
 import { SHIPPING_FEE } from '../utils/constants'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
-import FeaturedProductCard from '../components/FeaturedProductCard'
+import ProductCard from '../components/ProductCard'
+import ProductDescription from '../components/ProductDescription'
 import StarRating from '../components/StarRating'
 import PriceDisplay from '../components/PriceDisplay'
 import ZoomableImage from '../components/ZoomableImage'
@@ -18,7 +19,7 @@ import RecentlyViewed from '../components/RecentlyViewed'
 import StockAlertForm from '../components/StockAlertForm'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 
-const RELATED_COUNT = 2
+const RELATED_COUNT = 4
 
 export default function ProductDetailPage() {
   const { id } = useParams()
@@ -43,6 +44,20 @@ export default function ProductDetailPage() {
   const [reviewForm, setReviewForm] = useState({ rating: 0, comment: '', customerName: '' })
   const [submittingReview, setSubmittingReview] = useState(false)
   const [reviewError, setReviewError] = useState(null)
+  const [showReviewForm, setShowReviewForm] = useState(false)
+  const [messengerUrl, setMessengerUrl] = useState('')
+
+  // "Асуух" товчинд Messenger холбоос (Admin → Тохиргоо). Хоосон бол зөвхөн утас харагдана.
+  useEffect(() => {
+    let active = true
+    api
+      .get('/settings/logo')
+      .then(({ data }) => active && data.messengerUrl && setMessengerUrl(data.messengerUrl))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Бараа болон төстэй бараануудыг API-аас татна.
   useEffect(() => {
@@ -76,7 +91,7 @@ export default function ProductDetailPage() {
         })
         if (!active) return
         let relatedList = (categoryRes.data.products || []).filter(
-          (p) => p.id !== data.product.id
+          (p) => p.id !== data.product.id && p.stock > 0
         )
 
         if (relatedList.length < RELATED_COUNT) {
@@ -84,7 +99,7 @@ export default function ProductDetailPage() {
           if (!active) return
           const seen = new Set(relatedList.map((p) => p.id))
           for (const p of allRes.data.products || []) {
-            if (p.id === data.product.id || seen.has(p.id)) continue
+            if (p.id === data.product.id || seen.has(p.id) || p.stock <= 0) continue
             relatedList.push(p)
             if (relatedList.length >= RELATED_COUNT) break
           }
@@ -215,6 +230,7 @@ export default function ProductDetailPage() {
       })
       setReviews((prev) => [data.review, ...prev])
       setReviewForm({ rating: 0, comment: '', customerName: '' })
+      setShowReviewForm(false)
     } catch (err) {
       setReviewError(err.response?.data?.message || 'Сэтгэгдэл илгээхэд алдаа гарлаа.')
     } finally {
@@ -328,7 +344,7 @@ export default function ProductDetailPage() {
             {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
           </p>
 
-          <p className="text-sm text-clay leading-relaxed mt-6">{product.description}</p>
+          <ProductDescription text={product.description} className="mt-6" />
 
           {lowStock ? (
             <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
@@ -381,16 +397,56 @@ export default function ProductDetailPage() {
               Шууд авах
             </button>
           </div>
+
+          <ul className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
+              <Truck size={15} className="text-navy shrink-0" />
+              <span>{SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : 'Хурдан хүргэлт'} · 1–2 хоногт</span>
+            </li>
+            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
+              <RotateCcw size={15} className="text-navy shrink-0" />
+              <span>7 хоногт буцаалт</span>
+            </li>
+            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
+              <ShieldCheck size={15} className="text-navy shrink-0" />
+              <span>Шалгасан, баталгаатай</span>
+            </li>
+          </ul>
+
+          <div className="mt-5 flex items-center flex-wrap gap-x-4 gap-y-2 text-sm">
+            <span className="text-clay">Асуух зүйл байна уу?</span>
+            {messengerUrl && (
+              <a
+                href={messengerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[#0866FF] hover:underline"
+              >
+                <MessageCircle size={15} /> Messenger-ээр асуух
+              </a>
+            )}
+            <a href="tel:91901642" className="inline-flex items-center gap-1.5 font-medium hover:text-navy">
+              <Phone size={14} /> 91901642
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Reviews */}
       <section className="mt-20 max-w-2xl">
         <p className="eyebrow mb-3"><span className="eyebrow-dot" />Сэтгэгдэл</p>
-        <h2 className="font-display font-bold text-xl md:text-2xl mb-8 uppercase">
-          Хэрэглэгчийн сэтгэгдэл {reviews.length > 0 && `(${reviews.length})`}
-        </h2>
+        <div className="flex items-end justify-between flex-wrap gap-3 mb-8">
+          <h2 className="font-display font-bold text-xl md:text-2xl uppercase">
+            Хэрэглэгчийн сэтгэгдэл {reviews.length > 0 && `(${reviews.length})`}
+          </h2>
+          {!showReviewForm && (
+            <button type="button" onClick={() => setShowReviewForm(true)} className="btn-secondary">
+              <PenLine size={15} /> Сэтгэгдэл бичих
+            </button>
+          )}
+        </div>
 
+        {showReviewForm && (
         <form onSubmit={handleSubmitReview} className="border border-rule rounded-xl p-5 mb-8 space-y-4">
           <div>
             <p className="text-sm font-medium mb-1.5">Таны үнэлгээ</p>
@@ -427,6 +483,7 @@ export default function ProductDetailPage() {
             {submittingReview ? 'Илгээж байна...' : 'Сэтгэгдэл илгээх'}
           </button>
         </form>
+        )}
 
         {reviews.length === 0 ? (
           <p className="text-sm text-clay">Одоогоор сэтгэгдэл алга байна. Эхнийх нь та байгаарай!</p>
@@ -464,9 +521,9 @@ export default function ProductDetailPage() {
         <section className="mt-20">
           <p className="eyebrow mb-3"><span className="eyebrow-dot" />Бусад бараа</p>
           <h2 className="font-display font-bold text-xl md:text-2xl mb-8 uppercase">Танд таалагдаж магадгүй</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {related.map((p) => (
-              <FeaturedProductCard key={p.id} product={p} />
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </section>

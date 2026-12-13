@@ -58,7 +58,7 @@ export async function getLatestReviews(req, res) {
     `SELECT r.id, r.product_id, r.customer_name, r.rating, r.comment, r.created_at, p.name AS product_name
      FROM reviews r
      JOIN products p ON p.id = r.product_id
-     WHERE r.rating >= 4 AND length(trim(r.comment)) > 0
+     WHERE r.rating >= 4 AND length(trim(r.comment)) >= 8
      ORDER BY r.created_at DESC
      LIMIT $1`,
     [limit]

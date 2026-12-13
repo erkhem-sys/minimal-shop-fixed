@@ -77,12 +77,14 @@ export async function getProducts(req, res) {
 
   query += ' GROUP BY p.id'
 
+  // Дууссан бараа үргэлж жагсаалтын төгсгөлд.
+  query += ' ORDER BY (p.stock <= 0) ASC'
   if (sort === 'price-asc') {
-    query += ' ORDER BY p.price ASC'
+    query += ', p.price ASC'
   } else if (sort === 'price-desc') {
-    query += ' ORDER BY p.price DESC'
+    query += ', p.price DESC'
   } else {
-    query += ' ORDER BY p.created_date DESC'
+    query += ', p.created_date DESC'
   }
 
   const result = await pool.query(query, params)

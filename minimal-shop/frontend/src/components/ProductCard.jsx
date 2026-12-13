@@ -71,12 +71,6 @@ export default function ProductCard({ product }) {
           </div>
         )}
 
-        {lowStock && (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95
-            text-rust text-[10px] font-semibold px-2 py-1 shadow-sm">
-            <Flame size={11} /> {product.stock} үлдсэн
-          </span>
-        )}
 
         <button
           onClick={handleQuickView}
@@ -107,7 +101,14 @@ export default function ProductCard({ product }) {
             <span className="text-xs text-clay">({product.review_count})</span>
           </div>
         )}
-        <PriceDisplay product={product} size="sm" className="mt-1" />
+        <div className="mt-1 flex items-center justify-between gap-2 flex-wrap">
+          <PriceDisplay product={product} size="sm" />
+          {lowStock && (
+            <span className="inline-flex items-center gap-1 text-rust text-[11px] font-semibold">
+              <Flame size={12} /> {product.stock} үлдсэн
+            </span>
+          )}
+        </div>
       </div>
       {quickViewOpen && <QuickViewModal product={product} onClose={() => setQuickViewOpen(false)} />}
     </Link>

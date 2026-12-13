@@ -211,8 +211,9 @@ export default function HomePage() {
 
       <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-16" />
 
-      {/* Info strip — delivery, email, returns */}
-      <section className="border-t hairline border-solid bg-sand">
+      {/* Info strip — delivery, email, returns. Footer-ийн дээд зайг (mt-24) нөхөж,
+          footer-тэй шууд залгана — нүүр хуудасны төгсгөлд хоосон зай үлдээхгүй. */}
+      <section className="border-t hairline border-solid bg-sand -mb-24">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="flex items-center gap-3">
             <Truck size={18} className="text-navy shrink-0" />
