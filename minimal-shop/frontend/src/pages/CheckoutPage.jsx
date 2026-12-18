@@ -29,7 +29,7 @@ const DELIVERY_OPTIONS = [
 // төлбөрийг хурааж дэлгүүрт шилжүүлдэг. Банкны шилжүүлэг/QR-ийг дахин нээх
 // бол энд нэмж, orderController-ийн ALLOWED_PAYMENTS-д оруулна.
 const PAYMENT_OPTIONS = [
-  { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараагаа шалгаад, хүлээж авахдаа хүргэлтийн ажилтанд төлнө' },
+  { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараагаа шалгаад, хүлээж авахдаа төлнө' },
 ]
 
 export default function CheckoutPage() {
@@ -279,7 +279,7 @@ export default function CheckoutPage() {
 
           {/* Payment options */}
           <section>
-            <p className="eyebrow mb-4"><span className="eyebrow-dot" />Төлбөрийн сонголт</p>
+            <p className="eyebrow mb-4"><span className="eyebrow-dot" />Төлбөр</p>
             <div className="space-y-2">
               {PAYMENT_OPTIONS.map((opt) => {
                 const Icon = opt.icon
