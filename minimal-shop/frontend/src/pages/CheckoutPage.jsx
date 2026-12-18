@@ -28,9 +28,29 @@ const DELIVERY_OPTIONS = [
 // Урьдчилж төлбөр авдаггүй: хүргэлтийн компани бараа хүлээлгэн өгөхдөө
 // төлбөрийг хурааж дэлгүүрт шилжүүлдэг. Банкны шилжүүлэг/QR-ийг дахин нээх
 // бол энд нэмж, orderController-ийн ALLOWED_PAYMENTS-д оруулна.
+// Улаанбаатарын 9 дүүрэг, хорооны тоо (нийт 204). Хүргэлтийн ажилтан хаягийг
+// андуурахгүйн тулд дүүрэг/хороог жагсаалтаас сонгуулна.
+const UB_DISTRICTS = [
+  { name: 'Баянгол', khoroos: 34 },
+  { name: 'Баянзүрх', khoroos: 43 },
+  { name: 'Сонгинохайрхан', khoroos: 43 },
+  { name: 'Сүхбаатар', khoroos: 20 },
+  { name: 'Хан-Уул', khoroos: 25 },
+  { name: 'Чингэлтэй', khoroos: 24 },
+  { name: 'Налайх', khoroos: 8 },
+  { name: 'Багануур', khoroos: 5 },
+  { name: 'Багахангай', khoroos: 2 },
+]
+const COUNTRYSIDE = 'countryside'
+
 const PAYMENT_OPTIONS = [
   { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараагаа шалгаад, хүлээж авахдаа төлнө' },
 ]
+
+function districtLabel(form) {
+  if (form.district === COUNTRYSIDE) return `Орон нутаг: ${form.region.trim()}`
+  return `${form.district} дүүрэг, ${form.khoroo}-р хороо`
+}
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart()
@@ -43,6 +63,8 @@ export default function CheckoutPage() {
     email: user?.email || '',
     address: '',
     district: '',
+    khoroo: '',
+    region: '',
     delivery: 'standard',
     payment: 'cash_on_delivery',
   })
@@ -130,7 +152,7 @@ export default function CheckoutPage() {
           phone: form.phone,
           email: form.email,
           address: form.address,
-          district: form.district,
+          district: districtLabel(form),
         },
         delivery: form.delivery,
         payment: form.payment,
@@ -211,18 +233,55 @@ export default function CheckoutPage() {
                 autoComplete="email"
                 className="input-field sm:col-span-2"
               />
-              <input
-                type="text"
+              <select
                 required
-                placeholder="Хот/дүүрэг"
+                aria-label="Дүүрэг"
                 value={form.district}
-                onChange={(e) => update('district', e.target.value)}
-                className="input-field"
-              />
+                onChange={(e) => setForm((f) => ({ ...f, district: e.target.value, khoroo: '' }))}
+                className={`input-field ${form.district ? '' : 'text-clay'}`}
+              >
+                <option value="" disabled>Дүүрэг сонгох</option>
+                {UB_DISTRICTS.map((d) => (
+                  <option key={d.name} value={d.name} className="text-ink">{d.name} дүүрэг</option>
+                ))}
+                <option value={COUNTRYSIDE} className="text-ink">Орон нутаг (аймаг)</option>
+              </select>
+              {form.district === COUNTRYSIDE ? (
+                <input
+                  type="text"
+                  required
+                  placeholder="Аймаг, сум"
+                  value={form.region}
+                  onChange={(e) => update('region', e.target.value)}
+                  className="input-field"
+                />
+              ) : (
+                <select
+                  required
+                  aria-label="Хороо"
+                  disabled={!form.district}
+                  value={form.khoroo}
+                  onChange={(e) => update('khoroo', e.target.value)}
+                  className={`input-field disabled:opacity-60 ${form.khoroo ? '' : 'text-clay'}`}
+                >
+                  <option value="" disabled>Хороо сонгох</option>
+                  {Array.from(
+                    { length: UB_DISTRICTS.find((d) => d.name === form.district)?.khoroos || 0 },
+                    (_, i) => (
+                      <option key={i + 1} value={i + 1} className="text-ink">{i + 1}-р хороо</option>
+                    )
+                  )}
+                </select>
+              )}
+              {form.district === COUNTRYSIDE && (
+                <p className="sm:col-span-2 -mt-1 text-xs text-clay">
+                  Орон нутагт хүргэх нөхцөлийг хүргэлтийн ажилтан утсаар тохирно.
+                </p>
+              )}
               <input
                 type="text"
                 required
-                placeholder="Дэлгэрэнгүй хаяг (хороо, байр, тоот)"
+                placeholder="Байр, орц, давхар, тоот"
                 value={form.address}
                 onChange={(e) => update('address', e.target.value)}
                 className="input-field sm:col-span-2"
