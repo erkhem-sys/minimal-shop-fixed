@@ -116,6 +116,8 @@ export async function createOrder(req, res) {
     // Хүргэлтийн компанитай гэрээтэй тул хүргэлт үнэгүй; зөвхөн хүргэлт эсвэл
     // очиж авах сонголт хүлээн авна.
     const deliveryMethod = delivery === 'pickup' ? 'pickup' : 'standard'
+    // Урьдчилж төлбөр авдаггүй — хүргэлтийн компани хүлээлгэн өгөхдөө хураана.
+    const ALLOWED_PAYMENTS = ['cash_on_delivery']
 
     const orderResult = await client.query(
       `INSERT INTO orders
@@ -130,7 +132,7 @@ export async function createOrder(req, res) {
         sanitizeString(customer.address, 300),
         sanitizeString(customer.district, 100),
         deliveryMethod,
-        sanitizeString(payment, 30) || 'bank_transfer',
+        ALLOWED_PAYMENTS.includes(payment) ? payment : 'cash_on_delivery',
         total,
         appliedPromoCode,
         discount,

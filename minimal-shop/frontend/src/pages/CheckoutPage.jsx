@@ -25,10 +25,11 @@ const DELIVERY_OPTIONS = [
   { id: 'pickup', label: 'Өөрөө очиж авах', detail: 'Дэлгүүрээс очиж авна', fee: 0 },
 ]
 
+// Урьдчилж төлбөр авдаггүй: хүргэлтийн компани бараа хүлээлгэн өгөхдөө
+// төлбөрийг хурааж дэлгүүрт шилжүүлдэг. Банкны шилжүүлэг/QR-ийг дахин нээх
+// бол энд нэмж, orderController-ийн ALLOWED_PAYMENTS-д оруулна.
 const PAYMENT_OPTIONS = [
-  { id: 'bank_transfer', label: 'Банкны шилжүүлэг', icon: Landmark, detail: 'Захиалга өгсний дараа гүйлгээний утгыг харуулна' },
-  { id: 'qr', label: 'QR төлбөр', icon: QrCode, detail: 'QPay болон бусад банкны апп ашиглан төлнө' },
-  { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараа хүлээж авахдаа бэлнээр төлнө' },
+  { id: 'cash_on_delivery', label: 'Хүргэлтээр төлөх', icon: Wallet, detail: 'Бараагаа шалгаад, хүлээж авахдаа хүргэлтийн ажилтанд төлнө' },
 ]
 
 export default function CheckoutPage() {
@@ -43,7 +44,7 @@ export default function CheckoutPage() {
     address: '',
     district: '',
     delivery: 'standard',
-    payment: 'bank_transfer',
+    payment: 'cash_on_delivery',
   })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -178,6 +179,7 @@ export default function CheckoutPage() {
                 <p className="font-semibold">Хүргэлт үнэгүй</p>
                 <p className="text-clay mt-0.5">
                   Хаяг, утасны дугаараа үлдээнэ үү. Хүргэлтийн ажилтан тантай утсаар холбогдож, бараагаа хүргэнэ.
+                  Урьдчилж төлөх шаардлагагүй — бараагаа хүлээж авахдаа төлнө.
                 </p>
               </div>
             </div>
