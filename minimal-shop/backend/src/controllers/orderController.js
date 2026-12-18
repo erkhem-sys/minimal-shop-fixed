@@ -113,8 +113,9 @@ export async function createOrder(req, res) {
       await client.query('UPDATE promo_codes SET used_count = used_count + 1 WHERE code = $1', [promoCode])
     }
 
-    const deliveryFee = { standard: 0, express: 12000, pickup: 0 }[delivery] ?? 0
-    total += deliveryFee
+    // Хүргэлтийн компанитай гэрээтэй тул хүргэлт үнэгүй; зөвхөн хүргэлт эсвэл
+    // очиж авах сонголт хүлээн авна.
+    const deliveryMethod = delivery === 'pickup' ? 'pickup' : 'standard'
 
     const orderResult = await client.query(
       `INSERT INTO orders
@@ -128,7 +129,7 @@ export async function createOrder(req, res) {
         sanitizeString(customer.email, 160).toLowerCase(),
         sanitizeString(customer.address, 300),
         sanitizeString(customer.district, 100),
-        sanitizeString(delivery, 30) || 'standard',
+        deliveryMethod,
         sanitizeString(payment, 30) || 'bank_transfer',
         total,
         appliedPromoCode,

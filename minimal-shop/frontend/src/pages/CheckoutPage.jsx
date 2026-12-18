@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X } from 'lucide-react'
+import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X, Truck } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../utils/format'
@@ -19,8 +19,9 @@ const DEFAULT_PAYMENT_SETTINGS = {
 }
 
 const DELIVERY_OPTIONS = [
-  { id: 'standard', label: 'Энгийн хүргэлт', detail: '1–2 хоног, хотын А бүсэд', fee: 0 },
-  { id: 'express', label: 'Шуурхай хүргэлт', detail: 'Тухайн өдөр, хотын А бүсэд', fee: 12000 },
+  // Хүргэлтийн компанитай гэрээтэй тул хүргэлт үнэгүй. Компанийн API холбогдох
+  // хүртэл захиалагч хаяг, утсаа үлдээж, хүргэлтийн ажилтан утсаар холбогдоно.
+  { id: 'standard', label: 'Үнэгүй хүргэлт', detail: 'Хүргэлтийн ажилтан утсаар холбогдож хүргэнэ', fee: 0 },
   { id: 'pickup', label: 'Өөрөө очиж авах', detail: 'Дэлгүүрээс очиж авна', fee: 0 },
 ]
 
@@ -171,6 +172,15 @@ export default function CheckoutPage() {
           {/* Contact & delivery address */}
           <section>
             <p className="eyebrow mb-4"><span className="eyebrow-dot" />Хүргэлтийн мэдээлэл</p>
+            <div className="mb-4 flex items-start gap-3 rounded-xl bg-navy/5 border border-navy/15 p-4">
+              <Truck size={18} className="text-navy shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold">Хүргэлт үнэгүй</p>
+                <p className="text-clay mt-0.5">
+                  Хаяг, утасны дугаараа үлдээнэ үү. Хүргэлтийн ажилтан тантай утсаар холбогдож, бараагаа хүргэнэ.
+                </p>
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
                 type="text"
