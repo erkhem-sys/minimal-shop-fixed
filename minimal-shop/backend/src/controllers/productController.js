@@ -52,11 +52,11 @@ function parseCompareAtPrice(value, price) {
 // hash-ийг (imageVersion-тэй ижил: md5-ийн эхний 10 тэмдэгт) DB дотор нь бодно.
 // Ингэснээр бараа бүрийн ~100KB+ зураг сүлжээгээр дамжихгүй, хариу хурдан болно.
 const THUMB_EXPR = "COALESCE(NULLIF(p.image_thumb, ''), p.image)"
-const THUMB_COLUMNS = `
+export const THUMB_COLUMNS = `
     CASE WHEN ${THUMB_EXPR} LIKE 'data:image/%' THEN NULL ELSE ${THUMB_EXPR} END AS image_raw,
     left(md5(${THUMB_EXPR}), 10) AS image_v,`
 
-function thumbUrl(row) {
+export function thumbUrl(row) {
   const { image_raw, image_v } = row
   const image = image_v === null ? null : image_raw ?? `/api/products/${row.id}/thumb?v=${image_v}`
   return { image, image_raw: undefined, image_v: undefined }

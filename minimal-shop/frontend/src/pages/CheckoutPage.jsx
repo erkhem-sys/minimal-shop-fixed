@@ -7,6 +7,7 @@ import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
 import { getOrderAttribution } from '../utils/trafficSource'
+import { useComboDiscount } from '../hooks/useCombos'
 
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
@@ -54,6 +55,9 @@ function districtLabel(form) {
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart()
+  // Combo хямдрал промо кодоос өмнө хасагдана — промо нь үлдсэн дүнгээс бодогдоно (сервертэй ижил).
+  const comboDiscount = useComboDiscount(items)
+  const promoBase = subtotal - comboDiscount
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -96,16 +100,16 @@ export default function CheckoutPage() {
   // Сагсны дүн өөрчлөгдвөл (жишээ нь өөр таб дээр бараа нэмэхэд) хямдрал буруу
   // болох тул кодыг дахин шалгуулна.
   useEffect(() => {
-    if (promo && promo.subtotal !== subtotal) {
+    if (promo && promo.subtotal !== promoBase) {
       setPromo(null)
       setPromoInput(promo.code)
       setPromoError('Сагс өөрчлөгдсөн тул промо кодоо дахин хэрэглэнэ үү.')
     }
-  }, [subtotal, promo])
+  }, [promoBase, promo])
 
   const deliveryFee = DELIVERY_OPTIONS.find((d) => d.id === form.delivery)?.fee || 0
   const discount = promo?.discount || 0
-  const total = subtotal - discount + deliveryFee
+  const total = promoBase - discount + deliveryFee
 
   async function handleApplyPromo() {
     const code = promoInput.trim()
@@ -113,8 +117,8 @@ export default function CheckoutPage() {
     setApplyingPromo(true)
     setPromoError(null)
     try {
-      const { data } = await api.post('/promo/validate', { code, subtotal })
-      setPromo({ code: data.promo.code, discount: Number(data.discount) || 0, subtotal })
+      const { data } = await api.post('/promo/validate', { code, subtotal: promoBase })
+      setPromo({ code: data.promo.code, discount: Number(data.discount) || 0, subtotal: promoBase })
       setPromoInput('')
     } catch (err) {
       setPromo(null)
@@ -416,6 +420,12 @@ export default function CheckoutPage() {
                 <span className="text-clay">Барааны нийт үнэ</span>
                 <span className="price-tag">{formatPrice(subtotal)}</span>
               </div>
+              {comboDiscount > 0 && (
+                <div className="flex justify-between text-rust">
+                  <span>Combo хямдрал</span>
+                  <span className="price-tag">-{formatPrice(comboDiscount)}</span>
+                </div>
+              )}
               {promo && (
                 <div className="flex justify-between text-rust">
                   <span>Хямдрал ({promo.code})</span>

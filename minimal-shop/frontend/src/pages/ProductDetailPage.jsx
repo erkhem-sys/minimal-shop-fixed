@@ -17,6 +17,7 @@ import ZoomableImage from '../components/ZoomableImage'
 import ImageLightbox from '../components/ImageLightbox'
 import RecentlyViewed from '../components/RecentlyViewed'
 import StockAlertForm from '../components/StockAlertForm'
+import ComboOffer from '../components/ComboOffer'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 
 const RELATED_COUNT = 4
@@ -397,6 +398,8 @@ export default function ProductDetailPage() {
               Шууд авах
             </button>
           </div>
+
+          {!outOfStock && <ComboOffer productId={product.id} className="mt-6" />}
 
           <ul className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">

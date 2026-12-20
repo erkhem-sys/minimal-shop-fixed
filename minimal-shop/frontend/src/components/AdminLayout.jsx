@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ClipboardList, LogOut, ArrowLeft, Settings, Menu, X, FileText, Tag, Bell, BellRing } from 'lucide-react'
+import { LayoutDashboard, Package, ClipboardList, LogOut, ArrowLeft, Settings, Menu, X, FileText, Tag, Bell, BellRing, Layers } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { to: '/admin/orders', label: 'Захиалга', icon: ClipboardList },
   { to: '/admin/voucher', label: 'Падаан бичих', icon: FileText },
   { to: '/admin/promo', label: 'Промо код', icon: Tag },
+  { to: '/admin/combos', label: 'Combo', icon: Layers },
   { to: '/admin/settings', label: 'Тохиргоо', icon: Settings },
 ]
 

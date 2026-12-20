@@ -120,6 +120,12 @@ export default function TrackOrderPage() {
             ))}
           </ul>
 
+          {Number(order.combo_discount) > 0 && (
+            <div className="flex justify-between items-baseline mb-4">
+              <span className="text-sm text-rust">Combo хямдрал</span>
+              <span className="price-tag text-sm text-rust">-{formatPrice(order.combo_discount)}</span>
+            </div>
+          )}
           {Number(order.discount) > 0 && (
             <div className="flex justify-between items-baseline mb-4">
               <span className="text-sm text-rust">Хямдрал ({order.promo_code})</span>

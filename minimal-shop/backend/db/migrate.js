@@ -132,6 +132,18 @@ CREATE TABLE IF NOT EXISTS stock_alerts (
   notified_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS stock_alerts_pending_idx ON stock_alerts (product_id) WHERE notified_at IS NULL;
+
+-- Combo: хоёр бараа хамт авбал тогтмол дүнгээр хямдарна (product_a_id < product_b_id).
+CREATE TABLE IF NOT EXISTS combos (
+  id SERIAL PRIMARY KEY,
+  product_a_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  product_b_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  discount INTEGER NOT NULL CHECK (discount > 0),
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (product_a_id, product_b_id)
+);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS combo_discount INTEGER NOT NULL DEFAULT 0;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

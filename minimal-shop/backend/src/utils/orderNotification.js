@@ -13,10 +13,14 @@ function formatMNT(amount) {
   return `${Number(amount).toLocaleString('mn-MN')}₮`
 }
 
-// Промо код ашигласан бол "Хямдрал (CODE): -X₮" мөр, үгүй бол хоосон мөр.
+// Combo болон промо кодын хямдралын мөрүүд ("Хямдрал (CODE): -X₮"), байхгүй бол хоосон.
 function discountLine(order) {
-  if (!order.promo_code || !(Number(order.discount) > 0)) return ''
-  return `Хямдрал (${order.promo_code}): -${formatMNT(order.discount)}\n`
+  let lines = ''
+  if (Number(order.combo_discount) > 0) lines += `Combo хямдрал: -${formatMNT(order.combo_discount)}\n`
+  if (order.promo_code && Number(order.discount) > 0) {
+    lines += `Хямдрал (${order.promo_code}): -${formatMNT(order.discount)}\n`
+  }
+  return lines
 }
 
 const DELIVERY_LABELS = { standard: 'Энгийн хүргэлт', express: 'Шуурхай хүргэлт', pickup: 'Өөрөө очиж авах' }

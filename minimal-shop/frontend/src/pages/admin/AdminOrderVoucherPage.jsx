@@ -134,6 +134,12 @@ export default function AdminOrderVoucherPage() {
               <span className="text-clay">Барааны дүн</span>
               <span className="price-tag">{formatPrice(subtotal)}</span>
             </div>
+            {Number(order.combo_discount) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-clay">Combo хямдрал</span>
+                <span className="price-tag">-{formatPrice(order.combo_discount)}</span>
+              </div>
+            )}
             {Number(order.discount) > 0 && (
               <div className="flex justify-between">
                 <span className="text-clay">Хямдрал ({order.promo_code})</span>
