@@ -11,6 +11,8 @@ const IS_LIVE =
   !navigator.webdriver
 // Manuul Gear-ийн Meta Pixel (Boost зар үүнтэй холбогдсон).
 const FB_PIXEL_ID = IS_LIVE ? '1645008566753933' : null
+// Хуучин "Minimal Shop Website" Pixel — өмнөх өгөгдөлтэй тул үргэлжлүүлэн илгээнэ.
+const FB_PIXEL_ID_LEGACY = '1368941812089935'
 
 let initialized = false
 
@@ -54,6 +56,7 @@ export function initAnalytics() {
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
     /* eslint-enable */
     window.fbq('init', FB_PIXEL_ID)
+    window.fbq('init', FB_PIXEL_ID_LEGACY)
   }
 }
 
