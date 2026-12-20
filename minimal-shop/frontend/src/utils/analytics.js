@@ -9,7 +9,8 @@ const IS_LIVE =
   typeof window !== 'undefined' &&
   window.location.hostname.endsWith('minimalheregleeshop.com') &&
   !navigator.webdriver
-const FB_PIXEL_ID = IS_LIVE ? import.meta.env.VITE_FB_PIXEL_ID || '1645008566753933' : null
+// Manuul Gear-ийн Meta Pixel (Boost зар үүнтэй холбогдсон).
+const FB_PIXEL_ID = IS_LIVE ? '1645008566753933' : null
 
 let initialized = false
 
