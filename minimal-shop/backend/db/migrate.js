@@ -148,6 +148,21 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS combo_discount INTEGER NOT NULL DEFA
 -- Тоо ширхгийн урамшуулал: [{ "qty": 2, "price": 110000 }, ...] — price нь тэр тооны НИЙТ үнэ.
 ALTER TABLE products ADD COLUMN IF NOT EXISTS quantity_tiers JSONB NOT NULL DEFAULT '[]';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS qty_discount INTEGER NOT NULL DEFAULT 0;
+
+-- Funnel: бараа үзсэн / сагсанд нэмсэн / захиалга эхлүүлсэн — admin-ы
+-- "Хаана хүмүүс гарч байна" тайланд. Захиалгад зочны ID-г хадгалж холбоно.
+CREATE TABLE IF NOT EXISTS funnel_events (
+  id BIGSERIAL PRIMARY KEY,
+  visitor_id VARCHAR(40) NOT NULL DEFAULT '',
+  event VARCHAR(20) NOT NULL,
+  product_id INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS funnel_events_created_idx ON funnel_events (created_at, event);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS visitor_id VARCHAR(40) NOT NULL DEFAULT '';
+
+-- Сэтгэгдэлд хавсаргасан зураг (data URI массив, дээд тал нь 3).
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]';
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

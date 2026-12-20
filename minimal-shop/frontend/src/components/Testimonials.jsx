@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Quote } from 'lucide-react'
 import api from '../utils/api'
 import StarRating from './StarRating'
+import { resolveImageUrl } from '../utils/image'
 
 // Нүүр хуудсанд — худалдан авагчдын 4-5 одтой, сэтгэгдэл бичсэн сүүлийн
 // үнэлгээнүүд. Сэтгэгдэл байхгүй бол хэсэг өөрөө харагдахгүй.
@@ -35,6 +36,19 @@ export default function Testimonials() {
             <Quote size={20} className="text-navy/25 mb-3" aria-hidden="true" />
             <StarRating value={r.rating} size={14} />
             <blockquote className="text-sm leading-relaxed mt-3 flex-1 line-clamp-5">{r.comment}</blockquote>
+            {r.images?.length > 0 && (
+              <Link to={`/products/${r.product_id}`} className="mt-4 flex gap-2" aria-label="Хэрэглэгчийн зураг">
+                {r.images.slice(0, 3).map((src) => (
+                  <img
+                    key={src}
+                    src={resolveImageUrl(src)}
+                    alt=""
+                    loading="lazy"
+                    className="w-16 h-16 rounded-lg object-cover bg-sand border border-rule"
+                  />
+                ))}
+              </Link>
+            )}
             <figcaption className="mt-4 pt-4 border-t hairline border-solid text-xs">
               <span className="font-semibold text-ink">{r.customer_name}</span>
               <span className="text-clay"> · </span>

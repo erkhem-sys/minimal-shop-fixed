@@ -109,15 +109,37 @@ export function trackVisit() {
   }
 }
 
-// Захиалгын payload-д нэмэх эх сурвалж: сүүлийн 30 хоногт ирсэн шууд биш эх сурвалж, эс бөгөөс "direct".
+// Funnel (admin-ы "Хаана хүмүүс гарч байна" тайлан): бараа үзсэн, сагсанд нэмсэн,
+// захиалга эхлүүлсэн. Нэг сессэд нэг event+бараа нэг л удаа илгээгдэнэ.
+export function logFunnelEvent(event, productId) {
+  try {
+    if (navigator.webdriver) return
+    if (window.location.pathname.startsWith('/admin')) return
+    const key = `funnel:${event}:${productId || ''}`
+    if (window.sessionStorage.getItem(key)) return
+    window.sessionStorage.setItem(key, '1')
+    api.post('/visits/event', { event, productId: productId || null, visitorId: getVisitorId() }).catch(() => {})
+  } catch {
+    // Хянах боломжгүй бол сайтын ажиллагаанд нөлөөлөхгүй.
+  }
+}
+
+function readCookie(name) {
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))
+  return match ? decodeURIComponent(match[1]) : ''
+}
+
+// Захиалгын payload-д нэмэх мэдээлэл: сүүлийн 30 хоногт ирсэн шууд биш эх сурвалж
+// (эс бөгөөс "direct"), зочны ID (funnel), Meta Pixel-ийн cookie (Conversions API).
 export function getOrderAttribution() {
+  const extra = { visitorId: getVisitorId(), fbp: readCookie('_fbp'), fbc: readCookie('_fbc') }
   try {
     const saved = JSON.parse(window.localStorage.getItem(ATTRIBUTION_KEY) || 'null')
     if (saved && Date.now() - saved.at < ATTRIBUTION_DAYS * 24 * 60 * 60 * 1000) {
-      return { source: saved.source, campaign: saved.campaign || '' }
+      return { source: saved.source, campaign: saved.campaign || '', ...extra }
     }
   } catch {
     // ignore
   }
-  return { source: 'direct', campaign: '' }
+  return { source: 'direct', campaign: '', ...extra }
 }

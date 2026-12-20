@@ -104,3 +104,93 @@ export async function getVisitReport(req, res) {
     campaigns: campaigns.rows,
   })
 }
+
+// --- Funnel: бараа үзсэн → сагсанд нэмсэн → захиалга эхлүүлсэн → захиалсан ---
+const FUNNEL_EVENTS = new Set(['view_product', 'add_to_cart', 'begin_checkout'])
+
+export async function recordFunnelEvent(req, res) {
+  if (BOT_PATTERN.test(req.get('user-agent') || '')) return res.status(204).end()
+  const body = req.body || {}
+  if (!FUNNEL_EVENTS.has(body.event)) return res.status(400).json({ message: 'Буруу event.' })
+  const visitorId = sanitizeString(body.visitorId, 40)
+  if (!visitorId) return res.status(204).end()
+  const productId = Number.isInteger(Number(body.productId)) && Number(body.productId) > 0 ? Number(body.productId) : null
+
+  await pool.query('INSERT INTO funnel_events (visitor_id, event, product_id) VALUES ($1, $2, $3)', [
+    visitorId,
+    body.event,
+    productId,
+  ])
+  res.status(204).end()
+}
+
+// Admin: шат бүрт хэдэн давхардаагүй хүн хүрснийг, мөн бараа тус бүрийн
+// үзэлт/сагс/захиалгыг харуулна. Funnel-ийн мэдээлэл цуглуулж эхэлсэн өдрөөс
+// өмнөх хугацааг тооцохгүй — эс бөгөөс зочид олон, үзэлт цөөн мэт буруу харагдана.
+export async function getFunnelReport(req, res) {
+  const from = req.query.from ? new Date(req.query.from) : null
+  const requested = from && !Number.isNaN(from.getTime()) ? from : new Date(0)
+
+  const first = await pool.query('SELECT MIN(created_at) AS first FROM funnel_events')
+  const firstAt = first.rows[0].first
+  if (!firstAt) return res.json({ since: null, steps: null, products: [] })
+  const start = requested > firstAt ? requested : firstAt
+
+  const [visitors, events, orders, products] = await Promise.all([
+    // Хугацааны эхэнд орж ирээд дараа нь бараа үзсэн хүн ч "орсон" тоонд багтах
+    // ёстой — эс бөгөөс "Бараа үзсэн" нь "Сайтад орсон"-оос их гарч болно.
+    pool.query(
+      `SELECT COUNT(DISTINCT visitor_id)::int AS n FROM (
+         SELECT visitor_id FROM visits WHERE created_at >= $1 AND visitor_id <> ''
+         UNION
+         SELECT visitor_id FROM funnel_events WHERE created_at >= $1
+       ) v`,
+      [start]
+    ),
+    pool.query(
+      `SELECT event, COUNT(DISTINCT visitor_id)::int AS n FROM funnel_events WHERE created_at >= $1 GROUP BY event`,
+      [start]
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS n FROM orders WHERE created_at >= $1 AND status <> 'cancelled'`,
+      [start]
+    ),
+    pool.query(
+      `WITH ev AS (
+         SELECT product_id,
+                COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'view_product')::int AS views,
+                COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'add_to_cart')::int AS carts
+         FROM funnel_events
+         WHERE created_at >= $1 AND product_id IS NOT NULL
+         GROUP BY product_id
+       ),
+       sold AS (
+         SELECT oi.product_id, COUNT(DISTINCT o.id)::int AS orders
+         FROM order_items oi JOIN orders o ON o.id = oi.order_id
+         WHERE o.created_at >= $1 AND o.status <> 'cancelled'
+         GROUP BY oi.product_id
+       )
+       SELECT p.id, p.name, COALESCE(ev.views, 0) AS views, COALESCE(ev.carts, 0) AS carts,
+              COALESCE(sold.orders, 0) AS orders
+       FROM ev
+       FULL JOIN sold ON sold.product_id = ev.product_id
+       JOIN products p ON p.id = COALESCE(ev.product_id, sold.product_id)
+       ORDER BY views DESC, orders DESC
+       LIMIT 10`,
+      [start]
+    ),
+  ])
+
+  const byEvent = Object.fromEntries(events.rows.map((r) => [r.event, r.n]))
+  res.json({
+    since: firstAt,
+    steps: {
+      visitors: visitors.rows[0].n,
+      viewed: byEvent.view_product || 0,
+      carted: byEvent.add_to_cart || 0,
+      checkout: byEvent.begin_checkout || 0,
+      ordered: orders.rows[0].n,
+    },
+    products: products.rows,
+  })
+}

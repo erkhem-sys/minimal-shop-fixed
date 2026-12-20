@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine, Camera, X } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
 import { formatPrice, formatDate, isLowStock, getDiscountPercent } from '../utils/format'
@@ -21,6 +21,9 @@ import ComboOffer from '../components/ComboOffer'
 import QuantityOffers from '../components/QuantityOffers'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 import { trackViewContent } from '../utils/analytics'
+import { compressImageFile } from '../utils/compressImage'
+
+const MAX_REVIEW_PHOTOS = 3
 
 const RELATED_COUNT = 4
 
@@ -49,6 +52,9 @@ export default function ProductDetailPage() {
   const [submittingReview, setSubmittingReview] = useState(false)
   const [reviewError, setReviewError] = useState(null)
   const [showReviewForm, setShowReviewForm] = useState(false)
+  const [reviewPhotos, setReviewPhotos] = useState([]) // data URL-ууд
+  const [addingPhotos, setAddingPhotos] = useState(false)
+  const [reviewLightbox, setReviewLightbox] = useState(null) // { images, index }
   const [messengerUrl, setMessengerUrl] = useState('')
 
   // "Асуух" товчинд Messenger холбоос (Admin → Тохиргоо). Хоосон бол зөвхөн утас харагдана.
@@ -252,15 +258,35 @@ export default function ProductDetailPage() {
         rating: reviewForm.rating,
         comment: reviewForm.comment.trim(),
         customerName: reviewForm.customerName.trim(),
+        images: reviewPhotos,
       })
       setReviews((prev) => [data.review, ...prev])
       setReviewForm({ rating: 0, comment: '', customerName: '' })
+      setReviewPhotos([])
       setShowReviewForm(false)
     } catch (err) {
       setReviewError(err.response?.data?.message || 'Сэтгэгдэл илгээхэд алдаа гарлаа.')
     } finally {
       setSubmittingReview(false)
     }
+  }
+
+  async function handleAddReviewPhotos(e) {
+    const files = Array.from(e.target.files || []).slice(0, MAX_REVIEW_PHOTOS - reviewPhotos.length)
+    e.target.value = ''
+    if (files.length === 0) return
+    setAddingPhotos(true)
+    setReviewError(null)
+    const added = []
+    for (const file of files) {
+      try {
+        added.push(await compressImageFile(file))
+      } catch {
+        setReviewError('Зарим зургийг уншиж чадсангүй. JPEG/PNG зураг сонгоно уу.')
+      }
+    }
+    setReviewPhotos((prev) => [...prev, ...added].slice(0, MAX_REVIEW_PHOTOS))
+    setAddingPhotos(false)
   }
 
   async function handleDeleteReview(reviewId) {
@@ -545,6 +571,38 @@ export default function ProductDetailPage() {
             className="input-field resize-none"
           />
 
+          <div>
+            <div className="flex flex-wrap gap-2">
+              {reviewPhotos.map((src, i) => (
+                <div key={i} className="relative w-16 h-16 rounded-lg overflow-hidden border border-rule">
+                  <img src={src} alt="" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setReviewPhotos((prev) => prev.filter((_, j) => j !== i))}
+                    aria-label="Зургийг хасах"
+                    className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink/70 text-white flex items-center justify-center"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+              {reviewPhotos.length < MAX_REVIEW_PHOTOS && (
+                <label
+                  className={`w-16 h-16 rounded-lg border border-dashed border-rule flex flex-col items-center justify-center gap-0.5 text-clay cursor-pointer hover:text-navy hover:border-navy transition-colors ${
+                    addingPhotos ? 'opacity-50 pointer-events-none' : ''
+                  }`}
+                >
+                  {addingPhotos ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
+                  <span className="text-[10px]">Зураг</span>
+                  <input type="file" accept="image/*" multiple className="sr-only" onChange={handleAddReviewPhotos} />
+                </label>
+              )}
+            </div>
+            <p className="text-[11px] text-clay mt-1.5">
+              Хүлээж авсан бараагаа зургаар үзүүлээрэй — {MAX_REVIEW_PHOTOS} хүртэл зураг (заавал биш).
+            </p>
+          </div>
+
           {reviewError && <p className="text-sm text-rust">{reviewError}</p>}
 
           <button type="submit" disabled={submittingReview} className="btn-primary">
@@ -579,11 +637,35 @@ export default function ProductDetailPage() {
                   )}
                 </div>
                 {review.comment && <p className="text-sm text-clay mt-2 leading-relaxed">{review.comment}</p>}
+                {review.images?.length > 0 && (
+                  <div className="mt-3 flex gap-2">
+                    {review.images.map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setReviewLightbox({ images: review.images, index: i })}
+                        className="w-20 h-20 rounded-lg overflow-hidden bg-sand border border-rule hover:opacity-90"
+                        aria-label={`${review.customer_name}-ийн зураг ${i + 1}`}
+                      >
+                        <img src={resolveImageUrl(src)} alt="" loading="lazy" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {reviewLightbox && (
+        <ImageLightbox
+          images={reviewLightbox.images}
+          startIndex={reviewLightbox.index}
+          alt="Хэрэглэгчийн зураг"
+          onClose={() => setReviewLightbox(null)}
+        />
+      )}
 
       {/* Related products */}
       {related.length > 0 && (

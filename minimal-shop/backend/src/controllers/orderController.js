@@ -9,6 +9,7 @@ import {
 } from '../utils/orderNotification.js'
 import { normalizePromoCode, evaluatePromo } from '../utils/promo.js'
 import { normalizeSource } from './visitController.js'
+import { sendPurchaseEvent } from '../utils/metaCapi.js'
 
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 // AdminDashboardPage-ийн "Үлдэгдэл багатай бараа" мэдээллийн хязгаартай ижил байлгав.
@@ -31,7 +32,7 @@ async function restoreOrderStock(client, orderId) {
 }
 
 export async function createOrder(req, res) {
-  const { customer, delivery, payment, items, promo_code, source, campaign } = req.body
+  const { customer, delivery, payment, items, promo_code, source, campaign, fbp, fbc, visitorId } = req.body
 
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return res.status(400).json({ message: 'Хүргэлтийн мэдээллээ бөглөнө үү.' })
@@ -132,8 +133,8 @@ export async function createOrder(req, res) {
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16)
        RETURNING *`,
       [
         req.user?.id || null,
@@ -151,6 +152,7 @@ export async function createOrder(req, res) {
         sanitizeString(campaign, 100),
         comboDiscount,
         qtyDiscount,
+        sanitizeString(visitorId, 40),
       ]
     )
 
@@ -174,6 +176,13 @@ export async function createOrder(req, res) {
     if (lowStockProducts.length > 0) {
       sendLowStockEmail(lowStockProducts)
     }
+    sendPurchaseEvent(order, validatedItems, {
+      ip: req.ip,
+      userAgent: req.get('user-agent') || '',
+      fbp,
+      fbc,
+      visitorId: sanitizeString(visitorId, 40),
+    })
 
     res.status(201).json({ order })
   } catch (err) {

@@ -2,6 +2,8 @@
 // (VITE_GA_MEASUREMENT_ID, VITE_FB_PIXEL_ID) тохируулаагүй үед chimeeguideer
 // алгасна (локал хөгжүүлэлтэд ID шаардлагагүй).
 
+import { logFunnelEvent } from './trafficSource'
+
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID
 // Meta Pixel нь зөвхөн жинхэнэ домэйн дээр ажиллана — локал/тест (headless)
 // орчноос хуурамч event илгээгдэж зар сурталчилгааны өгөгдөл бохирдохгүй.
@@ -70,6 +72,7 @@ export function trackPageView(path) {
 }
 
 export function trackAddToCart(product, quantity = 1) {
+  logFunnelEvent('add_to_cart', product.id)
   const value = Number(product.price) * quantity
   if (GA_ID && window.gtag) {
     window.gtag('event', 'add_to_cart', {
@@ -91,6 +94,7 @@ export function trackAddToCart(product, quantity = 1) {
 
 export function trackViewContent(product) {
   if (!product) return
+  logFunnelEvent('view_product', product.id)
   const value = Number(product.price) || 0
   if (GA_ID && window.gtag) {
     window.gtag('event', 'view_item', {
@@ -112,6 +116,7 @@ export function trackViewContent(product) {
 
 export function trackInitiateCheckout(items, value) {
   if (!items?.length) return
+  logFunnelEvent('begin_checkout')
   if (GA_ID && window.gtag) {
     window.gtag('event', 'begin_checkout', { currency: 'MNT', value })
   }

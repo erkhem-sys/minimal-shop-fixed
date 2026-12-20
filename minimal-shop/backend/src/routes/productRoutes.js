@@ -26,6 +26,14 @@ const router = express.Router()
 const parseLargeJson = express.json({ limit: '20mb' })
 
 // "Бараа ирэхэд мэдэгдэх" маягтыг spam-аас хамгаална.
+// Сэтгэгдэл (зурагтай байж болно) — spam, том хүсэлтээр дарахаас хамгаална.
+const reviewLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 6,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Хэт олон сэтгэгдэл илгээлээ. Түр хүлээгээд дахин оролдоно уу.' },
+})
 const stockAlertLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false })
 
 // Нийтэд нээлттэй
@@ -42,7 +50,7 @@ router.get('/:id/images/:index', asyncHandler(serveProductGalleryImage))
 // Сэтгэгдэл — жагсаалт нийтэд нээлттэй, бичихэд нэвтрэх заавал биш (зочин нэрээ бичиж болно)
 router.get('/:productId/reviews', asyncHandler(getProductReviews))
 router.post('/:id/stock-alert', stockAlertLimiter, express.json({ limit: '10kb' }), asyncHandler(createStockAlert))
-router.post('/:productId/reviews', optionalAuthenticate, express.json({ limit: '50kb' }), asyncHandler(createReview))
+router.post('/:productId/reviews', reviewLimiter, optionalAuthenticate, express.json({ limit: '8mb' }), asyncHandler(createReview))
 
 // Зөвхөн админ
 router.post('/', authenticate, requireAdmin, parseLargeJson, asyncHandler(createProduct))

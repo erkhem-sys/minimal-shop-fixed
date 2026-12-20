@@ -3,6 +3,7 @@ import { Loader2, Smartphone, Monitor, Tablet, Info } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
 import { sourceLabel } from '../../utils/sourceLabels'
+import FunnelReport from './FunnelReport'
 
 const PERIODS = [
   { id: '7d', label: '7 хоног' },
@@ -51,6 +52,7 @@ function StatTile({ label, value, note }) {
 export default function TrafficSources() {
   const [period, setPeriod] = useState('30d')
   const [report, setReport] = useState(null)
+  const [funnel, setFunnel] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
@@ -59,8 +61,14 @@ export default function TrafficSources() {
     setLoading(true)
     setError(false)
     const start = periodStart(period)
+    const params = start ? { from: start.toISOString() } : {}
+    // Funnel тайлан алдаатай байсан ч үндсэн тайлан харагдсаар байна.
     api
-      .get('/visits/report', { params: start ? { from: start.toISOString() } : {} })
+      .get('/visits/funnel', { params })
+      .then(({ data }) => active && setFunnel(data))
+      .catch(() => active && setFunnel(null))
+    api
+      .get('/visits/report', { params })
       .then(({ data }) => active && setReport(data))
       .catch(() => active && setError(true))
       .finally(() => active && setLoading(false))
@@ -104,6 +112,8 @@ export default function TrafficSources() {
             <StatTile label="Захиалга" value={totals.orders} note={formatPrice(totals.revenue)} />
             <StatTile label="Хөрвөлт" value={percent(totals.orders, totals.visitors)} note="Зочдын хэд нь захиалсан" />
           </div>
+
+          <FunnelReport funnel={funnel} />
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
             <div className="lg:col-span-3 bg-white border border-rule rounded-xl p-5">

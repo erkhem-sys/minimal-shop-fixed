@@ -32,6 +32,10 @@ services:
         sync: false
       - key: BACKUP_SECRET
         generateValue: true
+      - key: META_CAPI_TOKEN
+        sync: false
+      - key: META_PIXEL_ID
+        sync: false
 
 databases:
   - name: minimal-shop-db
