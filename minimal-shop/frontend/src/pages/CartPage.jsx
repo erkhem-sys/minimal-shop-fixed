@@ -10,6 +10,9 @@ import { useCartDiscounts } from '../hooks/useCombos'
 export default function CartPage() {
   const { items, updateQuantity, removeItem, subtotal } = useCart()
   const navigate = useNavigate()
+  // Hook-ууд хоосон сагсны return-оос өмнө байх ёстой (React-ийн hook-ийн дүрэм).
+  const { comboDiscount, qtyDiscount } = useCartDiscounts(items)
+  const total = subtotal - comboDiscount - qtyDiscount + SHIPPING_FEE
 
   if (items.length === 0) {
     return (
@@ -25,9 +28,6 @@ export default function CartPage() {
       </div>
     )
   }
-
-  const { comboDiscount, qtyDiscount } = useCartDiscounts(items)
-  const total = subtotal - comboDiscount - qtyDiscount + SHIPPING_FEE
 
   return (
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-10">
