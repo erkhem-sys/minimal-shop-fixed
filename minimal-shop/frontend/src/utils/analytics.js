@@ -3,7 +3,13 @@
 // алгасна (локал хөгжүүлэлтэд ID шаардлагагүй).
 
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID
-const FB_PIXEL_ID = import.meta.env.VITE_FB_PIXEL_ID
+// Meta Pixel нь зөвхөн жинхэнэ домэйн дээр ажиллана — локал/тест (headless)
+// орчноос хуурамч event илгээгдэж зар сурталчилгааны өгөгдөл бохирдохгүй.
+const IS_LIVE =
+  typeof window !== 'undefined' &&
+  window.location.hostname.endsWith('minimalheregleeshop.com') &&
+  !navigator.webdriver
+const FB_PIXEL_ID = IS_LIVE ? import.meta.env.VITE_FB_PIXEL_ID || '1645008566753933' : null
 
 let initialized = false
 
@@ -79,6 +85,43 @@ export function trackAddToCart(product, quantity = 1) {
   }
 }
 
+export function trackViewContent(product) {
+  if (!product) return
+  const value = Number(product.price) || 0
+  if (GA_ID && window.gtag) {
+    window.gtag('event', 'view_item', {
+      currency: 'MNT',
+      value,
+      items: [{ item_id: product.id, item_name: product.name, price: product.price }],
+    })
+  }
+  if (FB_PIXEL_ID && window.fbq) {
+    window.fbq('track', 'ViewContent', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_type: 'product',
+      value,
+      currency: 'MNT',
+    })
+  }
+}
+
+export function trackInitiateCheckout(items, value) {
+  if (!items?.length) return
+  if (GA_ID && window.gtag) {
+    window.gtag('event', 'begin_checkout', { currency: 'MNT', value })
+  }
+  if (FB_PIXEL_ID && window.fbq) {
+    window.fbq('track', 'InitiateCheckout', {
+      content_ids: items.map((i) => i.id),
+      content_type: 'product',
+      num_items: items.reduce((n, i) => n + (Number(i.quantity) || 0), 0),
+      value,
+      currency: 'MNT',
+    })
+  }
+}
+
 export function trackPurchase(order) {
   const value = Number(order.total)
   if (GA_ID && window.gtag) {
@@ -89,6 +132,12 @@ export function trackPurchase(order) {
     })
   }
   if (FB_PIXEL_ID && window.fbq) {
-    window.fbq('track', 'Purchase', { value, currency: 'MNT' })
+    const ids = (order.items || []).map((i) => i.product_id).filter(Boolean)
+    window.fbq(
+      'track',
+      'Purchase',
+      { value, currency: 'MNT', content_type: 'product', ...(ids.length ? { content_ids: ids } : {}) },
+      { eventID: `order-${order.id}` }
+    )
   }
 }

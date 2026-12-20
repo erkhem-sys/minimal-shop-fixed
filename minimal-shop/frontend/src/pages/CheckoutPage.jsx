@@ -8,6 +8,7 @@ import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
 import { getOrderAttribution } from '../utils/trafficSource'
 import { useCartDiscounts } from '../hooks/useCombos'
+import { trackInitiateCheckout } from '../utils/analytics'
 
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
@@ -79,6 +80,12 @@ export default function CheckoutPage() {
   const [promo, setPromo] = useState(null) // { code, discount }
   const [promoError, setPromoError] = useState(null)
   const [applyingPromo, setApplyingPromo] = useState(false)
+
+  // Meta Pixel / GA: захиалга эхлүүлсэн (хуудас нээгдэхэд нэг удаа).
+  useEffect(() => {
+    trackInitiateCheckout(items, promoBase)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     let active = true

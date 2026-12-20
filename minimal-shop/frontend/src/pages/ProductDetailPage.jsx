@@ -20,6 +20,7 @@ import StockAlertForm from '../components/StockAlertForm'
 import ComboOffer from '../components/ComboOffer'
 import QuantityOffers from '../components/QuantityOffers'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
+import { trackViewContent } from '../utils/analytics'
 
 const RELATED_COUNT = 4
 
@@ -80,6 +81,7 @@ export default function ProductDetailPage() {
         const { data } = await api.get(`/products/${id}`)
         if (!active) return
         setProduct(data.product)
+        trackViewContent(data.product)
 
         api
           .get(`/products/${id}/reviews`)
