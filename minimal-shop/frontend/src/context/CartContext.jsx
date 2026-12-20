@@ -21,7 +21,11 @@ function cartReducer(state, action) {
       if (existing) {
         return state.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: Math.min(item.quantity + quantity, product.stock) }
+            ? {
+                ...item,
+                quantity: Math.min(item.quantity + quantity, product.stock),
+                quantity_tiers: product.quantity_tiers || item.quantity_tiers || [],
+              }
             : item
         )
       }
@@ -33,6 +37,8 @@ function cartReducer(state, action) {
           image: product.image,
           price: product.price,
           stock: product.stock,
+          // Тоо ширхгийн урамшууллыг сагсанд урьдчилан харуулахад хэрэгтэй.
+          quantity_tiers: product.quantity_tiers || [],
           quantity: Math.min(quantity, product.stock),
         },
       ]

@@ -144,6 +144,10 @@ CREATE TABLE IF NOT EXISTS combos (
   UNIQUE (product_a_id, product_b_id)
 );
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS combo_discount INTEGER NOT NULL DEFAULT 0;
+
+-- Тоо ширхгийн урамшуулал: [{ "qty": 2, "price": 110000 }, ...] — price нь тэр тооны НИЙТ үнэ.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS quantity_tiers JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS qty_discount INTEGER NOT NULL DEFAULT 0;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

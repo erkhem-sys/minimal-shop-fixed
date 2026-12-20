@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import api from '../utils/api'
-import { applyCombos, cartQuantities } from '../utils/combo'
+import { computeDiscounts } from '../utils/pricing'
 
 // Идэвхтэй combo-уудыг нэг удаа татаж хуудас хооронд дахин ашиглана.
 let cache = null
@@ -35,8 +35,15 @@ export function useCombos() {
   return combos
 }
 
-// Сагсны бараануудад ногдох combo хямдрал (₮).
-export function useComboDiscount(items) {
+// Сагсны бараануудад ногдох combo ба тоо ширхгийн хямдрал (₮).
+export function useCartDiscounts(items) {
   const combos = useCombos()
-  return useMemo(() => applyCombos(combos, cartQuantities(items)).discount, [combos, items])
+  return useMemo(
+    () =>
+      computeDiscounts(
+        items.map((i) => ({ id: i.id, quantity: i.quantity, price: i.price, tiers: i.quantity_tiers || [] })),
+        combos
+      ),
+    [combos, items]
+  )
 }

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
-import { formatPrice, formatDate, isLowStock } from '../utils/format'
+import { formatPrice, formatDate, isLowStock, getDiscountPercent } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { getEmbeddableVideoUrl } from '../utils/video'
 import { SHIPPING_FEE } from '../utils/constants'
@@ -18,6 +18,7 @@ import ImageLightbox from '../components/ImageLightbox'
 import RecentlyViewed from '../components/RecentlyViewed'
 import StockAlertForm from '../components/StockAlertForm'
 import ComboOffer from '../components/ComboOffer'
+import QuantityOffers from '../components/QuantityOffers'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 
 const RELATED_COUNT = 4
@@ -40,6 +41,7 @@ export default function ProductDetailPage() {
   const [activeImage, setActiveImage] = useState(0)
   const [showStickyBar, setShowStickyBar] = useState(false)
   const buyButtonsRef = useRef(null)
+  const swipeStart = useRef(null)
 
   const [reviews, setReviews] = useState([])
   const [reviewForm, setReviewForm] = useState({ rating: 0, comment: '', customerName: '' })
@@ -197,6 +199,26 @@ export default function ProductDetailPage() {
   )
   const activeImageUrl = resolveImageUrl(gallery[activeImage] || gallery[0])
   const videoEmbed = getEmbeddableVideoUrl(product.video)
+  const discountPercent = getDiscountPercent(product)
+  const hasTiers = (product.quantity_tiers || []).length > 0
+
+  function showImage(index) {
+    setActiveImage((index + gallery.length) % gallery.length)
+  }
+
+  // Утсан дээр зургийг хуруугаар хажуу тийш гүйлгэж солино.
+  function handleTouchStart(e) {
+    const t = e.touches[0]
+    swipeStart.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
+  }
+  function handleTouchEnd(e) {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start || gallery.length < 2) return
+    const t = e.changedTouches[0]
+    const dx = t.clientX - start.x
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - start.y)) showImage(activeImage + (dx < 0 ? 1 : -1))
+  }
 
   function handleAddToCart() {
     addItem(product, quantity)
@@ -250,9 +272,9 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-10">
+    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-4 pb-10 md:py-10">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-xs text-clay mb-8">
+      <div className="flex items-center gap-1.5 text-xs text-clay mb-4 md:mb-8 min-w-0 [&>span]:truncate">
         <Link to="/" className="hover:text-navy">Нүүр</Link>
         <ChevronRight size={12} />
         <Link to="/products" className="hover:text-navy">Бараа</Link>
@@ -264,8 +286,46 @@ export default function ProductDetailPage() {
         {/* Gallery — main image with a thumbnail strip; clicking a thumbnail
             swaps the main image without a reload (per gallery UX best practice) */}
         <div>
-          <div className="aspect-square rounded-xl overflow-hidden bg-sand">
+          {/* Утсан дээр дэлгэцийн бүх өргөнөөр; сум, цэг, хуруугаар гүйлгэж солино. */}
+          <div
+            className="relative -mx-5 md:mx-0 aspect-square md:rounded-xl overflow-hidden bg-sand"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
             <ZoomableImage src={activeImageUrl} alt={product.name} onOpen={() => setLightboxOpen(true)} />
+            {discountPercent > 0 && (
+              <span className="absolute top-3 left-3 rounded-full bg-rust text-white text-sm font-bold px-3 py-1.5 pointer-events-none">
+                -{discountPercent}%
+              </span>
+            )}
+            {gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => showImage(activeImage - 1)}
+                  aria-label="Өмнөх зураг"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 shadow flex items-center justify-center hover:bg-white"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => showImage(activeImage + 1)}
+                  aria-label="Дараагийн зураг"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 shadow flex items-center justify-center hover:bg-white"
+                >
+                  <ChevronRight size={20} />
+                </button>
+                <div className="md:hidden absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
+                  {gallery.map((img, index) => (
+                    <span
+                      key={img + index}
+                      className={`h-2 rounded-full transition-all ${activeImage === index ? 'w-5 bg-ink' : 'w-2 bg-ink/25'}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           {lightboxOpen && (
             <ImageLightbox
@@ -277,7 +337,7 @@ export default function ProductDetailPage() {
           )}
 
           {gallery.length > 1 && (
-            <div className="mt-3 grid grid-cols-5 gap-2.5">
+            <div className="mt-3 hidden md:grid grid-cols-5 gap-2.5">
               {gallery.map((img, index) => (
                 <button
                   key={img + index}
@@ -340,7 +400,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <PriceDisplay product={product} size="xl" className="mt-5" />
+          <PriceDisplay product={product} size="hero" className="mt-5" />
           <p className="text-xs text-clay mt-1">
             {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
           </p>
@@ -365,8 +425,12 @@ export default function ProductDetailPage() {
 
           {outOfStock && <StockAlertForm productId={product.id} />}
 
+          {!outOfStock && hasTiers && (
+            <QuantityOffers product={product} value={quantity} onChange={setQuantity} className="mt-7" />
+          )}
+
           {/* Quantity selector */}
-          {!outOfStock && (
+          {!outOfStock && !hasTiers && (
             <div className="mt-7 flex items-center gap-4">
               <span className="text-sm font-medium">Тоо ширхэг</span>
               <div className="flex items-center border border-rule rounded-full">

@@ -90,6 +90,12 @@ export default function OrderConfirmationPage() {
               <span className="price-tag text-sm text-rust">-{formatPrice(order.combo_discount)}</span>
             </div>
           )}
+          {Number(order.qty_discount) > 0 && (
+            <div className="flex justify-between items-baseline mb-4">
+              <span className="text-sm text-rust">Тоо ширхгийн хямдрал</span>
+              <span className="price-tag text-sm text-rust">-{formatPrice(order.qty_discount)}</span>
+            </div>
+          )}
           {Number(order.discount) > 0 && (
             <div className="flex justify-between items-baseline mb-4">
               <span className="text-sm text-rust">Хямдрал ({order.promo_code})</span>

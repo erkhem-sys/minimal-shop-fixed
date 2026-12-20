@@ -307,6 +307,12 @@ export default function AdminOrdersPage() {
                       <span className="price-tag">-{formatPrice(order.combo_discount)}</span>
                     </li>
                   )}
+                  {Number(order.qty_discount) > 0 && (
+                    <li className="flex justify-between text-xs text-rust">
+                      <span>Тоо ширхгийн хямдрал</span>
+                      <span className="price-tag">-{formatPrice(order.qty_discount)}</span>
+                    </li>
+                  )}
                   {Number(order.discount) > 0 && (
                     <li className="flex justify-between text-xs text-rust">
                       <span>Хямдрал ({order.promo_code})</span>

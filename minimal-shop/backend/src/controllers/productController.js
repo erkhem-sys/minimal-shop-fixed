@@ -4,6 +4,7 @@ import { isValidCategory, VALID_CATEGORIES } from '../utils/categories.js'
 import { resizeThumbImage } from '../utils/imageResize.js'
 import { toImageUrl } from '../utils/imageData.js'
 import { handleRestock } from './stockAlertController.js'
+import { normalizeTiers } from '../utils/pricing.js'
 
 const MAX_PRODUCT_IMAGES = 6
 // Зураг нь base64 data URI (жишээ нь data:image/jpeg;base64,...) хэлбэрээр
@@ -65,7 +66,7 @@ export function thumbUrl(row) {
 export async function getProducts(req, res) {
   const { category, search, sort, featured } = req.query
 
-  let query = `SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured,
+  let query = `SELECT p.id, p.name, p.description, p.price, p.compare_at_price, p.category, p.stock, p.created_date, p.video, p.is_featured, p.quantity_tiers,
     ${THUMB_COLUMNS}
     COALESCE(array_length(p.images, 1), 0) AS image_count,
     COALESCE(ROUND(AVG(r.rating), 1), 0)::float AS avg_rating,
@@ -225,12 +226,13 @@ export async function createProduct(req, res) {
 
   const cleanImage = sanitizeImageValue(image)
   const imageThumb = await resizeThumbImage(cleanImage)
+  const tiers = normalizeTiers(req.body.quantity_tiers, price)
 
   const result = await pool.query(
-    `INSERT INTO products (name, description, price, compare_at_price, image, image_thumb, images, video, category, stock, is_featured)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    `INSERT INTO products (name, description, price, compare_at_price, image, image_thumb, images, video, category, stock, is_featured, quantity_tiers)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING *`,
-    [name, description, price, compareAt.value, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured]
+    [name, description, price, compareAt.value, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured, JSON.stringify(tiers)]
   )
 
   res.status(201).json({ product: result.rows[0] })
@@ -292,11 +294,17 @@ export async function updateProduct(req, res) {
   const imageThumb =
     req.body.image !== undefined ? await resizeThumbImage(image) : current.image_thumb
 
+  // Үнэ өөрчлөгдвөл хямд биш болсон шатлал автоматаар хасагдана.
+  const tiers = normalizeTiers(
+    req.body.quantity_tiers !== undefined ? req.body.quantity_tiers : current.quantity_tiers,
+    price
+  )
+
   const result = await pool.query(
     `UPDATE products SET name = $1, description = $2, price = $3, image = $4, image_thumb = $5, images = $6, video = $7,
-       category = $8, stock = $9, is_featured = $10, compare_at_price = $11
-     WHERE id = $12 RETURNING *`,
-    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, id]
+       category = $8, stock = $9, is_featured = $10, compare_at_price = $11, quantity_tiers = $12
+     WHERE id = $13 RETURNING *`,
+    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, JSON.stringify(tiers), id]
   )
 
   // Дууссан бараа дахин ирсэн бол хүлээж байсан хүмүүст мэдэгдэнэ (хариуг хүлээлгэхгүй).

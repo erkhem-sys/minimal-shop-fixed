@@ -23,5 +23,5 @@ export function applyCombos(combos, quantities) {
     applied.push({ id: combo.id, sets, discount: amount })
   }
 
-  return { discount, applied }
+  return { discount, applied, left }
 }

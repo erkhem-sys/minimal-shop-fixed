@@ -4,6 +4,8 @@ import { toImageUrl } from '../utils/imageData.js'
 
 // Нүүр хуудасны hero хэсэг болон checkout-ийн төлбөрийн мэдээллийн анхны
 // (админ хараахан засаагүй үеийн) утгууд.
+const DEFAULT_ANNOUNCEMENT = 'Хүргэлт үнэгүй | Хүлээж аваад төлнө'
+
 const DEFAULTS = {
   logoImage: '',
   heroImage: '',
@@ -21,6 +23,8 @@ const DEFAULTS = {
   signatureImage: '',
   // Сайтын буланд харагдах Messenger товчны холбоос (жишээ нь https://m.me/manuulgear).
   messengerUrl: '',
+  // Бүх хуудасны дээд талын өнгөт зурвас. Хоосон хадгалвал зурвас нуугдана.
+  announcement: DEFAULT_ANNOUNCEMENT,
 }
 
 const SETTINGS_KEYS = Object.keys(DEFAULTS)
@@ -90,6 +94,8 @@ async function loadSettings() {
       } catch {
         // хуучин/буруу утга бол анхны хоосон жагсаалт хэвээр үлдэнэ
       }
+    } else if (row.key === 'announcement') {
+      settings.announcement = row.value
     } else if (SETTINGS_KEYS.includes(row.key) && row.value) {
       settings[row.key] = row.value
     }
@@ -141,11 +147,14 @@ export async function getAdminSettings(req, res) {
 // хуудас ачаалах бүрт тэдгээрийг дамжуулбал сайтыг дэмий удаашруулна.
 export async function getLogoSetting(req, res) {
   // Messenger холбоосыг ч энд хамт өгнө — бүх хуудас ачаалагдах бүрд нэмэлт хүсэлт гаргахгүйн тулд.
-  const result = await pool.query("SELECT key, value FROM settings WHERE key IN ('logoImage', 'messengerUrl')")
+  const result = await pool.query(
+    "SELECT key, value FROM settings WHERE key IN ('logoImage', 'messengerUrl', 'announcement')"
+  )
   const values = Object.fromEntries(result.rows.map((r) => [r.key, r.value]))
   res.json({
     logoImage: toImageUrl('/api/settings/image/logoImage', values.logoImage || ''),
     messengerUrl: values.messengerUrl || '',
+    announcement: 'announcement' in values ? values.announcement : DEFAULT_ANNOUNCEMENT,
   })
 }
 

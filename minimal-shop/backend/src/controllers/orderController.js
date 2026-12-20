@@ -1,4 +1,4 @@
-import { applyCombos } from '../utils/combo.js'
+import { computeDiscounts } from '../utils/pricing.js'
 import pool from '../config/db.js'
 import { isNonEmptyString, isValidEmail, sanitizeString } from '../utils/validation.js'
 import {
@@ -81,6 +81,7 @@ export async function createOrder(req, res) {
         product_name: product.name,
         quantity: item.quantity,
         price: product.price,
+        tiers: product.quantity_tiers,
       })
 
       await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [
@@ -96,15 +97,14 @@ export async function createOrder(req, res) {
       }
     }
 
-    // Combo хямдрал: хамт авсан хос бараанд. Промо кодоос өмнө хасна (промо
-    // нь combo-ийн дараах дүнгээс бодогдоно) — frontend ч ингэж харуулдаг.
-    const quantities = new Map()
-    for (const item of validatedItems) {
-      quantities.set(item.product_id, (quantities.get(item.product_id) || 0) + Number(item.quantity))
-    }
+    // Combo болон тоо ширхгийн урамшууллын хямдрал. Промо кодоос өмнө хасна
+    // (промо нь үлдсэн дүнгээс бодогдоно) — frontend ч ингэж харуулдаг.
     const comboResult = await client.query('SELECT id, product_a_id, product_b_id, discount FROM combos WHERE active = TRUE')
-    const comboDiscount = applyCombos(comboResult.rows, quantities).discount
-    total -= comboDiscount
+    const { comboDiscount, qtyDiscount } = computeDiscounts(
+      validatedItems.map((i) => ({ id: i.product_id, quantity: i.quantity, price: i.price, tiers: i.tiers })),
+      comboResult.rows
+    )
+    total -= comboDiscount + qtyDiscount
 
     // Промо код: хямдралыг зөвхөн барааны дүнгээс (хүргэлтгүй) серверт дахин
     // тооцоолно. FOR UPDATE нь хязгаартай кодыг зэрэг олон захиалга давж
@@ -132,8 +132,8 @@ export async function createOrder(req, res) {
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15)
        RETURNING *`,
       [
         req.user?.id || null,
@@ -150,6 +150,7 @@ export async function createOrder(req, res) {
         normalizeSource(source) || 'direct',
         sanitizeString(campaign, 100),
         comboDiscount,
+        qtyDiscount,
       ]
     )
 
@@ -277,6 +278,7 @@ export async function trackOrder(req, res) {
       promo_code: order.promo_code,
       discount: order.discount,
       combo_discount: order.combo_discount,
+      qty_discount: order.qty_discount,
       created_at: order.created_at,
       items: itemsResult.rows,
     },

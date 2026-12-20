@@ -64,8 +64,8 @@ function orderToRow(order) {
     { type: String, value: order.customer_address || '' },
     { type: String, value: items },
     // Промо болон combo хямдрал нэг баганад нийлж харагдана.
-    { type: String, value: [order.promo_code, Number(order.combo_discount) > 0 ? 'Combo' : ''].filter(Boolean).join(', ') },
-    { type: Number, value: (Number(order.discount) || 0) + (Number(order.combo_discount) || 0), format: '#,##0' },
+    { type: String, value: [order.promo_code, Number(order.combo_discount) > 0 ? 'Combo' : '', Number(order.qty_discount) > 0 ? 'Тоо ширхэг' : ''].filter(Boolean).join(', ') },
+    { type: Number, value: (Number(order.discount) || 0) + (Number(order.combo_discount) || 0) + (Number(order.qty_discount) || 0), format: '#,##0' },
     { type: Number, value: Number(order.total) || 0, format: '#,##0' },
     { type: String, value: order.is_paid ? 'Төлөгдсөн' : 'Төлөгдөөгүй' },
     { type: String, value: STATUS_LABELS[order.status] || order.status || '' },
@@ -80,7 +80,7 @@ export async function exportOrdersToExcel(orders, fileName) {
   const { default: writeExcelFile } = await import('write-excel-file/browser')
 
   const total = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
-  const discountTotal = orders.reduce((sum, o) => sum + (Number(o.discount) || 0) + (Number(o.combo_discount) || 0), 0)
+  const discountTotal = orders.reduce((sum, o) => sum + (Number(o.discount) || 0) + (Number(o.combo_discount) || 0) + (Number(o.qty_discount) || 0), 0)
   const data = [
     COLUMNS.map((col) => ({ value: col.header, ...HEADER_STYLE })),
     ...orders.map(orderToRow),

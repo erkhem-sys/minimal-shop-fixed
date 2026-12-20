@@ -7,7 +7,7 @@ import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import api from '../utils/api'
 import { getOrderAttribution } from '../utils/trafficSource'
-import { useComboDiscount } from '../hooks/useCombos'
+import { useCartDiscounts } from '../hooks/useCombos'
 
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
@@ -56,8 +56,8 @@ function districtLabel(form) {
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart()
   // Combo хямдрал промо кодоос өмнө хасагдана — промо нь үлдсэн дүнгээс бодогдоно (сервертэй ижил).
-  const comboDiscount = useComboDiscount(items)
-  const promoBase = subtotal - comboDiscount
+  const { comboDiscount, qtyDiscount } = useCartDiscounts(items)
+  const promoBase = subtotal - comboDiscount - qtyDiscount
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -424,6 +424,12 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-rust">
                   <span>Combo хямдрал</span>
                   <span className="price-tag">-{formatPrice(comboDiscount)}</span>
+                </div>
+              )}
+              {qtyDiscount > 0 && (
+                <div className="flex justify-between text-rust">
+                  <span>Тоо ширхгийн хямдрал</span>
+                  <span className="price-tag">-{formatPrice(qtyDiscount)}</span>
                 </div>
               )}
               {promo && (

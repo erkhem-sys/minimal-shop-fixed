@@ -34,6 +34,7 @@ export default function Layout() {
 
   const [logoImage, setLogoImage] = useState('')
   const [messengerUrl, setMessengerUrl] = useState('')
+  const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
     let active = true
@@ -43,6 +44,7 @@ export default function Layout() {
         if (!active) return
         if (data.logoImage) setLogoImage(data.logoImage)
         if (data.messengerUrl) setMessengerUrl(data.messengerUrl)
+        if (data.announcement) setAnnouncement(data.announcement)
       })
       .catch(() => {})
     return () => {
@@ -53,6 +55,11 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
       <SeasonalSnow />
+      {announcement && (
+        <div className="bg-rust text-white text-center text-xs sm:text-sm font-medium px-4 py-2 tracking-wide">
+          {announcement}
+        </div>
+      )}
       <Header logoImage={logoImage} />
       <main className="flex-1">
         <Outlet />

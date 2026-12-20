@@ -23,6 +23,7 @@ const EMPTY_FORM = {
   pickupMapUrl: '',
   signatureImage: '',
   messengerUrl: '',
+  announcement: '',
 }
 
 export default function AdminSettingsPage() {
@@ -369,6 +370,21 @@ export default function AdminSettingsPage() {
               />
             </div>
           </div>
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
+          <p className="eyebrow mb-1"><span className="eyebrow-dot" />Дээд зурвас</p>
+          <p className="text-xs text-clay mb-4">
+            Бүх хуудасны хамгийн дээр өнгөт мөрөнд харагдана (жишээ нь "Шинэ жилийн хямдрал −20%"). Хоосон үлдээвэл нуугдана.
+          </p>
+          <input
+            type="text"
+            maxLength={120}
+            value={form.announcement}
+            onChange={(e) => update('announcement', e.target.value)}
+            placeholder="Хүргэлт үнэгүй | Хүлээж аваад төлнө"
+            className="input-field max-w-md"
+          />
         </div>
 
         <div className="border-t hairline border-solid pt-6">

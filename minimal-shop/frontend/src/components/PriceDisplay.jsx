@@ -4,6 +4,8 @@ const SIZES = {
   sm: { price: 'text-sm', old: 'text-xs', badge: 'text-[10px] px-1.5 py-0.5' },
   lg: { price: 'text-lg', old: 'text-sm', badge: 'text-[11px] px-2 py-0.5' },
   xl: { price: 'text-2xl', old: 'text-base', badge: 'text-xs px-2 py-1' },
+  // Барааны хуудасны гол үнэ: том, хямдралын тэмдэг нь тод.
+  hero: { price: 'text-3xl md:text-4xl font-bold', old: 'text-lg', badge: 'text-sm px-3 py-1 !bg-rust !text-white' },
 }
 
 // Барааны үнэ. Хямдралтай (compare_at_price > price) бол хуучин үнийг зураастай,
@@ -20,7 +22,9 @@ export default function PriceDisplay({ product, size = 'sm', className = '' }) {
       {percent > 0 && (
         <>
           <span className={`price-tag ${s.old} text-clay line-through`}>{formatPrice(product.compare_at_price)}</span>
-          <span className={`rounded-full bg-rust-light text-rust font-semibold self-center ${s.badge}`}>-{percent}%</span>
+          <span className={`rounded-full bg-rust-light text-rust font-semibold self-center ${s.badge}`}>
+            -{percent}%{size === 'hero' && ` · ${formatPrice(product.compare_at_price - product.price)} хямд`}
+          </span>
         </>
       )}
     </span>

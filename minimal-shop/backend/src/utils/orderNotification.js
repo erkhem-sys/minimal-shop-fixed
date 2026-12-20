@@ -17,6 +17,7 @@ function formatMNT(amount) {
 function discountLine(order) {
   let lines = ''
   if (Number(order.combo_discount) > 0) lines += `Combo хямдрал: -${formatMNT(order.combo_discount)}\n`
+  if (Number(order.qty_discount) > 0) lines += `Тоо ширхгийн хямдрал: -${formatMNT(order.qty_discount)}\n`
   if (order.promo_code && Number(order.discount) > 0) {
     lines += `Хямдрал (${order.promo_code}): -${formatMNT(order.discount)}\n`
   }

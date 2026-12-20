@@ -5,7 +5,7 @@ import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { SHIPPING_FEE } from '../utils/constants'
 import CartRecommendations from '../components/CartRecommendations'
-import { useComboDiscount } from '../hooks/useCombos'
+import { useCartDiscounts } from '../hooks/useCombos'
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, subtotal } = useCart()
@@ -26,8 +26,8 @@ export default function CartPage() {
     )
   }
 
-  const comboDiscount = useComboDiscount(items)
-  const total = subtotal - comboDiscount + SHIPPING_FEE
+  const { comboDiscount, qtyDiscount } = useCartDiscounts(items)
+  const total = subtotal - comboDiscount - qtyDiscount + SHIPPING_FEE
 
   return (
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-10">
@@ -98,6 +98,12 @@ export default function CartPage() {
                 <div className="flex justify-between text-rust">
                   <span>Combo хямдрал</span>
                   <span className="price-tag">-{formatPrice(comboDiscount)}</span>
+                </div>
+              )}
+              {qtyDiscount > 0 && (
+                <div className="flex justify-between text-rust">
+                  <span>Тоо ширхгийн хямдрал</span>
+                  <span className="price-tag">-{formatPrice(qtyDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
