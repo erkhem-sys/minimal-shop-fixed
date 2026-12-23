@@ -10,6 +10,7 @@ import {
 import { createStockAlert, getStockAlerts, markStockAlertNotified } from '../controllers/stockAlertController.js'
 import rateLimit from 'express-rate-limit'
 import { getProductReviews, createReview } from '../controllers/reviewController.js'
+import { getProductSocialProof, getBestSellers } from '../controllers/socialProofController.js'
 import {
   serveProductThumb,
   serveProductMainImage,
@@ -40,11 +41,13 @@ const stockAlertLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standar
 router.get('/', asyncHandler(getProducts))
 // "/:id"-ээс ӨМНӨ бүртгэгдэх ёстой.
 router.get('/recommendations', asyncHandler(getRecommendations))
+router.get('/best-sellers', asyncHandler(getBestSellers))
 router.get('/stock-alerts', authenticate, requireAdmin, asyncHandler(getStockAlerts))
 router.put('/stock-alerts/:alertId/notified', authenticate, requireAdmin, asyncHandler(markStockAlertNotified))
 router.get('/:id', optionalAuthenticate, asyncHandler(getProductById))
 router.get('/:id/image', asyncHandler(serveProductMainImage))
 router.get('/:id/thumb', asyncHandler(serveProductThumb))
+router.get('/:id/social-proof', asyncHandler(getProductSocialProof))
 router.get('/:id/images/:index', asyncHandler(serveProductGalleryImage))
 
 // Сэтгэгдэл — жагсаалт нийтэд нээлттэй, бичихэд нэвтрэх заавал биш (зочин нэрээ бичиж болно)

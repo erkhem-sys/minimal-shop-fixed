@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Images, Film, Eye, Flame } from 'lucide-react'
+import { ShoppingBag, Images, Film, Eye, Flame, BadgeCheck } from 'lucide-react'
 import { isNewProduct, getDiscountPercent, isLowStock } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
 import PriceDisplay from './PriceDisplay'
 import QuickViewModal from './QuickViewModal'
+import { useBestSellers } from '../hooks/useBestSellers'
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart()
@@ -16,6 +17,7 @@ export default function ProductCard({ product }) {
   const discountPercent = getDiscountPercent(product)
   const lowStock = isLowStock(product)
   const [quickViewOpen, setQuickViewOpen] = useState(false)
+  const bestSeller = useBestSellers().has(product.id)
 
   function handleQuickView(e) {
     e.preventDefault()
@@ -94,6 +96,11 @@ export default function ProductCard({ product }) {
         </button>
       </div>
       <div className="p-4 flex flex-col gap-1">
+        {bestSeller && !outOfStock && (
+          <span className="self-start inline-flex items-center gap-1 rounded-full bg-ink text-white text-[10px] font-semibold px-2 py-0.5 mb-0.5">
+            <BadgeCheck size={11} /> Их зарагдсан
+          </span>
+        )}
         <p className="text-sm font-medium leading-snug line-clamp-2">{product.name}</p>
         {product.review_count > 0 && (
           <div className="flex items-center gap-1">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine, Camera, X } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine, Camera, X, Eye, BadgeCheck } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
 import { formatPrice, formatDate, isLowStock, getDiscountPercent } from '../utils/format'
@@ -56,6 +56,20 @@ export default function ProductDetailPage() {
   const [addingPhotos, setAddingPhotos] = useState(false)
   const [reviewLightbox, setReviewLightbox] = useState(null) // { images, index }
   const [messengerUrl, setMessengerUrl] = useState('')
+  const [socialProof, setSocialProof] = useState(null) // { viewers7d, orders } — босгоос доош бол null
+
+  // "N хүн үзсэн / N удаа захиалсан" — сервер зөвхөн босго давсан бодит тоог буцаана.
+  useEffect(() => {
+    let active = true
+    setSocialProof(null)
+    api
+      .get(`/products/${id}/social-proof`)
+      .then(({ data }) => active && setSocialProof(data))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [id])
 
   // "Асуух" товчинд Messenger холбоос (Admin → Тохиргоо). Хоосон бол зөвхөн утас харагдана.
   useEffect(() => {
@@ -432,6 +446,21 @@ export default function ProductDetailPage() {
           <p className="text-xs text-clay mt-1">
             {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
           </p>
+
+          {(socialProof?.viewers7d || socialProof?.orders) && (
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+              {socialProof.orders && (
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <BadgeCheck size={16} className="text-navy" /> {socialProof.orders} удаа захиалсан
+                </span>
+              )}
+              {socialProof.viewers7d && (
+                <span className="inline-flex items-center gap-1.5 text-clay">
+                  <Eye size={16} /> Сүүлийн 7 хоногт {socialProof.viewers7d} хүн үзсэн
+                </span>
+              )}
+            </div>
+          )}
 
           <ProductDescription text={product.description} className="mt-6" />
 
