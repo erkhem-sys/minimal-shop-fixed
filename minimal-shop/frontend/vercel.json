@@ -9,6 +9,10 @@
       "destination": "/api/product-page?id=:id"
     },
     {
+      "source": "/combo/:id",
+      "destination": "/api/combo-page?id=:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
