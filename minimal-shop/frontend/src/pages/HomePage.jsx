@@ -186,6 +186,9 @@ export default function HomePage() {
         </ul>
       </section>
 
+      {/* Combo: давуу талын мөрийн дараа шууд — ихэнх хүн хуудасны доод хэсэгт хүрдэггүй. */}
+      <HomeCombos />
+
       {/* Ангилал */}
       {categories.length > 1 && (
         <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
@@ -253,8 +256,6 @@ export default function HomePage() {
         )}
       </section>
 
-      <HomeCombos />
-
       <Testimonials />
 
       <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-16" />
@@ -268,7 +269,7 @@ function HomeCombos() {
   if (combos.length === 0) return null
 
   return (
-    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-12 md:pb-16">
+    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
       <p className="eyebrow mb-3"><span className="eyebrow-dot" />Combo</p>
       <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Хамт авбал хямд</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -277,7 +278,7 @@ function HomeCombos() {
           return (
             <Link
               key={combo.id}
-              to={`/products/${combo.product_a.id}`}
+              to={`/combo/${combo.id}`}
               className="rounded-2xl border border-navy/20 bg-navy/5 p-4 hover:border-navy transition-colors"
             >
               <div className="flex items-center justify-between gap-2">

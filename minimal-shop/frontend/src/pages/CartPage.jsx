@@ -5,6 +5,7 @@ import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { SHIPPING_FEE } from '../utils/constants'
 import CartRecommendations from '../components/CartRecommendations'
+import CartComboSuggest from '../components/CartComboSuggest'
 import { useCartDiscounts } from '../hooks/useCombos'
 
 export default function CartPage() {
@@ -82,6 +83,7 @@ export default function CartPage() {
               </div>
             </div>
           ))}
+          <CartComboSuggest />
         </div>
 
         {/* Order summary */}
