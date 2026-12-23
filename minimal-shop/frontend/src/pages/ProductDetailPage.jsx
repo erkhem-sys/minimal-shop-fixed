@@ -20,6 +20,7 @@ import StockAlertForm from '../components/StockAlertForm'
 import ComboOffer from '../components/ComboOffer'
 import QuantityOffers from '../components/QuantityOffers'
 import ProductFaq from '../components/ProductFaq'
+import MessengerOrderButton from '../components/MessengerOrderButton'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 import { trackViewContent } from '../utils/analytics'
 import { compressImageFile } from '../utils/compressImage'
@@ -520,6 +521,14 @@ export default function ProductDetailPage() {
               Шууд авах
             </button>
           </div>
+          {!outOfStock && (
+            <MessengerOrderButton
+              url={messengerUrl}
+              text={`Сайн байна уу! "${product.name}" (${formatPrice(product.price)}) захиалмаар байна.`}
+              contentName={product.name}
+              className="mt-3"
+            />
+          )}
 
           {!outOfStock && <ComboOffer productId={product.id} className="mt-6" />}
 

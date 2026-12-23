@@ -1,6 +1,7 @@
 import express from 'express'
 import {
   createOrder,
+  createManualOrder,
   getOrders,
   getOrderById,
   updateOrderStatus,
@@ -42,6 +43,9 @@ router.post('/abandoned', abandonedLimiter, asyncHandler(saveAbandonedCheckout))
 router.get('/abandoned', authenticate, requireAdmin, asyncHandler(getAbandonedCheckouts))
 router.put('/abandoned/:id', authenticate, requireAdmin, asyncHandler(markAbandonedContacted))
 router.delete('/abandoned/:id', authenticate, requireAdmin, asyncHandler(deleteAbandonedCheckout))
+
+// Админ: чат, утсаар авсан захиалгыг гараар бүртгэх.
+router.post('/manual', authenticate, requireAdmin, asyncHandler(createManualOrder))
 
 router.get('/:id', authenticate, asyncHandler(getOrderById))
 

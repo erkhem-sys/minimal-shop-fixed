@@ -30,6 +30,7 @@ import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 import AdminPromoPage from './pages/admin/AdminPromoPage'
 import AdminCombosPage from './pages/admin/AdminCombosPage'
 import AdminAbandonedPage from './pages/admin/AdminAbandonedPage'
+import AdminManualOrderPage from './pages/admin/AdminManualOrderPage'
 import { trackPageView } from './utils/analytics'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="products/new" element={<AdminProductFormPage />} />
           <Route path="products/:id/edit" element={<AdminProductFormPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
+          <Route path="orders/new" element={<AdminManualOrderPage />} />
           <Route path="voucher" element={<AdminManualVoucherPage />} />
           <Route path="promo" element={<AdminPromoPage />} />
           <Route path="combos" element={<AdminCombosPage />} />

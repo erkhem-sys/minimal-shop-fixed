@@ -9,6 +9,7 @@ import { resolveImageUrl } from '../utils/image'
 import { SHIPPING_FEE } from '../utils/constants'
 import { trackViewContent } from '../utils/analytics'
 import ProductFaq from '../components/ProductFaq'
+import MessengerOrderButton from '../components/MessengerOrderButton'
 
 // Combo-гийн тусдаа хуудас (/combo/:id): Facebook зар шууд энд ирж, хоёр барааг
 // нэг товчоор сагсална. Хямдрал сагс/checkout дээр автоматаар хасагдана.
@@ -20,6 +21,18 @@ export default function ComboPage() {
   const [full, setFull] = useState({})
   const [loaded, setLoaded] = useState(false)
   const [added, setAdded] = useState(false)
+  const [messengerUrl, setMessengerUrl] = useState('')
+
+  useEffect(() => {
+    let active = true
+    api
+      .get('/settings/logo')
+      .then(({ data }) => active && data.messengerUrl && setMessengerUrl(data.messengerUrl))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const combo = combos.find((c) => String(c.id) === String(id))
 
@@ -178,6 +191,14 @@ export default function ComboPage() {
           </div>
         ) : (
           <p className="mt-4 text-sm text-rust">Багцын нэг бараа одоогоор дууссан байна.</p>
+        )}
+        {inStock && (
+          <MessengerOrderButton
+            url={messengerUrl}
+            text={`Сайн байна уу! "${products[0].name} + ${products[1].name}" багцыг (${formatPrice(comboPrice)}) захиалмаар байна.`}
+            contentName={`Combo: ${products[0].name} + ${products[1].name}`}
+            className="mt-3 w-full"
+          />
         )}
 
         <ul className="mt-5 space-y-2 text-sm">

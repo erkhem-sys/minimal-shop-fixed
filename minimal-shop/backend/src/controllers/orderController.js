@@ -32,7 +32,34 @@ async function restoreOrderStock(client, orderId) {
   }
 }
 
-export async function createOrder(req, res) {
+// Сайтаас ирсэн захиалга.
+export function createOrder(req, res) {
+  return placeOrder(req, res, { manual: false })
+}
+
+// Админ чат/утсаар авсан захиалгаа гараар бүртгэнэ: үнэ, combo хямдрал, үлдэгдэл
+// сайтын захиалгатай яг адил бодогдоно; эх сурвалж нь сонгосон суваг болно.
+const MANUAL_SOURCES = ['messenger', 'phone', 'instagram', 'tiktok', 'walkin', 'other']
+export function createManualOrder(req, res) {
+  const body = req.body || {}
+  const customer = { ...(body.customer || {}) }
+  if (body.delivery === 'pickup') {
+    if (!isNonEmptyString(customer.address)) customer.address = 'Дэлгүүрээс очиж авна'
+    if (!isNonEmptyString(customer.district)) customer.district = 'Өөрөө очиж авах'
+  }
+  req.body = {
+    customer,
+    delivery: body.delivery,
+    payment: 'cash_on_delivery',
+    items: body.items,
+    source: MANUAL_SOURCES.includes(body.source) ? body.source : 'other',
+  }
+  return placeOrder(req, res, { manual: true })
+}
+
+const MAX_ITEM_QTY = 99
+
+async function placeOrder(req, res, { manual }) {
   const { customer, delivery, payment, items, promo_code, source, campaign, fbp, fbc, visitorId } = req.body
 
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
@@ -47,6 +74,17 @@ export async function createOrder(req, res) {
   }
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: 'Сагс хоосон байна.' })
+  }
+  // Тоо ширхэг эерэг бүхэл тоо, нэг бараа нэг л мөр байх ёстой — эс бөгөөс
+  // сөрөг тоогоор үнэ бууруулж, үлдэгдэл нэмэх боломжтой болно.
+  const seenProducts = new Set()
+  for (const item of items) {
+    const qty = Number(item?.quantity)
+    const pid = Number(item?.product_id)
+    if (!Number.isInteger(qty) || qty < 1 || qty > MAX_ITEM_QTY || !Number.isInteger(pid) || seenProducts.has(pid)) {
+      return res.status(400).json({ message: 'Сагсны бараа буруу байна.' })
+    }
+    seenProducts.add(pid)
   }
   // Имэйл заавал биш — өгсөн бол зөв хэлбэртэй байх ёстой.
   if (customer.email && !isValidEmail(customer.email)) {
@@ -138,7 +176,7 @@ export async function createOrder(req, res) {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16)
        RETURNING *`,
       [
-        req.user?.id || null,
+        manual ? null : req.user?.id || null,
         sanitizeString(customer.name, 120),
         sanitizeString(customer.phone, 30),
         sanitizeString(customer.email, 160).toLowerCase(),
@@ -169,8 +207,9 @@ export async function createOrder(req, res) {
 
     await client.query('COMMIT')
 
-    // Хариу буцаахад саад болохгүйн тулд "await"-гүйгээр дуудна.
-    sendNewOrderEmail(order, validatedItems)
+    // Хариу буцаахад саад болохгүйн тулд "await"-гүйгээр дуудна. Гараар
+    // бүртгэсэн захиалгыг админ өөрөө оруулсан тул түүнд мэдэгдэх шаардлагагүй.
+    if (!manual) sendNewOrderEmail(order, validatedItems)
     if (order.customer_email) {
       sendOrderConfirmationEmail(order, validatedItems)
     }
@@ -180,7 +219,8 @@ export async function createOrder(req, res) {
     markCheckoutRecovered(order.id, sanitizeString(visitorId, 40), customer.phone).catch((err) =>
       console.error('Дутуу захиалгыг хаахад алдаа:', err.message)
     )
-    sendPurchaseEvent(order, validatedItems, {
+    // Meta-д зөвхөн вэбсайтаар хийгдсэн худалдан авалтыг илгээнэ.
+    if (!manual) sendPurchaseEvent(order, validatedItems, {
       ip: req.ip,
       userAgent: req.get('user-agent') || '',
       fbp,

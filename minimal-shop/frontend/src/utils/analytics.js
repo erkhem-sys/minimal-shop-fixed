@@ -92,6 +92,12 @@ export function trackAddToCart(product, quantity = 1) {
   }
 }
 
+// Messenger-ээр захиалах/асуух товч дарсан — чатаар захиалдаг хүмүүсийг Meta тоолж сурна.
+export function trackContact(contentName = '') {
+  if (GA_ID && window.gtag) window.gtag('event', 'contact', { method: 'messenger', content_name: contentName })
+  if (FB_PIXEL_ID && window.fbq) window.fbq('track', 'Contact', { content_name: contentName })
+}
+
 export function trackViewContent(product) {
   if (!product) return
   logFunnelEvent('view_product', product.id)

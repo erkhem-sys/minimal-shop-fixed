@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, Trash2, CheckCircle2, Circle, Printer, Download, X } from 'lucide-react'
+import { Loader2, Trash2, CheckCircle2, Circle, Printer, Download, X, Plus } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
 import { exportOrdersToExcel } from '../../utils/exportOrders'
@@ -135,6 +135,13 @@ export default function AdminOrdersPage() {
     <div>
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
         <h1 className="font-display font-bold text-2xl">Захиалга</h1>
+        <div className="flex flex-wrap gap-2">
+        <Link
+          to="/admin/orders/new"
+          className="inline-flex items-center gap-2 text-sm font-semibold rounded-full px-4 py-2 border border-navy text-navy hover:bg-navy hover:text-white transition-colors"
+        >
+          <Plus size={15} /> Захиалга нэмэх
+        </Link>
         <button
           onClick={handleExport}
           disabled={loading || exporting || filteredOrders.length === 0}
@@ -143,6 +150,7 @@ export default function AdminOrdersPage() {
           {exporting ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
           Excel татах
         </button>
+        </div>
       </div>
 
       <div className="bg-white border border-rule rounded-xl p-4 mb-4">
