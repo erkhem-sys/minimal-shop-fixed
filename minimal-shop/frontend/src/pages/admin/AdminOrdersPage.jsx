@@ -298,6 +298,19 @@ export default function AdminOrdersPage() {
                 <p className="text-xs text-clay">
                   {order.customer.name} · {order.customer.phone}
                   {order.customer.email && <> · {order.customer.email}</>} · {order.customer.district}, {order.customer.address}
+                  {order.customer_lat != null && order.customer_lng != null && (
+                    <>
+                      {' · '}
+                      <a
+                        href={`https://www.google.com/maps?q=${order.customer_lat},${order.customer_lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-navy font-medium hover:underline"
+                      >
+                        📍 Газрын зураг
+                      </a>
+                    </>
+                  )}
                 </p>
               )}
 

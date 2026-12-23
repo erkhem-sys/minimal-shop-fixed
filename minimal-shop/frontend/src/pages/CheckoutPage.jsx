@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X, Truck } from 'lucide-react'
 import { useCart } from '../context/CartContext'
@@ -9,6 +9,9 @@ import api from '../utils/api'
 import { getOrderAttribution } from '../utils/trafficSource'
 import { useCartDiscounts } from '../hooks/useCombos'
 import { trackInitiateCheckout } from '../utils/analytics'
+
+// Газрын зураг (Leaflet) зөвхөн захиалгын хуудсанд хэрэгтэй тул тусад нь ачаална.
+const LocationPicker = lazy(() => import('../components/LocationPicker'))
 
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
@@ -74,6 +77,8 @@ export default function CheckoutPage() {
     payment: 'cash_on_delivery',
   })
   const [submitting, setSubmitting] = useState(false)
+  // Хүргэх цэгийн координат — хүргэлтийн компани жолоочийг үүгээр илгээнэ.
+  const [location, setLocation] = useState(null)
   const [error, setError] = useState(null)
   const [paymentSettings, setPaymentSettings] = useState(DEFAULT_PAYMENT_SETTINGS)
   const [promoInput, setPromoInput] = useState('')
@@ -186,6 +191,9 @@ export default function CheckoutPage() {
           email: form.email,
           address: form.address,
           district: districtLabel(form),
+          ...(location && form.delivery !== 'pickup' && form.district !== COUNTRYSIDE
+            ? { lat: location.lat, lng: location.lng }
+            : {}),
         },
         delivery: form.delivery,
         payment: form.payment,
@@ -322,6 +330,11 @@ export default function CheckoutPage() {
                 onChange={(e) => update('address', e.target.value)}
                 className="input-field sm:col-span-2"
               />
+              {form.delivery !== 'pickup' && form.district !== COUNTRYSIDE && (
+                <Suspense fallback={<div className="sm:col-span-2 h-56 rounded-xl bg-sand animate-pulse" />}>
+                  <LocationPicker value={location} onChange={setLocation} district={form.district} />
+                </Suspense>
+              )}
             </div>
           </section>
 

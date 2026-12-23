@@ -178,6 +178,10 @@ CREATE TABLE IF NOT EXISTS abandoned_checkouts (
   order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS abandoned_open_idx ON abandoned_checkouts (visitor_id) WHERE order_id IS NULL;
+
+-- Хүргэх цэгийн координат (захиалгын хуудасны газрын зургаас), хүргэлтийн компанид илгээхэд.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_lat DOUBLE PRECISION;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_lng DOUBLE PRECISION;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

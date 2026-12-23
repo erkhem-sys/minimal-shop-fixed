@@ -59,6 +59,13 @@ export function createManualOrder(req, res) {
 
 const MAX_ITEM_QTY = 99
 
+// Газрын зургаас ирсэн координат — Монголын нутаг дэвсгэрт л хүлээн авна, бусад үед null.
+function parseCoordinate(value, min, max) {
+  if (value === null || value === undefined || value === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 1e6) / 1e6 : null
+}
+
 async function placeOrder(req, res, { manual }) {
   const { customer, delivery, payment, items, promo_code, source, campaign, fbp, fbc, visitorId } = req.body
 
@@ -167,13 +174,17 @@ async function placeOrder(req, res, { manual }) {
     // Хүргэлтийн компанитай гэрээтэй тул хүргэлт үнэгүй; зөвхөн хүргэлт эсвэл
     // очиж авах сонголт хүлээн авна.
     const deliveryMethod = delivery === 'pickup' ? 'pickup' : 'standard'
+    // Хоёулаа зөв үед л хадгална (нэг нь дутуу цэг утгагүй).
+    let lat = deliveryMethod === 'pickup' ? null : parseCoordinate(customer.lat, 41.5, 52.2)
+    let lng = deliveryMethod === 'pickup' ? null : parseCoordinate(customer.lng, 87.7, 120)
+    if (lat === null || lng === null) lat = lng = null
     // Урьдчилж төлбөр авдаггүй — хүргэлтийн компани хүлээлгэн өгөхдөө хураана.
     const ALLOWED_PAYMENTS = ['cash_on_delivery']
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id, customer_lat, customer_lng)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16, $17, $18)
        RETURNING *`,
       [
         manual ? null : req.user?.id || null,
@@ -192,6 +203,8 @@ async function placeOrder(req, res, { manual }) {
         comboDiscount,
         qtyDiscount,
         sanitizeString(visitorId, 40),
+        lat,
+        lng,
       ]
     )
 
