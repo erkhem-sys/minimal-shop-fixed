@@ -10,6 +10,7 @@ import {
 import { normalizePromoCode, evaluatePromo } from '../utils/promo.js'
 import { normalizeSource } from './visitController.js'
 import { sendPurchaseEvent } from '../utils/metaCapi.js'
+import { markCheckoutRecovered } from './abandonedController.js'
 
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 // AdminDashboardPage-ийн "Үлдэгдэл багатай бараа" мэдээллийн хязгаартай ижил байлгав.
@@ -176,6 +177,9 @@ export async function createOrder(req, res) {
     if (lowStockProducts.length > 0) {
       sendLowStockEmail(lowStockProducts)
     }
+    markCheckoutRecovered(order.id, sanitizeString(visitorId, 40), customer.phone).catch((err) =>
+      console.error('Дутуу захиалгыг хаахад алдаа:', err.message)
+    )
     sendPurchaseEvent(order, validatedItems, {
       ip: req.ip,
       userAgent: req.get('user-agent') || '',

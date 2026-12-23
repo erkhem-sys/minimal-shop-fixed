@@ -8,6 +8,13 @@ import {
   trackOrder,
   getOrdersSummary,
 } from '../controllers/orderController.js'
+import {
+  saveAbandonedCheckout,
+  getAbandonedCheckouts,
+  markAbandonedContacted,
+  deleteAbandonedCheckout,
+} from '../controllers/abandonedController.js'
+import rateLimit from 'express-rate-limit'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
@@ -28,6 +35,13 @@ router.get('/track', asyncHandler(trackOrder))
 
 // Админ: шинэ захиалгын мэдэгдэлд зориулсан товч мэдээлэл ("/:id"-ээс өмнө байх ёстой).
 router.get('/admin/summary', authenticate, requireAdmin, asyncHandler(getOrdersSummary))
+
+// Дутуу орхисон захиалга — захиалгын хуудаснаас утас бичигдэхэд хадгална ("/:id"-ээс өмнө).
+const abandonedLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false })
+router.post('/abandoned', abandonedLimiter, asyncHandler(saveAbandonedCheckout))
+router.get('/abandoned', authenticate, requireAdmin, asyncHandler(getAbandonedCheckouts))
+router.put('/abandoned/:id', authenticate, requireAdmin, asyncHandler(markAbandonedContacted))
+router.delete('/abandoned/:id', authenticate, requireAdmin, asyncHandler(deleteAbandonedCheckout))
 
 router.get('/:id', authenticate, asyncHandler(getOrderById))
 

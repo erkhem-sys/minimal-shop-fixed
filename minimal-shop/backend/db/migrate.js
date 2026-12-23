@@ -163,6 +163,21 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS visitor_id VARCHAR(40) NOT NULL DEFA
 
 -- Сэтгэгдэлд хавсаргасан зураг (data URI массив, дээд тал нь 3).
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]';
+
+-- Дутуу орхисон захиалга: утсаа бичсэн боловч захиалга дуусгаагүй (30 хоног хадгална).
+CREATE TABLE IF NOT EXISTS abandoned_checkouts (
+  id SERIAL PRIMARY KEY,
+  visitor_id VARCHAR(40) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  items JSONB NOT NULL DEFAULT '[]',
+  total INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  contacted_at TIMESTAMPTZ,
+  order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS abandoned_open_idx ON abandoned_checkouts (visitor_id) WHERE order_id IS NULL;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

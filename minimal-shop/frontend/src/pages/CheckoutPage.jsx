@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X, Truck } from 'lucide-react'
 import { useCart } from '../context/CartContext'
@@ -86,6 +86,28 @@ export default function CheckoutPage() {
     trackInitiateCheckout(items, promoBase)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Дутуу орхисон захиалга: зөв утас бичигдсэн бол (бичиж дуусахыг 1.5 сек хүлээгээд)
+  // хадгална — захиалгаа дуусгаагүй тохиолдолд admin залгаж туслах боломжтой.
+  const lastAbandonedRef = useRef('')
+  useEffect(() => {
+    const digits = form.phone.replace(/\D/g, '')
+    if (submitting || digits.length < 8 || digits.length > 12 || items.length === 0) return
+    const payload = {
+      visitorId: getOrderAttribution().visitorId,
+      phone: form.phone.trim(),
+      name: form.name.trim(),
+      items: items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, price: i.price })),
+      total: promoBase,
+    }
+    const key = JSON.stringify(payload)
+    if (key === lastAbandonedRef.current) return
+    const timer = setTimeout(() => {
+      lastAbandonedRef.current = key
+      api.post('/orders/abandoned', payload).catch(() => {})
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [form.phone, form.name, items, promoBase, submitting])
 
   useEffect(() => {
     let active = true
@@ -244,6 +266,9 @@ export default function CheckoutPage() {
                 autoComplete="email"
                 className="input-field sm:col-span-2"
               />
+              <p className="sm:col-span-2 -mt-2 text-[11px] text-clay leading-relaxed">
+                Захиалга дуусаагүй тохиолдолд туслахаар бид энэ дугаараар холбогдож магадгүй.
+              </p>
               <select
                 required
                 aria-label="Дүүрэг"
