@@ -19,6 +19,7 @@ import RecentlyViewed from '../components/RecentlyViewed'
 import StockAlertForm from '../components/StockAlertForm'
 import ComboOffer from '../components/ComboOffer'
 import QuantityOffers from '../components/QuantityOffers'
+import ProductFaq from '../components/ProductFaq'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 import { trackViewContent } from '../utils/analytics'
 import { compressImageFile } from '../utils/compressImage'
@@ -553,6 +554,8 @@ export default function ProductDetailPage() {
               <Phone size={14} /> 91901642
             </a>
           </div>
+
+          <ProductFaq className="mt-8" />
         </div>
       </div>
 

@@ -1,0 +1,56 @@
+import { ChevronDown } from 'lucide-react'
+import { SHIPPING_FEE } from '../utils/constants'
+
+const PHONE = '91901642'
+
+// Барааны хуудсан дээрх "Түгээмэл асуулт". Хариулт бүр сайтын бусад хэсэгт
+// (checkout, нүүр хуудас) аль хэдийн бичигдсэн нөхцөлтэй таарах ёстой.
+const FAQ = [
+  {
+    q: 'Хэзээ хүргэгдэх вэ?',
+    a: `Улаанбаатар хотод 1–2 хоногт ${SHIPPING_FEE === 0 ? 'үнэгүй ' : ''}хүргэнэ. Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
+  },
+  {
+    q: 'Төлбөрөө яаж төлөх вэ?',
+    a: 'Урьдчилж төлөх шаардлагагүй. Бараагаа хүлээж аваад, шалгаад дараа нь төлнө.',
+  },
+  {
+    q: 'Орон нутагт хүргэх үү?',
+    a: 'Тийм. Захиалгын хуудаснаас "Орон нутаг (аймаг)"-ийг сонгоорой. Орон нутагт хүргэх нөхцөлийг хүргэлтийн ажилтан утсаар тохирно.',
+  },
+  {
+    q: 'Өөрөө очиж авч болох уу?',
+    a: 'Болно. Захиалгын хуудсан дээр "Өөрөө очиж авах"-ыг сонгоорой.',
+  },
+  {
+    q: 'Бараа таалагдаагүй эсвэл гэмтэлтэй байвал?',
+    a: `Хүлээн авснаас хойш 7 хоногийн дотор буцаах боломжтой. ${PHONE} дугаарт залгах эсвэл Messenger-ээр бичээрэй.`,
+  },
+  {
+    q: 'Миний утсанд таарах уу?',
+    a: 'Барааны тайлбараас шалгаарай. Эргэлзэж байвал утасныхаа загварыг Messenger-ээр бичээд асуугаарай. Бид хариулна.',
+  },
+  {
+    q: 'Захиалгаа өөрчлөх эсвэл цуцлах бол?',
+    a: `Хүргэгдэхээс өмнө ${PHONE} дугаарт залгаж хэлээрэй.`,
+  },
+]
+
+export default function ProductFaq({ className = '' }) {
+  return (
+    <section className={className}>
+      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Түгээмэл асуулт</p>
+      <div className="border border-rule rounded-xl divide-y divide-rule">
+        {FAQ.map(({ q, a }) => (
+          <details key={q} className="group">
+            <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-4 py-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              {q}
+              <ChevronDown size={16} className="shrink-0 text-clay transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="px-4 pb-4 -mt-1 text-sm text-clay leading-relaxed">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
