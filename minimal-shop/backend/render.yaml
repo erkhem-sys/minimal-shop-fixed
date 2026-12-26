@@ -36,6 +36,14 @@ services:
         sync: false
       - key: META_PIXEL_ID
         sync: false
+      - key: NEXPRESS_VID
+        sync: false
+      - key: NEXPRESS_PICKUP_LAT
+        sync: false
+      - key: NEXPRESS_PICKUP_LNG
+        sync: false
+      - key: NEXPRESS_PICKUP_ADDRESS
+        sync: false
 
 databases:
   - name: minimal-shop-db

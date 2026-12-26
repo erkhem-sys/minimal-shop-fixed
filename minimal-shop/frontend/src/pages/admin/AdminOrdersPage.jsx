@@ -6,6 +6,7 @@ import { formatPrice, formatDate } from '../../utils/format'
 import { exportOrdersToExcel } from '../../utils/exportOrders'
 import { NEW_ORDER_EVENT } from '../../hooks/useNewOrderAlerts'
 import { sourceLabel } from '../../utils/sourceLabels'
+import NexpressActions from '../../components/admin/NexpressActions'
 
 const STATUS_OPTIONS = [
   { value: 'pending', label: 'Хүлээгдэж байна' },
@@ -41,6 +42,30 @@ export default function AdminOrdersPage() {
   const [payingId, setPayingId] = useState(null)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [exporting, setExporting] = useState(false)
+  // Nexpress холболт (Render-т NEXPRESS_VID тохируулсан эсэх).
+  const [nexInfo, setNexInfo] = useState(null)
+  const [nexTesting, setNexTesting] = useState(false)
+
+  useEffect(() => {
+    api.get('/nexpress/info').then(({ data }) => setNexInfo(data)).catch(() => {})
+  }, [])
+
+  async function handleNexpressTest() {
+    setNexTesting(true)
+    try {
+      const { data } = await api.post('/nexpress/test')
+      window.alert(`✅ Nexpress холболт ажиллаж байна.\nТуршилтын үнэ: ${data.quote?.formatted?.total || data.quote?.total} (${data.quote?.km} км). Хүргэлт үүсээгүй.`)
+    } catch (err) {
+      window.alert(`❌ ${err.response?.data?.message || 'Nexpress-тэй холбогдож чадсангүй.'}`)
+    } finally {
+      setNexTesting(false)
+    }
+  }
+
+  function mergeOrder(patch) {
+    if (!patch) return
+    setOrders((prev) => prev.map((o) => (o.id === patch.id ? { ...o, ...patch } : o)))
+  }
 
   useEffect(() => {
     fetchOrders()
@@ -136,6 +161,16 @@ export default function AdminOrdersPage() {
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
         <h1 className="font-display font-bold text-2xl">Захиалга</h1>
         <div className="flex flex-wrap gap-2">
+        {nexInfo?.configured && (
+          <button
+            onClick={handleNexpressTest}
+            disabled={nexTesting}
+            className="inline-flex items-center gap-2 text-sm font-semibold rounded-full px-4 py-2 border border-rule hover:border-navy disabled:opacity-50 transition-colors"
+          >
+            {nexTesting && <Loader2 size={15} className="animate-spin" />}
+            Nexpress шалгах
+          </button>
+        )}
         <Link
           to="/admin/orders/new"
           className="inline-flex items-center gap-2 text-sm font-semibold rounded-full px-4 py-2 border border-navy text-navy hover:bg-navy hover:text-white transition-colors"
@@ -313,6 +348,8 @@ export default function AdminOrdersPage() {
                   )}
                 </p>
               )}
+
+              <NexpressActions order={order} info={nexInfo} onUpdated={mergeOrder} />
 
               {order.items && (
                 <ul className="mt-3 pt-3 border-t hairline border-solid space-y-1">

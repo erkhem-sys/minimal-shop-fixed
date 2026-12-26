@@ -18,6 +18,7 @@ import feedRoutes from './routes/feedRoutes.js'
 import promoRoutes from './routes/promoRoutes.js'
 import visitRoutes from './routes/visitRoutes.js'
 import comboRoutes from './routes/comboRoutes.js'
+import nexpressRoutes from './routes/nexpressRoutes.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 
 dotenv.config()
@@ -110,6 +111,7 @@ app.use('/api/feed', feedRoutes)
 app.use('/api/promo', promoRoutes)
 app.use('/api/visits', visitRoutes)
 app.use('/api/combos', comboRoutes)
+app.use('/api/nexpress', nexpressRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

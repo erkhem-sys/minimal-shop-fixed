@@ -182,6 +182,15 @@ CREATE INDEX IF NOT EXISTS abandoned_open_idx ON abandoned_checkouts (visitor_id
 -- Хүргэх цэгийн координат (захиалгын хуудасны газрын зургаас), хүргэлтийн компанид илгээхэд.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_lat DOUBLE PRECISION;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_lng DOUBLE PRECISION;
+
+-- Nexpress хүргэлт: тэдний захиалгын дугаар, төлөв, төлбөр, баталгааны зураг.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_order_id INTEGER;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_order_no TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_status TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_fee INTEGER;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_image TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_status_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS orders_nexpress_order_id_idx ON orders (nexpress_order_id) WHERE nexpress_order_id IS NOT NULL;
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны
