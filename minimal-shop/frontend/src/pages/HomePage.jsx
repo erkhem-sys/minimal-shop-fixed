@@ -10,6 +10,7 @@ import { useCombos } from '../hooks/useCombos'
 import heroFallback from '../assets/products/mic-poster.png'
 import Testimonials from '../components/Testimonials'
 import RecentlyViewed from '../components/RecentlyViewed'
+import NewYearBanner from '../components/NewYearBanner'
 
 // Нүүр хуудсанд харуулах барааны тоо (онцлох нь эхэнд, дууссан нь сүүлд).
 const HOME_PRODUCT_COUNT = 8
@@ -187,6 +188,7 @@ export default function HomePage() {
       </section>
 
       {/* Combo: давуу талын мөрийн дараа шууд — ихэнх хүн хуудасны доод хэсэгт хүрдэггүй. */}
+      <NewYearBanner />
       <HomeCombos />
 
       {/* Ангилал */}
@@ -269,7 +271,7 @@ function HomeCombos() {
   if (combos.length === 0) return null
 
   return (
-    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
+    <section id="combos" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16 scroll-mt-24">
       <p className="eyebrow mb-3"><span className="eyebrow-dot" />Combo</p>
       <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Хамт авбал хямд</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
