@@ -98,6 +98,12 @@ export function trackContact(contentName = '') {
   if (FB_PIXEL_ID && window.fbq) window.fbq('track', 'Contact', { content_name: contentName })
 }
 
+// Байгууллагын захиалгын хүсэлт илгээсэн — Meta-д "Lead".
+export function trackLead(contentName = '') {
+  if (GA_ID && window.gtag) window.gtag('event', 'generate_lead', { content_name: contentName })
+  if (FB_PIXEL_ID && window.fbq) window.fbq('track', 'Lead', { content_name: contentName })
+}
+
 export function trackViewContent(product) {
   if (!product) return
   logFunnelEvent('view_product', product.id)

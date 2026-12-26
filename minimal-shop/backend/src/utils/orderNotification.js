@@ -53,7 +53,7 @@ export async function sendNewOrderEmail(order, items) {
 ${itemsText}
 ${discountLine(order)}
 Нийт дүн: ${formatMNT(order.total)}
-
+${order.gift_message || order.gift_sender_phone ? `\n🎁 БЭЛЭГ${order.gift_sender_phone ? ` — илгээгчийн утас: ${order.gift_sender_phone} (төлбөрөө илгээгчтэй тохирно уу)` : ''}${order.gift_message ? `\nМэндчилгээ: "${order.gift_message}"` : ''}\n` : ''}
 Захиалгыг admin панелаас удирдана уу: https://minimal-shop-fixed.vercel.app/admin/orders`
 
   try {
@@ -66,6 +66,32 @@ ${discountLine(order)}
     if (error) throw error
   } catch (err) {
     console.error('Захиалгын имэйл мэдэгдэл илгээхэд алдаа гарлаа:', err)
+  }
+}
+
+// Байгууллагын (олноор) захиалгын хүсэлт — үнэ тохирох гэж admin хурдан залгах ёстой.
+export async function sendBulkInquiryEmail(inquiry) {
+  if (!isMailConfigured) return
+  const body = `Байгууллагын захиалгын хүсэлт ирлээ
+
+Байгууллага: ${inquiry.company || '—'}
+Нэр: ${inquiry.name || '—'}
+Утас: ${inquiry.phone}
+Бараа: ${inquiry.product_name || 'Тодорхойгүй / хэд хэдэн бараа'}
+Тоо ширхэг: ${inquiry.quantity}
+Тэмдэглэл: ${inquiry.note || '—'}
+
+Жагсаалт: https://www.minimalheregleeshop.com/admin/bulk`
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      to: process.env.NOTIFY_EMAIL,
+      subject: `Байгууллагын захиалга: ${inquiry.quantity} ширхэг — ${inquiry.company || inquiry.phone}`,
+      text: body,
+    })
+    if (error) throw error
+  } catch (err) {
+    console.error('Байгууллагын захиалгын мэдэгдэл илгээхэд алдаа гарлаа:', err)
   }
 }
 

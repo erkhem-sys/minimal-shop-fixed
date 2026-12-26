@@ -15,6 +15,12 @@ import {
   markAbandonedContacted,
   deleteAbandonedCheckout,
 } from '../controllers/abandonedController.js'
+import {
+  createBulkInquiry,
+  getBulkInquiries,
+  markBulkContacted,
+  deleteBulkInquiry,
+} from '../controllers/bulkController.js'
 import rateLimit from 'express-rate-limit'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -43,6 +49,13 @@ router.post('/abandoned', abandonedLimiter, asyncHandler(saveAbandonedCheckout))
 router.get('/abandoned', authenticate, requireAdmin, asyncHandler(getAbandonedCheckouts))
 router.put('/abandoned/:id', authenticate, requireAdmin, asyncHandler(markAbandonedContacted))
 router.delete('/abandoned/:id', authenticate, requireAdmin, asyncHandler(deleteAbandonedCheckout))
+
+// Байгууллагын (олноор) захиалгын хүсэлт ("/:id"-ээс өмнө).
+const bulkLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 5, standardHeaders: true, legacyHeaders: false })
+router.post('/bulk', bulkLimiter, asyncHandler(createBulkInquiry))
+router.get('/bulk', authenticate, requireAdmin, asyncHandler(getBulkInquiries))
+router.put('/bulk/:id', authenticate, requireAdmin, asyncHandler(markBulkContacted))
+router.delete('/bulk/:id', authenticate, requireAdmin, asyncHandler(deleteBulkInquiry))
 
 // Админ: чат, утсаар авсан захиалгыг гараар бүртгэх.
 router.post('/manual', authenticate, requireAdmin, asyncHandler(createManualOrder))

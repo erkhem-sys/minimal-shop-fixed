@@ -191,6 +191,25 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_fee INTEGER;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_image TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS nexpress_status_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS orders_nexpress_order_id_idx ON orders (nexpress_order_id) WHERE nexpress_order_id IS NOT NULL;
+
+-- Бэлгийн мэндчилгээ — хоосон бол бэлэг биш. Дэлгүүр картад бичиж хавсаргана.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_message TEXT NOT NULL DEFAULT '';
+-- Бэлгийг өөр хүнд хүргүүлэхэд илгээгчийн утас — төлбөрийг хүлээн авагчаас биш илгээгчтэй тохирно.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_sender_phone VARCHAR(30) NOT NULL DEFAULT '';
+
+-- Байгууллагын (олноор) захиалгын хүсэлт — admin залгаж үнэ тохирно.
+CREATE TABLE IF NOT EXISTS bulk_inquiries (
+  id SERIAL PRIMARY KEY,
+  company VARCHAR(160) NOT NULL DEFAULT '',
+  name VARCHAR(120) NOT NULL DEFAULT '',
+  phone VARCHAR(30) NOT NULL,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  product_name VARCHAR(200) NOT NULL DEFAULT '',
+  quantity INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  contacted_at TIMESTAMPTZ
+);
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

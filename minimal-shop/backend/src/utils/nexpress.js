@@ -107,7 +107,9 @@ const money = (n) => `${Math.round(Number(n) || 0).toLocaleString('en-US')}₮`
 export function deliveryDetail(order, items) {
   const list = items.map((i) => `${i.product_name} ×${i.quantity}`).join(', ')
   const paid = order.is_paid ? 'ТӨЛБӨР ТӨЛӨГДСӨН' : `Авах дүн: ${money(order.total)}`
-  return `${paid} | ${list}`.slice(0, 480)
+  const gift = order.gift_message ? ` | 🎁 БЭЛЭГ: "${order.gift_message}"` : ''
+  const sender = order.gift_sender_phone ? ` | Бэлэг илгээгч: ${order.gift_sender_phone}` : ''
+  return `${paid} | ${list}${gift}${sender}`.slice(0, 480)
 }
 
 // Захиалгыг Nexpress-д явуулахад бэлэн эсэхийг шалгаж, хүсэлтийн хэсгүүдийг бэлдэнэ.

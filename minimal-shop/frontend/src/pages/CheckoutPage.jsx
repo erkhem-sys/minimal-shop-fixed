@@ -9,6 +9,7 @@ import api from '../utils/api'
 import { getOrderAttribution } from '../utils/trafficSource'
 import { useCartDiscounts } from '../hooks/useCombos'
 import { trackInitiateCheckout } from '../utils/analytics'
+import GiftOption, { EMPTY_GIFT, giftPayload } from '../components/GiftOption'
 
 // Газрын зураг (Leaflet) зөвхөн захиалгын хуудсанд хэрэгтэй тул тусад нь ачаална.
 const LocationPicker = lazy(() => import('../components/LocationPicker'))
@@ -77,6 +78,7 @@ export default function CheckoutPage() {
     payment: 'cash_on_delivery',
   })
   const [submitting, setSubmitting] = useState(false)
+  const [gift, setGift] = useState(EMPTY_GIFT)
   // Хүргэх цэгийн координат — хүргэлтийн компани жолоочийг үүгээр илгээнэ.
   const [location, setLocation] = useState(null)
   const [error, setError] = useState(null)
@@ -180,6 +182,11 @@ export default function CheckoutPage() {
       setError('Утасны дугаараа зөв оруулна уу (8 оронтой).')
       return
     }
+    const senderDigits = gift.on ? gift.senderPhone.replace(/\D/g, '') : ''
+    if (senderDigits && (senderDigits.length < 8 || senderDigits.length > 12)) {
+      setError('Бэлэг илгээгчийн утасны дугаараа зөв оруулна уу (8 оронтой).')
+      return
+    }
     setSubmitting(true)
     setError(null)
 
@@ -200,6 +207,7 @@ export default function CheckoutPage() {
         items: items.map((i) => ({ product_id: i.id, quantity: i.quantity, price: i.price })),
         promo_code: promo?.code || '',
         total,
+        ...giftPayload(gift),
       }
       const { data } = await api.post('/orders', { ...payload, ...getOrderAttribution() })
       // Баталгаажуулах хуудас (зочин хэрэглэгч ч) захиалгаа харахад дугаар + утас хэрэгтэй.
@@ -384,6 +392,8 @@ export default function CheckoutPage() {
               ))}
             </div>
           </section>
+
+          <GiftOption value={gift} onChange={setGift} />
 
           {/* Payment options */}
           <section>

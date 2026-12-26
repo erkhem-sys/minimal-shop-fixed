@@ -67,7 +67,7 @@ function parseCoordinate(value, min, max) {
 }
 
 async function placeOrder(req, res, { manual }) {
-  const { customer, delivery, payment, items, promo_code, source, campaign, fbp, fbc, visitorId } = req.body
+  const { customer, delivery, payment, items, promo_code, source, campaign, fbp, fbc, visitorId, gift_message, gift_sender_phone } = req.body
 
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return res.status(400).json({ message: 'Хүргэлтийн мэдээллээ бөглөнө үү.' })
@@ -183,8 +183,8 @@ async function placeOrder(req, res, { manual }) {
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id, customer_lat, customer_lng)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16, $17, $18)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id, customer_lat, customer_lng, gift_message, gift_sender_phone)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
        RETURNING *`,
       [
         manual ? null : req.user?.id || null,
@@ -205,6 +205,8 @@ async function placeOrder(req, res, { manual }) {
         sanitizeString(visitorId, 40),
         lat,
         lng,
+        sanitizeString(gift_message, 300),
+        sanitizeString(gift_sender_phone, 30),
       ]
     )
 

@@ -32,7 +32,7 @@ export default function NewYearBanner({ comboAnchor = '#combos' }) {
     if (!state) return undefined
     const id = setInterval(() => setState(newYearState(Date.now())), 1000)
     return () => clearInterval(id)
-  }, [state === null]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state === null])
 
   if (!state) return null
 
@@ -68,8 +68,8 @@ export default function NewYearBanner({ comboAnchor = '#combos' }) {
               <a href={comboAnchor} className="inline-flex items-center gap-2 rounded-full bg-white text-navy font-semibold text-sm px-5 py-2.5 hover:bg-white/90">
                 Бэлгийн багц үзэх <ArrowRight size={15} />
               </a>
-              <Link to="/products" className="inline-flex items-center gap-2 rounded-full border border-white/40 text-white font-semibold text-sm px-5 py-2.5 hover:border-white">
-                Бүх бараа
+              <Link to="/bulk" className="inline-flex items-center gap-2 rounded-full border border-white/40 text-white font-semibold text-sm px-5 py-2.5 hover:border-white">
+                🏢 Байгууллагад олноор
               </Link>
             </div>
           </div>

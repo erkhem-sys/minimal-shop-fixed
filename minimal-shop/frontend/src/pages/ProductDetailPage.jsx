@@ -532,6 +532,19 @@ export default function ProductDetailPage() {
 
           {!outOfStock && <ComboOffer productId={product.id} className="mt-6" />}
 
+          {!outOfStock && (
+            <Link
+              to={`/bulk?product=${product.id}`}
+              className="mt-4 flex items-center gap-2 text-sm rounded-xl border border-dashed border-rule px-4 py-3 hover:border-navy"
+            >
+              <span aria-hidden="true">🏢</span>
+              <span className="flex-1">
+                Байгууллагадаа <span className="font-semibold">5+ ширхэг</span> авах уу? Тусгай үнийн санал авах
+              </span>
+              <span className="text-navy font-medium">→</span>
+            </Link>
+          )}
+
           <ul className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
               <Truck size={15} className="text-navy shrink-0" />

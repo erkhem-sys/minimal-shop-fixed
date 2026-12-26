@@ -349,6 +349,24 @@ export default function AdminOrdersPage() {
                 </p>
               )}
 
+              {(order.gift_message || order.gift_sender_phone) && (
+                <div className="text-xs rounded-lg bg-rust-light px-3 py-2">
+                  <p className="font-semibold text-rust">
+                    🎁 Бэлэг
+                    {order.gift_sender_phone && (
+                      <>
+                        {' · илгээгч: '}
+                        <a href={`tel:${order.gift_sender_phone}`} className="font-mono hover:underline">{order.gift_sender_phone}</a>
+                        <span className="font-normal"> — төлбөрөө илгээгчтэй тохирно уу</span>
+                      </>
+                    )}
+                  </p>
+                  {order.gift_message && order.gift_message !== '🎁' && (
+                    <p className="mt-1 whitespace-pre-line">"{order.gift_message}"</p>
+                  )}
+                </div>
+              )}
+
               <NexpressActions order={order} info={nexInfo} onUpdated={mergeOrder} />
 
               {order.items && (
