@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X, Truck } from 'lucide-react'
+import { Check, Landmark, QrCode, Wallet, Loader2, MapPin, ExternalLink, Tag, X, Truck, Plus } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { formatPrice } from '../utils/format'
@@ -79,6 +79,11 @@ export default function CheckoutPage() {
   })
   const [submitting, setSubmitting] = useState(false)
   const [gift, setGift] = useState(EMPTY_GIFT)
+  // Имэйл заавал биш тул нууж, "+ Имэйл нэмэх" дарахад л гаргана.
+  const [showEmail, setShowEmail] = useState(Boolean(user?.email))
+  // Утсан дээр жинхэнэ "Захиалга өгөх" товч харагдахгүй үед доор бэхлэгдсэн мөр гаргана.
+  const submitRef = useRef(null)
+  const [submitVisible, setSubmitVisible] = useState(false)
   // Хүргэх цэгийн координат — хүргэлтийн компани жолоочийг үүгээр илгээнэ.
   const [location, setLocation] = useState(null)
   const [error, setError] = useState(null)
@@ -169,6 +174,20 @@ export default function CheckoutPage() {
     setPromoError(null)
   }
 
+  useEffect(() => {
+    const el = submitRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    const observer = new IntersectionObserver(([entry]) => setSubmitVisible(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [items.length])
+
+  const showStickyBar = items.length > 0 && !submitVisible
+  useEffect(() => {
+    document.body.classList.toggle('has-sticky-cta', showStickyBar)
+    return () => document.body.classList.remove('has-sticky-cta')
+  }, [showStickyBar])
+
   function update(key, value) {
     setForm((f) => ({ ...f, [key]: value }))
   }
@@ -236,7 +255,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-5 md:px-8 py-10">
+    <div className="max-w-5xl mx-auto px-5 md:px-8 py-10 pb-28 lg:pb-10">
       <h1 className="font-display font-bold text-2xl md:text-3xl mb-8">Захиалга баталгаажуулах</h1>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -274,14 +293,25 @@ export default function CheckoutPage() {
                 onChange={(e) => update('phone', e.target.value)}
                 className="input-field"
               />
-              <input
-                type="email"
-                placeholder="Имэйл (баталгаа авахыг хүсвэл)"
-                value={form.email}
-                onChange={(e) => update('email', e.target.value)}
-                autoComplete="email"
-                className="input-field sm:col-span-2"
-              />
+              {showEmail ? (
+                <input
+                  type="email"
+                  placeholder="Имэйл (баталгаа авахыг хүсвэл)"
+                  value={form.email}
+                  onChange={(e) => update('email', e.target.value)}
+                  autoComplete="email"
+                  autoFocus={!user?.email}
+                  className="input-field sm:col-span-2"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowEmail(true)}
+                  className="sm:col-span-2 -mt-1 inline-flex items-center gap-1 text-sm text-clay hover:text-navy justify-self-start"
+                >
+                  <Plus size={14} /> Имэйл нэмэх <span className="text-xs">(баталгаа авахыг хүсвэл)</span>
+                </button>
+              )}
               <p className="sm:col-span-2 -mt-2 text-[11px] text-clay leading-relaxed">
                 Захиалга дуусаагүй тохиолдолд туслахаар бид энэ дугаараар холбогдож магадгүй.
               </p>
@@ -549,7 +579,33 @@ export default function CheckoutPage() {
 
             {error && <p className="text-sm text-rust mt-4">{error}</p>}
 
-            <button type="submit" disabled={submitting} className="btn-primary w-full justify-center mt-6">
+            <button ref={submitRef} type="submit" disabled={submitting} className="btn-primary w-full justify-center mt-6">
+              {submitting ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+              {submitting ? 'Илгээж байна...' : 'Захиалга өгөх'}
+            </button>
+          </div>
+        </div>
+
+        {/* Утсан дээр доор бэхлэгдсэн мөр — урт маягт гүйлгэж байхад ч захиалах товч харагдана. */}
+        <div
+          className={`lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-rule
+            px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 print:hidden ${
+              showStickyBar ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          aria-hidden={!showStickyBar}
+        >
+          {error && <p className="text-xs text-rust mb-2">{error}</p>}
+          <div className="flex items-center gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] text-clay leading-tight">Нийт дүн</p>
+              <p className="price-tag text-lg font-bold leading-tight">{formatPrice(total)}</p>
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              tabIndex={showStickyBar ? 0 : -1}
+              className="btn-primary flex-1 justify-center"
+            >
               {submitting ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
               {submitting ? 'Илгээж байна...' : 'Захиалга өгөх'}
             </button>
