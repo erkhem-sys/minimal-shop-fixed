@@ -178,6 +178,8 @@ CREATE TABLE IF NOT EXISTS abandoned_checkouts (
   order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL
 );
 CREATE INDEX IF NOT EXISTS abandoned_open_idx ON abandoned_checkouts (visitor_id) WHERE order_id IS NULL;
+-- Admin-д имэйлээр мэдэгдсэн цаг (нэг мөрийг нэг л удаа мэдэгдэнэ).
+ALTER TABLE abandoned_checkouts ADD COLUMN IF NOT EXISTS notified_at TIMESTAMPTZ;
 
 -- Хүргэх цэгийн координат (захиалгын хуудасны газрын зургаас), хүргэлтийн компанид илгээхэд.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_lat DOUBLE PRECISION;

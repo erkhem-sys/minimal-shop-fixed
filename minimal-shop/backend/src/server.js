@@ -20,6 +20,7 @@ import visitRoutes from './routes/visitRoutes.js'
 import comboRoutes from './routes/comboRoutes.js'
 import nexpressRoutes from './routes/nexpressRoutes.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
+import { notifyStaleAbandoned } from './controllers/abandonedController.js'
 
 dotenv.config()
 
@@ -120,3 +121,8 @@ const PORT = process.env.PORT || 4000
 app.listen(PORT, () => {
   console.log(`✅ Minimal Shop backend ажиллаж байна: http://localhost:${PORT}`)
 })
+
+// Дутуу орхисон захиалгыг 5 минут тутамд шалгаж admin-д имэйлээр мэдэгдэнэ.
+setInterval(() => {
+  notifyStaleAbandoned().catch((err) => console.error('Дутуу захиалгын мэдэгдэл:', err.message))
+}, 5 * 60 * 1000)

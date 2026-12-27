@@ -69,6 +69,35 @@ ${order.gift_message || order.gift_sender_phone ? `\n🎁 БЭЛЭГ${order.gift
   }
 }
 
+// Дутуу орхисон захиалга — аль болох хурдан залгавал захиалга болох магадлал өндөр.
+export async function sendAbandonedEmail(rows) {
+  if (!isMailConfigured || rows.length === 0) return
+  const list = rows
+    .map((r) => {
+      const items = (r.items || []).map((i) => `${i.name || '#' + i.id} × ${i.quantity}`).join(', ')
+      return `📞 ${r.phone}${r.name ? ` (${r.name})` : ''} — ${formatMNT(r.total)}\n   ${items}`
+    })
+    .join('\n\n')
+  const body = `Захиалгын хуудсанд утсаа бичсэн ч захиалгаа дуусгаагүй хүн байна. Одоо залгавал/SMS бичвэл захиалга болох магадлал өндөр.
+
+${list}
+
+Жагсаалт: https://www.minimalheregleeshop.com/admin/abandoned`
+  try {
+    const { error } = await resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      to: process.env.NOTIFY_EMAIL,
+      subject: rows.length === 1
+        ? `Дутуу захиалга: ${rows[0].phone} — ${formatMNT(rows[0].total)}`
+        : `Дутуу захиалга: ${rows.length} хүн`,
+      text: body,
+    })
+    if (error) throw error
+  } catch (err) {
+    console.error('Дутуу захиалгын имэйл илгээхэд алдаа гарлаа:', err)
+  }
+}
+
 // Байгууллагын (олноор) захиалгын хүсэлт — үнэ тохирох гэж admin хурдан залгах ёстой.
 export async function sendBulkInquiryEmail(inquiry) {
   if (!isMailConfigured) return

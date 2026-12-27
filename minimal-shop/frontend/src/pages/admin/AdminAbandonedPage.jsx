@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Phone, Check, Trash2, Info } from 'lucide-react'
+import { Loader2, Phone, Check, Trash2, Info, MessageSquare } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
+
+// Утасны мессеж апп-ыг бэлэн тексттэй нээнэ.
+function smsLink(item) {
+  const names = item.items.map((i) => i.name || '').filter(Boolean).join(', ')
+  const text = `Сайн байна уу! Manuul Gear дэлгүүр байна. Та манай сайтаас ${names} (${formatPrice(item.total)}) захиалах гэж байгаад дуусгаагүй байсан. Тусламж хэрэгтэй бол хариу бичээрэй. Үнэгүй хүргэнэ. minimalheregleeshop.com`
+  return `sms:${item.phone}?body=${encodeURIComponent(text)}`
+}
 
 function timeAgo(dateStr) {
   const minutes = Math.round((Date.now() - new Date(dateStr).getTime()) / 60000)
@@ -131,6 +138,9 @@ export default function AdminAbandonedPage() {
                   <a href={`tel:${item.phone}`} className="btn-primary !py-2 !px-4 text-sm">
                     <Phone size={14} /> Залгах
                   </a>
+                  <a href={smsLink(item)} className="btn-secondary !py-2 !px-4 text-sm">
+                    <MessageSquare size={14} /> SMS бичих
+                  </a>
                   <button
                     onClick={() => toggleContacted(item)}
                     disabled={busyId === item.id}
@@ -156,6 +166,8 @@ export default function AdminAbandonedPage() {
       <div className="mt-8 flex gap-2.5 rounded-xl bg-navy/5 p-4 text-xs text-clay leading-relaxed max-w-3xl">
         <Info size={15} className="text-navy shrink-0 mt-0.5" />
         <p>
+          Утсаа бичээд 15 минут захиалаагүй хүн гарвал танд имэйлээр мэдэгдэнэ — аль болох хурдан холбогдоорой.
+          Танихгүй дугаараас залгахад ихэнх хүн авдаггүй тул эхлээд SMS бичээд дараа нь залгаарай.
           Эелдэгээр, жишээ нь "Сайн байна уу, Manuul Gear-ээс залгаж байна. Захиалга хийх гэж байгаад дуусгаагүй
           байсан тул тусламж хэрэгтэй эсэхийг асуух гэсэн юм" гэж эхлээрэй. Мэдээлэл 30 хоногийн дараа автоматаар
           устана.
