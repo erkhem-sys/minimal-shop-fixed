@@ -124,12 +124,12 @@ export default function HomePage() {
             <p className="mt-3 md:mt-5 text-[15px] md:text-lg text-clay max-w-md leading-relaxed">{settings.heroSubtitle}</p>
 
             <div className="mt-5 md:mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/products" className="btn-primary">
+              <a href="#products" className="btn-primary">
                 Бараа үзэх <ArrowRight size={15} />
-              </Link>
-              <a href="#products" className="btn-secondary hidden sm:inline-flex">
-                Онцлох бараа
               </a>
+              <Link to="/products" className="btn-secondary hidden sm:inline-flex">
+                Бүх бараа
+              </Link>
             </div>
             <p className="mt-4 text-xs text-clay flex items-center gap-1.5">
               <Wallet size={14} className="text-navy" /> Урьдчилгаа төлбөргүй — бараагаа хүлээж аваад төлнө
@@ -187,37 +187,9 @@ export default function HomePage() {
         </ul>
       </section>
 
-      {/* Combo: давуу талын мөрийн дараа шууд — ихэнх хүн хуудасны доод хэсэгт хүрдэггүй. */}
+      {/* Утсан дээр ихэнх хүн доош их гүйлгэдэггүй тул бараа баннерын дараа шууд, combo болон
+          ангилал түүний дараа. */}
       <NewYearBanner />
-      <HomeCombos />
-
-      {/* Ангилал */}
-      {categories.length > 1 && (
-        <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
-          <p className="eyebrow mb-3"><span className="eyebrow-dot" />Ангилал</p>
-          <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Юу хайж байна?</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/products?category=${cat.id}`}
-                className="group flex items-center gap-3 rounded-2xl border border-rule bg-white p-3 hover:border-navy transition-colors"
-              >
-                <span className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-sand overflow-hidden shrink-0">
-                  {cat.image && (
-                    <img src={resolveImageUrl(cat.image)} alt="" loading="lazy" className="w-full h-full object-contain group-hover:scale-105 transition-transform" />
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold leading-tight">{cat.name}</span>
-                  <span className="block text-xs text-clay mt-1">{cat.count} бараа</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Бараа */}
       <section id="products" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12 md:py-16 scroll-mt-24">
         <div className="flex items-end justify-between mb-6 md:mb-8">
@@ -257,6 +229,35 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      <HomeCombos />
+      {/* Ангилал */}
+      {categories.length > 1 && (
+        <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
+          <p className="eyebrow mb-3"><span className="eyebrow-dot" />Ангилал</p>
+          <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Юу хайж байна?</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/products?category=${cat.id}`}
+                className="group flex items-center gap-3 rounded-2xl border border-rule bg-white p-3 hover:border-navy transition-colors"
+              >
+                <span className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-sand overflow-hidden shrink-0">
+                  {cat.image && (
+                    <img src={resolveImageUrl(cat.image)} alt="" loading="lazy" className="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+                  )}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-tight">{cat.name}</span>
+                  <span className="block text-xs text-clay mt-1">{cat.count} бараа</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
 
       <Testimonials />
 
