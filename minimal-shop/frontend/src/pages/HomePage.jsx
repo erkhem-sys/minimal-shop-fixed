@@ -67,9 +67,11 @@ export default function HomePage() {
 
   const productsById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
 
-  // Admin одоор тэмдэглэсэн бараа эхэнд; дууссан бараа API-аас аль хэдийн сүүлд ирдэг.
+  // Admin одоор тэмдэглэсэн бараа эхэнд. Дууссан барааг нүүрэнд харуулахгүй (зөвхөн бүх бараа
+  // хуудсанд), харин бүгд дууссан бол хоосон харагдахгүйн тулд хэвээр нь үлдээнэ.
   const homeProducts = useMemo(() => {
-    const inStockFirst = [...products].sort(
+    const available = products.some((p) => p.stock > 0) ? products.filter((p) => p.stock > 0) : products
+    const inStockFirst = [...available].sort(
       (a, b) => (a.stock <= 0) - (b.stock <= 0) || (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0)
     )
     return inStockFirst.slice(0, HOME_PRODUCT_COUNT)
