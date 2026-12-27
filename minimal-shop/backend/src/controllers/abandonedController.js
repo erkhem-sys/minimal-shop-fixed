@@ -58,13 +58,13 @@ export async function saveAbandonedCheckout(req, res) {
   res.status(204).end()
 }
 
-// Утсаа бичээд 15 минутын турш захиалаагүй (6 цагаас хуучин биш) мөрүүдийг admin-д
+// Утсаа бичээд 10 минутын турш захиалаагүй (6 цагаас хуучин биш) мөрүүдийг admin-д
 // нэг имэйлээр мэдэгдэнэ. Эхлээд тэмдэглээд дараа нь илгээх тул давхар очихгүй.
 export async function notifyStaleAbandoned() {
   const result = await pool.query(
     `UPDATE abandoned_checkouts SET notified_at = NOW()
      WHERE order_id IS NULL AND notified_at IS NULL
-       AND updated_at < NOW() - INTERVAL '15 minutes'
+       AND updated_at < NOW() - INTERVAL '10 minutes'
        AND updated_at > NOW() - INTERVAL '6 hours'
      RETURNING id, phone, name, items, total, updated_at`
   )

@@ -122,7 +122,10 @@ app.listen(PORT, () => {
   console.log(`✅ Minimal Shop backend ажиллаж байна: http://localhost:${PORT}`)
 })
 
-// Дутуу орхисон захиалгыг 5 минут тутамд шалгаж admin-д имэйлээр мэдэгдэнэ.
-setInterval(() => {
+// Дутуу орхисон захиалгыг 2 минут тутамд (мөн сервер сэрэхэд) шалгаж admin-д имэйлээр
+// мэдэгдэнэ. Render-ийн үнэгүй сервер 15 минут хүсэлтгүй бол унтдаг тул 10 минутын
+// босгыг унтахаас өмнө шалгаж амжина.
+const checkAbandoned = () =>
   notifyStaleAbandoned().catch((err) => console.error('Дутуу захиалгын мэдэгдэл:', err.message))
-}, 5 * 60 * 1000)
+setTimeout(checkAbandoned, 30 * 1000)
+setInterval(checkAbandoned, 2 * 60 * 1000)
