@@ -144,7 +144,7 @@ export default function HomePage() {
               large
             />
             {otherSlides.length > 0 && (
-              <div className={`grid gap-3 ${otherSlides.length === 1 ? 'grid-cols-1' : otherSlides.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+              <div className={`hidden sm:grid gap-3 ${otherSlides.length === 1 ? 'grid-cols-1' : otherSlides.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                 {otherSlides.slice(0, 3).map((slide, i) => (
                   <HeroBanner
                     key={slide.src + i}
@@ -161,25 +161,25 @@ export default function HomePage() {
 
       {/* Давуу талууд */}
       <section className="border-y hairline border-solid bg-sand">
-        <ul className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4">
+        <ul className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-3 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5 sm:gap-x-4 sm:gap-y-4">
           {BENEFITS.map(({ icon: Icon, title, text, href }) => {
             const body = (
               <>
-                <span className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center shrink-0">
                   <Icon size={18} className="text-navy" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold leading-tight">{title}</span>
-                  <span className="block text-xs text-clay mt-0.5">{text}</span>
+                  <span className="hidden sm:block text-xs text-clay mt-0.5">{text}</span>
                 </span>
               </>
             )
             return (
               <li key={title}>
                 {href ? (
-                  <a href={href} className="flex items-center gap-3 hover:text-navy">{body}</a>
+                  <a href={href} className="flex items-center gap-2 sm:gap-3 hover:text-navy">{body}</a>
                 ) : (
-                  <div className="flex items-center gap-3">{body}</div>
+                  <div className="flex items-center gap-2 sm:gap-3">{body}</div>
                 )}
               </li>
             )
