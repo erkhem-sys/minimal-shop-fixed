@@ -14,6 +14,19 @@ import GiftOption, { EMPTY_GIFT, giftPayload } from '../components/GiftOption'
 // Газрын зураг (Leaflet) зөвхөн захиалгын хуудсанд хэрэгтэй тул тусад нь ачаална.
 const LocationPicker = lazy(() => import('../components/LocationPicker'))
 
+// Дахин захиалахад бөглөхгүйн тулд сүүлийн хүргэлтийн мэдээллийг зөвхөн энэ
+// төхөөрөмж дээр (серверт биш) хадгална. "Арилгах" дарж устгаж болно.
+const SAVED_INFO_KEY = 'manuul-checkout-info'
+
+function readSavedInfo() {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(SAVED_INFO_KEY) || 'null')
+    return raw && typeof raw === 'object' && raw.phone ? raw : null
+  } catch {
+    return null
+  }
+}
+
 const DEFAULT_PAYMENT_SETTINGS = {
   bankName: 'Хас Банк',
   bankAccount: 'MN960032005005824809',
@@ -66,17 +79,18 @@ export default function CheckoutPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({
-    name: user?.name || '',
-    phone: user?.phone || '',
+  const [savedInfo, setSavedInfo] = useState(readSavedInfo)
+  const [form, setForm] = useState(() => ({
+    name: user?.name || savedInfo?.name || '',
+    phone: user?.phone || savedInfo?.phone || '',
     email: user?.email || '',
-    address: '',
-    district: '',
-    khoroo: '',
-    region: '',
+    address: savedInfo?.address || '',
+    district: savedInfo?.district || '',
+    khoroo: savedInfo?.khoroo || '',
+    region: savedInfo?.region || '',
     delivery: 'standard',
     payment: 'cash_on_delivery',
-  })
+  }))
   const [submitting, setSubmitting] = useState(false)
   const [gift, setGift] = useState(EMPTY_GIFT)
   // Имэйл заавал биш тул нууж, "+ Имэйл нэмэх" дарахад л гаргана.
@@ -85,7 +99,7 @@ export default function CheckoutPage() {
   const submitRef = useRef(null)
   const [submitVisible, setSubmitVisible] = useState(false)
   // Хүргэх цэгийн координат — хүргэлтийн компани жолоочийг үүгээр илгээнэ.
-  const [location, setLocation] = useState(null)
+  const [location, setLocation] = useState(() => savedInfo?.location || null)
   const [error, setError] = useState(null)
   const [paymentSettings, setPaymentSettings] = useState(DEFAULT_PAYMENT_SETTINGS)
   const [promoInput, setPromoInput] = useState('')
@@ -188,6 +202,25 @@ export default function CheckoutPage() {
     return () => document.body.classList.remove('has-sticky-cta')
   }, [showStickyBar])
 
+  function forgetSavedInfo() {
+    try {
+      window.localStorage.removeItem(SAVED_INFO_KEY)
+    } catch {
+      // localStorage хаалттай бол алгасна
+    }
+    setSavedInfo(null)
+    setLocation(null)
+    setForm((f) => ({
+      ...f,
+      name: user?.name || '',
+      phone: user?.phone || '',
+      address: '',
+      district: '',
+      khoroo: '',
+      region: '',
+    }))
+  }
+
   function update(key, value) {
     setForm((f) => ({ ...f, [key]: value }))
   }
@@ -235,6 +268,22 @@ export default function CheckoutPage() {
       } catch {
         // sessionStorage хаалттай бол алгасна
       }
+      try {
+        window.localStorage.setItem(
+          SAVED_INFO_KEY,
+          JSON.stringify({
+            name: form.name,
+            phone: form.phone,
+            address: form.address,
+            district: form.district,
+            khoroo: form.khoroo,
+            region: form.region,
+            location: location && form.delivery !== 'pickup' ? { lat: location.lat, lng: location.lng } : null,
+          })
+        )
+      } catch {
+        // localStorage хаалттай бол алгасна
+      }
       clearCart()
       navigate(`/order-confirmation/${data.order.id}`)
     } catch (err) {
@@ -274,6 +323,14 @@ export default function CheckoutPage() {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {savedInfo && (
+                <p className="sm:col-span-2 rounded-xl bg-navy/5 px-4 py-2.5 text-xs text-clay leading-relaxed">
+                  ✓ Өмнөх захиалгын мэдээллээр бөглөгдлөө — шалгаад захиалаарай.{' '}
+                  <button type="button" onClick={forgetSavedInfo} className="font-semibold text-navy underline underline-offset-2">
+                    Арилгах
+                  </button>
+                </p>
+              )}
               <input
                 type="text"
                 required

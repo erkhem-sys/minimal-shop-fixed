@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import Layout from './components/Layout'
 import AdminLayout from './components/AdminLayout'
 import ProtectedAdminRoute from './components/ProtectedAdminRoute'
@@ -38,6 +38,13 @@ import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
   const location = useLocation()
+  const navigationType = useNavigationType()
+
+  // Шинэ хуудас руу шилжихэд дээрээс нь харуулна. "Буцах" (POP) үед хөтөч өмнөх
+  // байрлалыг сэргээх тул хөндөхгүй; #anchor-той холбоос өөрөө гүйлгэнэ.
+  useEffect(() => {
+    if (navigationType !== 'POP' && !location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname, location.search, location.hash, navigationType])
 
   useEffect(() => {
     trackPageView(location.pathname + location.search)

@@ -252,7 +252,7 @@ export default function ProductDetailPage() {
 
   function handleBuyNow() {
     addItem(product, quantity)
-    navigate('/cart')
+    navigate('/checkout')
   }
 
   async function handleSubmitReview(e) {
