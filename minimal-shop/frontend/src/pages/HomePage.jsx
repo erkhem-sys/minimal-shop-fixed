@@ -142,7 +142,7 @@ export default function HomePage() {
             <HeroBanner
               slide={mainSlide}
               product={productsById.get(Number(mainSlide.productId))}
-              className="aspect-[16/10] lg:aspect-[4/3] rounded-3xl"
+              className="aspect-[16/10] rounded-3xl"
               large
             />
             {otherSlides.length > 0 && (
@@ -152,7 +152,7 @@ export default function HomePage() {
                     key={slide.src + i}
                     slide={slide}
                     product={productsById.get(Number(slide.productId))}
-                    className="aspect-square sm:aspect-[4/3] rounded-2xl"
+                    className={`${otherSlides.length === 1 ? 'aspect-[16/6]' : 'aspect-[4/3]'} rounded-2xl`}
                   />
                 ))}
               </div>

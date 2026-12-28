@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Search, ShoppingBag, User, Menu, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
-import { CATEGORIES } from '../data/products'
+import { useActiveCategories } from '../hooks/useActiveCategories'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
 
@@ -12,6 +12,7 @@ export default function Header({ logoImage }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const categories = useActiveCategories()
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
 
@@ -50,15 +51,11 @@ export default function Header({ logoImage }) {
             <Link to="/products" className="hover:text-navy transition-colors">
               Бараа
             </Link>
-            <Link to="/products?category=content" className="hover:text-navy transition-colors">
-              Контент хэрэгсэл
-            </Link>
-            <Link to="/products?category=home" className="hover:text-navy transition-colors">
-              Гэр ахуй
-            </Link>
-            <Link to="/products?category=electronics" className="hover:text-navy transition-colors">
-              Цахилгаан хэрэгсэл
-            </Link>
+            {categories.map((cat) => (
+              <Link key={cat.id} to={`/products?category=${cat.id}`} className="hover:text-navy transition-colors">
+                {cat.name}
+              </Link>
+            ))}
             <Link to="/track-order" className="hover:text-navy transition-colors">
               Захиалга хянах
             </Link>
@@ -154,7 +151,7 @@ export default function Header({ logoImage }) {
           <Link to="/track-order" className="block py-2 text-sm font-medium" onClick={() => setMobileOpen(false)}>
             Захиалга хянах
           </Link>
-          {CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <Link
               key={cat.id}
               to={`/products?category=${cat.id}`}
