@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Truck, Wallet, RefreshCw, Phone, Loader2, AlertCircle, Plus, Sparkles } from 'lucide-react'
+import { ArrowRight, Truck, Wallet, RefreshCw, Phone, Loader2, AlertCircle, Plus, Sparkles, MousePointerClick, PhoneCall, PackageCheck } from 'lucide-react'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { resolveImageUrl } from '../utils/image'
@@ -11,6 +11,7 @@ import heroFallback from '../assets/products/mic-poster.png'
 import Testimonials from '../components/Testimonials'
 import RecentlyViewed from '../components/RecentlyViewed'
 import NewYearBanner from '../components/NewYearBanner'
+import ProductFaq from '../components/ProductFaq'
 
 // Нүүр хуудсанд харуулах барааны тоо (онцлох нь эхэнд, дууссан нь сүүлд).
 const HOME_PRODUCT_COUNT = 8
@@ -232,6 +233,7 @@ export default function HomePage() {
         )}
       </section>
 
+      <HowToOrder />
       <HomeCombos />
       {/* Ангилал */}
       {categories.length > 1 && (
@@ -263,8 +265,46 @@ export default function HomePage() {
 
       <Testimonials />
 
+      <div className="max-w-3xl mx-auto px-5 md:px-8 pb-12 md:pb-16">
+        <ProductFaq general />
+      </div>
+
       <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-16" />
     </div>
+  )
+}
+
+// "Яаж авах вэ?" гэдэгт хариулж эргэлзээг арилгана — урьдчилгаагүй гэдгийг онцолно.
+const ORDER_STEPS = [
+  { icon: MousePointerClick, title: 'Захиалаа өгнө', text: 'Нэр, утас, хаягаа бичихэд л болно. Бүртгүүлэх шаардлагагүй.' },
+  { icon: PhoneCall, title: 'Бид залгаж хүргэнэ', text: 'Хүргэлтийн ажилтан утсаар холбогдож, Улаанбаатарт үнэгүй хүргэнэ.' },
+  { icon: PackageCheck, title: 'Шалгаад төлнө', text: 'Бараагаа хүлээж аваад, шалгаад дараа нь төлнө. Урьдчилгаа байхгүй.' },
+]
+
+function HowToOrder() {
+  return (
+    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8">
+      <div className="rounded-3xl bg-sand px-5 py-7 md:px-10 md:py-10">
+        <p className="eyebrow mb-3"><span className="eyebrow-dot" />Хэрхэн захиалах вэ</p>
+        <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">3 алхамаар гарт тань</h2>
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          {ORDER_STEPS.map(({ icon: Icon, title, text }, i) => (
+            <li key={title} className="flex items-start gap-3.5">
+              <span className="relative w-11 h-11 rounded-full bg-white flex items-center justify-center shrink-0">
+                <Icon size={19} className="text-navy" />
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-navy text-white text-[11px] font-bold flex items-center justify-center">
+                  {i + 1}
+                </span>
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold leading-tight">{title}</span>
+                <span className="block text-sm text-clay mt-1 leading-relaxed">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   )
 }
 

@@ -28,6 +28,7 @@ const FAQ = [
   },
   {
     q: 'Миний утсанд таарах уу?',
+    productOnly: true,
     a: 'Барааны тайлбараас шалгаарай. Эргэлзэж байвал утасныхаа загварыг Messenger-ээр бичээд асуугаарай. Бид хариулна.',
   },
   {
@@ -36,12 +37,14 @@ const FAQ = [
   },
 ]
 
-export default function ProductFaq({ className = '' }) {
+// general: нүүр хуудсанд — тухайн бараатай холбоотой асуултуудыг хасна.
+export default function ProductFaq({ className = '', general = false }) {
+  const items = general ? FAQ.filter((f) => !f.productOnly) : FAQ
   return (
     <section className={className}>
       <p className="eyebrow mb-3"><span className="eyebrow-dot" />Түгээмэл асуулт</p>
       <div className="border border-rule rounded-xl divide-y divide-rule">
-        {FAQ.map(({ q, a }) => (
+        {items.map(({ q, a }) => (
           <details key={q} className="group">
             <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-4 py-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
               {q}
