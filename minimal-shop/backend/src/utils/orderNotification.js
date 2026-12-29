@@ -145,7 +145,7 @@ export async function sendOrderConfirmationEmail(order, items) {
   if (order.payment_method === 'bank_transfer') {
     try {
       const bank = await getBankDetails()
-      bankBlock = `
+      if (bank.bankAccount) bankBlock = `
 Төлбөр шилжүүлэх данс:
   ${bank.bankName}: ${bank.bankAccount}
   Хүлээн авагч: ${bank.bankAccountHolder} (${shop.shopName})

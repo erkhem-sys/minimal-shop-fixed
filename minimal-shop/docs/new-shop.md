@@ -59,6 +59,8 @@ GitHub дээр шинэ **private** репо үүсгээд push хийнэ.
 | `NOTIFY_EMAIL` | Шинэ захиалгын мэдэгдэл очих имэйл |
 | `META_PIXEL_ID`, `META_CAPI_TOKEN` | Зөвхөн үйлчлүүлэгч өөрийн Pixel-тэй бол |
 
+   `SHOP_*` тавихгүй бол **Manuul-ийн нэр, утас, Facebook** гарна — заавал тавь (эсвэл админаас бөглө).
+
    - `NEXPRESS_*`, `QPAY_*` — **Manuul-ийнхыг хэзээ ч хуулахгүй**. Үйлчлүүлэгч өөрийн гэрээтэй бол л тавина.
    - `JWT_SECRET`, `BACKUP_SECRET` автоматаар үүснэ.
 3. Deploy дууссаны дараа админ үүсгэнэ. Render-ийн үнэгүй план дээр Shell байхгүй тул **өөрийн компьютероос** ажиллуулна:
@@ -67,10 +69,10 @@ GitHub дээр шинэ **private** репо үүсгээд push хийнэ.
    cd minimal-shop/backend
    DATABASE_URL="<External URL>" DATABASE_SSL=true \
    SEED_ADMIN_EMAIL="<үйлчлүүлэгчийн имэйл>" SEED_ADMIN_PASSWORD="<түр нууц үг>" \
+   SEED_ADMIN_PHONE="<үйлчлүүлэгчийн утас>" \
    node db/seed.js
    ```
-   - ⚠️ Seed нь сан хоосон үед **Manuul-ийн жишээ бараануудыг** нэмдэг. Тэдгээрийг админаас устга (эсвэл `seed.js` доторх `PRODUCTS`-ийг хоосон `[]` болго).
-   - ⚠️ Админы утас `seed.js` дотор миний дугаар (`91911642`) бичигдсэн. Солих.
+   - Жишээ бараа нэмэгдэхгүй (хоосон дэлгүүр). Туршилтад жишээ бараа хэрэгтэй бол `SEED_SAMPLE_PRODUCTS=true` нэмнэ.
 4. Шалгах: `https://<нэр>-backend.onrender.com/api/settings/logo` нээхэд `shopName` нь үйлчлүүлэгчийн нэр байх ёстой.
 
 > Render free план 15 минут ашиглагдахгүй бол унтдаг (эхний хандалт ~30 сек). Үйлчлүүлэгч идэвхтэй зарж эхэлбэл Starter ($7/сар) руу шилжүүл.
@@ -95,12 +97,10 @@ GitHub дээр шинэ **private** репо үүсгээд push хийнэ.
 | `VITE_SHOP_TAGLINE` | Уриа |
 | `VITE_SHOP_PHONE`, `VITE_SHOP_EMAIL`, `VITE_SHOP_FACEBOOK_URL`, `VITE_SHOP_DESCRIPTION` | Backend-тэй ижил |
 | `VITE_GA_MEASUREMENT_ID` | (заавал биш) Google Analytics |
+| `VITE_FB_PIXEL_ID` | (заавал биш) үйлчлүүлэгчийн Meta Pixel. Тавихгүй бол Pixel ажиллахгүй — Manuul-ийн Pixel руу хэзээ ч илгээхгүй. |
 
    `VITE_SHOP_*` нь админ тохиргоо ачаалагдах хүртэлх анхны утга — тавихгүй бол хэдхэн хором "Manuul Gear" харагдана.
-4. SPA-д хэрэгтэй: `frontend/public/_redirects` файл нэмнэ:
-   ```
-   /*  /index.html  200
-   ```
+4. `frontend/public/_redirects` аль хэдийн байгаа (Cloudflare-д `/products/5` г.м. хаяг шууд нээгдэхэд хэрэгтэй). Юу ч хийх шаардлагагүй.
 5. `frontend/api/*` (sitemap, бараа хуваалцах OG зураг) нь Vercel-ийн функц — Cloudflare дээр ажиллахгүй. Эхний ээлжинд алгасаж болно (сайт ажиллана, зөвхөн Facebook-т бараа хуваалцахад ерөнхий зураг гарна).
 6. Домэйн: **Custom domains** → домэйнээ нэмээд DNS-ийг Cloudflare-ийн зааврын дагуу тохируулна. Дараа нь Render дээрх `CORS_ORIGIN`, `FRONTEND_URL`-ийг жинхэнэ домэйнээр шинэчил.
 
@@ -112,9 +112,8 @@ GitHub дээр шинэ **private** репо үүсгээд push хийнэ.
 
 ### 🔴 Заавал (солихгүй бол буруу/аюултай)
 
-- [ ] **Банкны данс** — `backend/src/controllers/settingsController.js` (`bankName`, `bankAccount`, `bankAccountHolder`) болон `frontend/src/pages/CheckoutPage.jsx` (`DEFAULT_PAYMENT_SETTINGS`). Одоо **миний (Эрхэмээ) данс** бичигдсэн байгаа. Хоосон болгох эсвэл үйлчлүүлэгчийнхээр солих. Тэгэхгүй бол хэрэглэгчид надад мөнгө шилжүүлнэ.
-- [ ] `settingsController.js` доторх `qrNote`, `pickupMapUrl` анхны утгууд
-- [ ] **Meta Pixel** — `frontend/src/utils/analytics.js`: `minimalheregleeshop.com` шалгалт, `FB_PIXEL_ID`, `FB_PIXEL_ID_LEGACY`. Үйлчлүүлэгчийн Pixel-ээр солих эсвэл устгах. Тэгэхгүй бол тэдний зочид Manuul-ийн зар руу тоологдоно.
+> Банкны данс, QR тэмдэглэл, байршлын линк кодонд **хоосон** байгаа — админаас бөглөнө (5-р хэсэг). Meta Pixel нь `VITE_FB_PIXEL_ID`-ээр орно, Manuul-ийн Pixel зөвхөн minimalheregleeshop.com дээр ажилладаг. Нүүрний зураг оруулаагүй бол эхний барааны зураг харагдана.
+
 - [ ] `frontend/index.html` — `<title>`, `apple-mobile-web-app-title`, `canonical`, `og:*`, `twitter:*` (нэр, домэйн)
 - [ ] `frontend/public/robots.txt` — Sitemap домэйн
 - [ ] `frontend/public/manifest.webmanifest` — `name`, `short_name`, өнгө

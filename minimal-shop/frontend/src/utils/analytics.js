@@ -7,14 +7,17 @@ import { logFunnelEvent } from './trafficSource'
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID
 // Meta Pixel нь зөвхөн жинхэнэ домэйн дээр ажиллана — локал/тест (headless)
 // орчноос хуурамч event илгээгдэж зар сурталчилгааны өгөгдөл бохирдохгүй.
-const IS_LIVE =
-  typeof window !== 'undefined' &&
-  window.location.hostname.endsWith('minimalheregleeshop.com') &&
-  !navigator.webdriver
-// Manuul Gear-ийн Meta Pixel (Boost зар үүнтэй холбогдсон).
-const FB_PIXEL_ID = IS_LIVE ? '1645008566753933' : null
-// Хуучин "Minimal Shop Website" Pixel — өмнөх өгөгдөлтэй тул үргэлжлүүлэн илгээнэ.
-const FB_PIXEL_ID_LEGACY = '1368941812089935'
+const HOST = typeof window !== 'undefined' ? window.location.hostname : ''
+const IS_REAL_VISIT =
+  Boolean(HOST) && HOST !== 'localhost' && HOST !== '127.0.0.1' && !navigator.webdriver
+const IS_MANUUL = IS_REAL_VISIT && HOST.endsWith('minimalheregleeshop.com')
+// Manuul Gear-ийн Meta Pixel (Boost зар үүнтэй холбогдсон). Бусад дэлгүүр
+// өөрийн Pixel-ийг VITE_FB_PIXEL_ID-ээр тавина — Manuul-ийнх руу хэзээ ч илгээхгүй.
+const FB_PIXEL_ID = IS_MANUUL
+  ? '1645008566753933'
+  : (IS_REAL_VISIT && import.meta.env.VITE_FB_PIXEL_ID) || null
+// Хуучин "Minimal Shop Website" Pixel — өмнөх өгөгдөлтэй тул Manuul дээр үргэлжлүүлэн илгээнэ.
+const FB_PIXEL_ID_LEGACY = IS_MANUUL ? '1368941812089935' : null
 
 let initialized = false
 
@@ -58,7 +61,7 @@ export function initAnalytics() {
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
     /* eslint-enable */
     window.fbq('init', FB_PIXEL_ID)
-    window.fbq('init', FB_PIXEL_ID_LEGACY)
+    if (FB_PIXEL_ID_LEGACY) window.fbq('init', FB_PIXEL_ID_LEGACY)
   }
 }
 

@@ -15,13 +15,15 @@ const DEFAULTS = {
   heroEyebrow: 'ЦАХИМ ДЭЛГҮҮР · УЛААНБААТАР',
   heroTitle: 'Зөв хэрэгсэл. Хялбар амьдрал.',
   heroSubtitle: 'Өдөр тутмын хэрэгцээт ухаалаг бүтээгдэхүүнүүд. Илүүц зүйлгүй — зөвхөн ашиглах л бараа.',
-  bankName: 'Хас Банк',
-  bankAccount: 'MN960032005005824809',
-  bankAccountHolder: 'Эрхэмээ Оюунчимэг',
+  // Данс, QR, байршлыг дэлгүүр бүр админаас өөрөө оруулна — кодонд хэний ч
+  // данс бичихгүй (шинэ дэлгүүрт өөр хүний данс харагдахаас сэргийлнэ).
+  bankName: '',
+  bankAccount: '',
+  bankAccountHolder: '',
   qrImage: '',
-  qrNote: '91901642 - Эрхэмээ',
+  qrNote: '',
   pickupAddress: '',
-  pickupMapUrl: 'https://maps.app.goo.gl/EqbSU7HAitxPioyQA',
+  pickupMapUrl: '',
   signatureImage: '',
   // Сайтын буланд харагдах Messenger товчны холбоос (жишээ нь https://m.me/manuulgear).
   messengerUrl: '',

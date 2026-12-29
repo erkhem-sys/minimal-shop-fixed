@@ -51,14 +51,13 @@ async function seed() {
       `INSERT INTO users (name, phone, email, password, role)
        VALUES ($1, $2, $3, $4, 'admin')
        ON CONFLICT (email) DO NOTHING`,
-      ['Админ', '91911642', adminEmail, hashedPassword]
+      ['Админ', process.env.SEED_ADMIN_PHONE || '00000000', adminEmail, hashedPassword]
     )
 
-    // Бараанууд — зөвхөн сан бүрэн хоосон (анхны удаа) үед л нэмнэ. Нэрээр нь
-    // шалгадаг байсан хуучин логик нь admin устгасан барааг deploy бүрд буцаан
-    // нэмдэг асуудал үүсгэж байсан тул (seed script нь деплой бүрд ажилладаг).
+    // Жишээ бараанууд — зөвхөн SEED_SAMPLE_PRODUCTS=true үед, сан хоосон бол
+    // нэмнэ. Шинэ дэлгүүрт Manuul-ийн бараа орохоос сэргийлж анхдагчаар нэмэхгүй.
     const productCount = await client.query('SELECT COUNT(*) FROM products')
-    if (Number(productCount.rows[0].count) === 0) {
+    if (process.env.SEED_SAMPLE_PRODUCTS === 'true' && Number(productCount.rows[0].count) === 0) {
       for (const p of PRODUCTS) {
         await client.query(
           `INSERT INTO products (name, description, price, image, category, stock)

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Loader2, Save, Upload, Check, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../../utils/api'
 import { resolveImageUrl } from '../../utils/image'
-import heroFallback from '../../assets/products/mic-poster.png'
 import SignaturePad from '../../components/SignaturePad'
 import { loadShop } from '../../hooks/useShop'
 
@@ -179,7 +178,7 @@ export default function AdminSettingsPage() {
                 maxLength={60}
                 value={form.shopName}
                 onChange={(e) => update('shopName', e.target.value)}
-                placeholder="Manuul Gear"
+                placeholder="Дэлгүүрийн нэр"
                 className="input-field"
               />
             </div>
@@ -191,7 +190,7 @@ export default function AdminSettingsPage() {
                 maxLength={30}
                 value={form.shopPhone}
                 onChange={(e) => update('shopPhone', e.target.value)}
-                placeholder="91901642"
+                placeholder="99112233"
                 className="input-field"
               />
             </div>
@@ -273,9 +272,9 @@ export default function AdminSettingsPage() {
           </p>
 
           {form.heroImages.length === 0 && (
-            <div className="aspect-[16/10] w-full max-w-sm rounded-xl overflow-hidden bg-sand mb-3">
-              <img src={heroFallback} alt="" className="w-full h-full object-cover" />
-            </div>
+            <p className="text-xs text-clay mb-3">
+              Зураг оруулаагүй байна — нүүр хуудсанд эхний барааны зураг харагдана.
+            </p>
           )}
 
           {form.heroImages.length > 0 && (
@@ -402,7 +401,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={form.bankAccountHolder}
                 onChange={(e) => update('bankAccountHolder', e.target.value)}
-                placeholder="Эрхэмээ Оюунчимэг"
+                placeholder="Данс эзэмшигчийн нэр"
                 className="input-field"
               />
             </div>
@@ -412,7 +411,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={form.bankAccount}
                 onChange={(e) => update('bankAccount', e.target.value)}
-                placeholder="MN960032005005824809"
+                placeholder="MN00 0000 0000 0000 0000"
                 className="input-field"
               />
             </div>
@@ -441,7 +440,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={form.qrNote}
                 onChange={(e) => update('qrNote', e.target.value)}
-                placeholder="91901642 - Эрхэмээ"
+                placeholder="99112233 - Нэр"
                 className="input-field max-w-xs"
               />
             </div>

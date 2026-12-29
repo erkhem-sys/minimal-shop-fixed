@@ -7,7 +7,6 @@ import { resolveImageUrl } from '../utils/image'
 import { formatPrice } from '../utils/format'
 import { CATEGORIES } from '../data/products'
 import { useCombos } from '../hooks/useCombos'
-import heroFallback from '../assets/products/mic-poster.png'
 import Testimonials from '../components/Testimonials'
 import RecentlyViewed from '../components/RecentlyViewed'
 import NewYearBanner from '../components/NewYearBanner'
@@ -94,18 +93,22 @@ export default function HomePage() {
     [products]
   )
 
+  // Админ нүүрний зураг оруулаагүй бол дэлгүүрийн өөрийн барааны зургийг харуулна
+  // (шинэ дэлгүүрт өөр дэлгүүрийн зураг харагдахаас сэргийлнэ).
+  const coverProduct = products.find((p) => p.stock > 0 && p.image) || products.find((p) => p.image)
+  const fallbackSlide = { src: coverProduct ? resolveImageUrl(coverProduct.image) : '', productId: coverProduct?.id || null }
   const heroSlides = settings.heroImages?.length
     ? settings.heroImages.map((slide) => {
         const rawImage = typeof slide === 'string' ? slide : slide?.image
         return {
-          src: resolveImageUrl(rawImage) || heroFallback,
+          src: resolveImageUrl(rawImage) || fallbackSlide.src,
           productId: (typeof slide === 'object' && slide?.productId) || null,
           label: (typeof slide === 'object' && slide?.label) || '',
         }
       })
     : settings.heroImage
-      ? [{ src: resolveImageUrl(settings.heroImage) || heroFallback, productId: null }]
-      : [{ src: heroFallback, productId: null }]
+      ? [{ src: resolveImageUrl(settings.heroImage) || fallbackSlide.src, productId: null }]
+      : [fallbackSlide]
   const [mainSlide, ...otherSlides] = heroSlides
 
   const titleWords = settings.heroTitle.trim().split(/\s+/)
@@ -370,11 +373,11 @@ function HeroBanner({ slide, product, className = '', large = false }) {
   const title = slide.label || product?.name || ''
   const content = (
     <>
-      <img
+      {slide.src && <img
         src={slide.src}
         alt={product?.name || 'Барааны зураг'}
         className="absolute inset-0 z-10 w-full h-full object-contain"
-      />
+      />}
       {(title || product) && (
         <>
           <span className="absolute inset-x-0 bottom-0 z-20 h-2/3 bg-gradient-to-t from-black/60 via-black/0 to-transparent pointer-events-none" />

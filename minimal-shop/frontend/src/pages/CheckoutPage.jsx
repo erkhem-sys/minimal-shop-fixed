@@ -29,11 +29,11 @@ function readSavedInfo() {
 }
 
 const DEFAULT_PAYMENT_SETTINGS = {
-  bankName: 'Хас Банк',
-  bankAccount: 'MN960032005005824809',
-  bankAccountHolder: 'Эрхэмээ Оюунчимэг',
+  bankName: '',
+  bankAccount: '',
+  bankAccountHolder: '',
   qrImage: '',
-  qrNote: '91901642 - Эрхэмээ',
+  qrNote: '',
   pickupAddress: '',
   pickupMapUrl: '',
   messengerUrl: '',
