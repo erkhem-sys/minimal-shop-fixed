@@ -35,6 +35,7 @@ const DEFAULT_PAYMENT_SETTINGS = {
   qrNote: '91901642 - Эрхэмээ',
   pickupAddress: '',
   pickupMapUrl: '',
+  messengerUrl: '',
 }
 
 const DELIVERY_OPTIONS = [
@@ -100,6 +101,10 @@ export default function CheckoutPage() {
   const [submitVisible, setSubmitVisible] = useState(false)
   // Хүргэх цэгийн координат — хүргэлтийн компани жолоочийг үүгээр илгээнэ.
   const [location, setLocation] = useState(() => savedInfo?.location || null)
+  // Газрын зураг заавал биш тул хүсвэл л нээнэ — утсан дээр гүйлгэхэд хуруу зурагт гацдаг.
+  const [showMap, setShowMap] = useState(() => Boolean(savedInfo?.location))
+  // Промо код талбар ил байвал кодгүй хүн "хямдралаас хоцорлоо" гэж код хайхаар гардаг.
+  const [showPromo, setShowPromo] = useState(false)
   const [error, setError] = useState(null)
   const [paymentSettings, setPaymentSettings] = useState(DEFAULT_PAYMENT_SETTINGS)
   const [promoInput, setPromoInput] = useState('')
@@ -139,7 +144,7 @@ export default function CheckoutPage() {
     let active = true
     api
       .get('/settings', {
-        params: { fields: 'bankName,bankAccount,bankAccountHolder,qrImage,qrNote,pickupAddress,pickupMapUrl' },
+        params: { fields: 'bankName,bankAccount,bankAccountHolder,qrImage,qrNote,pickupAddress,pickupMapUrl,messengerUrl' },
       })
       .then(({ data }) => {
         if (active && data.settings) {
@@ -202,6 +207,15 @@ export default function CheckoutPage() {
     return () => document.body.classList.remove('has-sticky-cta')
   }, [showStickyBar])
 
+  // Утсан дээр Messenger товч маягтын талбаруудыг дардаг тул энэ хуудсанд нууж,
+  // оронд нь дээд хэсэгт текст холбоос харуулна.
+  useEffect(() => {
+    document.body.classList.add('checkout-open')
+    return () => document.body.classList.remove('checkout-open')
+  }, [])
+
+  const itemQty = items.reduce((n, i) => n + (Number(i.quantity) || 0), 0)
+
   function forgetSavedInfo() {
     try {
       window.localStorage.removeItem(SAVED_INFO_KEY)
@@ -210,6 +224,7 @@ export default function CheckoutPage() {
     }
     setSavedInfo(null)
     setLocation(null)
+    setShowMap(false)
     setForm((f) => ({
       ...f,
       name: user?.name || '',
@@ -312,15 +327,45 @@ export default function CheckoutPage() {
           {/* Contact & delivery address */}
           <section>
             <p className="eyebrow mb-4"><span className="eyebrow-dot" />Хүргэлтийн мэдээлэл</p>
-            <div className="mb-4 flex items-start gap-3 rounded-xl bg-navy/5 border border-navy/15 p-4">
-              <Truck size={18} className="text-navy shrink-0 mt-0.5" />
-              <div className="text-sm">
-                <p className="font-semibold">Хүргэлт үнэгүй</p>
-                <p className="text-clay mt-0.5">
-                  Хаяг, утасны дугаараа үлдээнэ үү. Хүргэлтийн ажилтан тантай утсаар холбогдож, бараагаа хүргэнэ.
-                  Урьдчилж төлөх шаардлагагүй — бараагаа хүлээж авахдаа төлнө.
-                </p>
+            {/* Утсан дээр юу авч, хэдийг төлөхөө эхэнд нь харуулна (дэлгэрэнгүй нь доор). */}
+            <div className="lg:hidden mb-3 flex items-center gap-3 rounded-xl border border-rule p-3">
+              <div className="flex -space-x-3 shrink-0">
+                {items.slice(0, 3).map((item) => (
+                  <img
+                    key={item.id}
+                    src={resolveImageUrl(item.image)}
+                    alt=""
+                    className="w-12 h-12 rounded-lg object-cover bg-sand border-2 border-white"
+                  />
+                ))}
               </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium leading-snug line-clamp-2">
+                  {items.length === 1 ? items[0].name : `${itemQty} бараа`}
+                </p>
+                {items.length === 1 && <p className="text-xs text-clay">{itemQty} ширхэг</p>}
+              </div>
+              <p className="price-tag font-bold text-navy shrink-0">{formatPrice(total)}</p>
+            </div>
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl bg-navy/5 border border-navy/15 px-4 py-3 text-sm">
+              <Truck size={17} className="text-navy shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                <span className="font-semibold">Хүргэлт үнэгүй.</span>{' '}
+                <span className="text-clay">Урьдчилгаагүй — бараагаа шалгаж хүлээж аваад төлнө.</span>
+                {paymentSettings.messengerUrl && (
+                  <>
+                    {' '}
+                    <a
+                      href={paymentSettings.messengerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-navy underline underline-offset-2 whitespace-nowrap"
+                    >
+                      Асуух зүйл байвал бичээрэй
+                    </a>
+                  </>
+                )}
+              </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {savedInfo && (
@@ -425,11 +470,24 @@ export default function CheckoutPage() {
                 onChange={(e) => update('address', e.target.value)}
                 className="input-field sm:col-span-2"
               />
-              {form.delivery !== 'pickup' && form.district !== COUNTRYSIDE && (
-                <Suspense fallback={<div className="sm:col-span-2 h-56 rounded-xl bg-sand animate-pulse" />}>
-                  <LocationPicker value={location} onChange={setLocation} district={form.district} />
-                </Suspense>
-              )}
+              {form.delivery !== 'pickup' && form.district !== COUNTRYSIDE &&
+                (showMap ? (
+                  <Suspense fallback={<div className="sm:col-span-2 h-56 rounded-xl bg-sand animate-pulse" />}>
+                    <LocationPicker value={location} onChange={setLocation} district={form.district} />
+                  </Suspense>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowMap(true)}
+                    className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-dashed border-rule px-4 py-3 text-left hover:border-navy transition-colors"
+                  >
+                    <MapPin size={18} className="text-navy shrink-0" />
+                    <span className="text-sm leading-snug">
+                      <span className="font-medium">Байршлаа газрын зураг дээр тэмдэглэх</span>{' '}
+                      <span className="text-clay">(заавал биш — жолооч хурдан олно)</span>
+                    </span>
+                  </button>
+                ))}
             </div>
           </section>
 
@@ -601,10 +659,19 @@ export default function CheckoutPage() {
                     <X size={15} />
                   </button>
                 </div>
+              ) : !showPromo && !promoError ? (
+                <button
+                  type="button"
+                  onClick={() => setShowPromo(true)}
+                  className="text-sm text-clay hover:text-navy underline-offset-2 hover:underline"
+                >
+                  Промо код байгаа юу?
+                </button>
               ) : (
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    autoFocus={!promoError}
                     placeholder="Промо код"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}

@@ -137,3 +137,11 @@
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Захиалгын хуудсанд утсан дээр Messenger товч талбаруудыг дардаг тул нууна —
+   оронд нь хуудасны дээд хэсэгт "Асуух зүйл байвал бичээрэй" холбоос бий. */
+@media (max-width: 1023px) {
+  body.checkout-open .messenger-fab {
+    display: none;
+  }
+}
