@@ -1,56 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import api from '../utils/api'
+import { useShop } from '../hooks/useShop'
+import { SHOP_TAGLINE } from '../config/shop'
 import Header from './Header'
 import Footer from './Footer'
 import SeasonalSnow from './SeasonalSnow'
 import MessengerButton from './MessengerButton'
 
-// Хөтчийн таб болон Google-д харагдах хуудасны гарчиг. Барааны хуудас
-// өөрийн гарчгийг (барааны нэр) өөрөө тохируулна.
+// Хөтчийн таб болон Google-д харагдах хуудасны гарчиг. Бараа болон combo-ийн
+// хуудас өөрийн гарчгийг (барааны нэр) өөрөө тохируулна.
 const PAGE_TITLES = {
-  '/': 'Manuul Gear — Зөв хэрэгсэл, хялбар амьдрал',
-  '/products': 'Бүх бараа | Manuul Gear',
-  '/cart': 'Сагс | Manuul Gear',
-  '/checkout': 'Захиалга баталгаажуулах | Manuul Gear',
-  '/track-order': 'Захиалга хянах | Manuul Gear',
-  '/login': 'Нэвтрэх | Manuul Gear',
-  '/register': 'Бүртгүүлэх | Manuul Gear',
-  '/forgot-password': 'Нууц үг сэргээх | Manuul Gear',
-  '/reset-password': 'Нууц үг сэргээх | Manuul Gear',
-  '/profile': 'Миний мэдээлэл | Manuul Gear',
-  '/about': 'Бидний тухай | Manuul Gear',
-  '/contact': 'Холбоо барих | Manuul Gear',
+  '/products': 'Бүх бараа',
+  '/bulk': 'Байгууллагын захиалга',
+  '/cart': 'Сагс',
+  '/checkout': 'Захиалга баталгаажуулах',
+  '/track-order': 'Захиалга хянах',
+  '/login': 'Нэвтрэх',
+  '/register': 'Бүртгүүлэх',
+  '/forgot-password': 'Нууц үг сэргээх',
+  '/reset-password': 'Нууц үг сэргээх',
+  '/profile': 'Миний мэдээлэл',
+  '/about': 'Бидний тухай',
+  '/contact': 'Холбоо барих',
 }
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const { shopName, logoImage, messengerUrl, announcement } = useShop()
 
   useEffect(() => {
-    if (/^\/products\/[^/]+/.test(pathname)) return
-    if (pathname.startsWith('/order-confirmation')) document.title = 'Захиалга баталгаажлаа | Manuul Gear'
-    else document.title = PAGE_TITLES[pathname] || 'Хуудас олдсонгүй | Manuul Gear'
-  }, [pathname])
-
-  const [logoImage, setLogoImage] = useState('')
-  const [messengerUrl, setMessengerUrl] = useState('')
-  const [announcement, setAnnouncement] = useState('')
-
-  useEffect(() => {
-    let active = true
-    api
-      .get('/settings/logo')
-      .then(({ data }) => {
-        if (!active) return
-        if (data.logoImage) setLogoImage(data.logoImage)
-        if (data.messengerUrl) setMessengerUrl(data.messengerUrl)
-        if (data.announcement) setAnnouncement(data.announcement)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [])
+    if (/^\/(products|combo)\/[^/]+/.test(pathname)) return
+    if (pathname === '/') document.title = `${shopName} — ${SHOP_TAGLINE}`
+    else if (pathname.startsWith('/order-confirmation')) document.title = `Захиалга баталгаажлаа | ${shopName}`
+    else document.title = `${PAGE_TITLES[pathname] || 'Хуудас олдсонгүй'} | ${shopName}`
+  }, [pathname, shopName])
 
   return (
     <div className="min-h-screen flex flex-col">

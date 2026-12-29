@@ -1,12 +1,14 @@
 import pool from '../config/db.js'
 import { sanitizeString } from '../utils/validation.js'
 import { toImageUrl } from '../utils/imageData.js'
+import { SHOP_DEFAULTS, SHOP_KEYS, clearShopInfoCache } from '../utils/shopInfo.js'
 
 // Нүүр хуудасны hero хэсэг болон checkout-ийн төлбөрийн мэдээллийн анхны
 // (админ хараахан засаагүй үеийн) утгууд.
 const DEFAULT_ANNOUNCEMENT = 'Хүргэлт үнэгүй | Хүлээж аваад төлнө'
 
 const DEFAULTS = {
+  ...SHOP_DEFAULTS,
   logoImage: '',
   heroImage: '',
   heroImages: [],
@@ -35,7 +37,7 @@ const MAX_IMAGE_VALUE_LENGTH = 3_000_000
 // тэс өөр, хамаагүй том хязгаартай байх ёстой (тайрвал зургийг эвдэнэ).
 function maxLengthFor(key) {
   if (key === 'logoImage' || key === 'heroImage' || key === 'qrImage' || key === 'signatureImage') return MAX_IMAGE_VALUE_LENGTH
-  if (key === 'heroSubtitle') return 500
+  if (key === 'heroSubtitle' || key === 'shopDescription') return 500
   return 200
 }
 
@@ -148,10 +150,13 @@ export async function getAdminSettings(req, res) {
 export async function getLogoSetting(req, res) {
   // Messenger холбоосыг ч энд хамт өгнө — бүх хуудас ачаалагдах бүрд нэмэлт хүсэлт гаргахгүйн тулд.
   const result = await pool.query(
-    "SELECT key, value FROM settings WHERE key IN ('logoImage', 'messengerUrl', 'announcement')"
+    'SELECT key, value FROM settings WHERE key = ANY($1)',
+    [['logoImage', 'messengerUrl', 'announcement', ...SHOP_KEYS]]
   )
   const values = Object.fromEntries(result.rows.map((r) => [r.key, r.value]))
   res.json({
+    // Дэлгүүрийн нэр, утас г.м. — бүх хуудсанд (header, footer, гарчиг) хэрэгтэй.
+    ...Object.fromEntries(SHOP_KEYS.map((k) => [k, values[k] || SHOP_DEFAULTS[k]])),
     logoImage: toImageUrl('/api/settings/image/logoImage', values.logoImage || ''),
     messengerUrl: values.messengerUrl || '',
     announcement: 'announcement' in values ? values.announcement : DEFAULT_ANNOUNCEMENT,
@@ -170,7 +175,7 @@ export async function updateSettings(req, res) {
         return res.status(400).json({ message: 'Нүүр хуудасны зургийн жагсаалт буруу байна.' })
       }
       updates.push([key, JSON.stringify(images)])
-    } else if (key === 'messengerUrl') {
+    } else if (key === 'messengerUrl' || key === 'shopFacebookUrl') {
       // Зөвхөн https холбоос зөвшөөрнө (javascript: г.м. хортой утгаас сэргийлнэ).
       const url = sanitizeString(req.body[key], 200)
       updates.push([key, /^https:\/\/\S+$/i.test(url) ? url : ''])
@@ -187,6 +192,7 @@ export async function updateSettings(req, res) {
     )
   }
 
+  clearShopInfoCache()
   const settings = await loadSettings()
   res.json({ settings })
 }

@@ -1,5 +1,8 @@
 import resend, { isMailConfigured } from '../config/resend.js'
 import { getBankDetails } from '../controllers/settingsController.js'
+import { getShopInfo, mailFrom } from './shopInfo.js'
+
+const SITE_URL = (process.env.FRONTEND_URL || 'https://www.minimalheregleeshop.com').replace(/\/$/, '')
 
 // Хэрэглэгч рүү явсан имэйлд "Хариу бичих" дарахад дэлгүүрийн имэйл рүү очно.
 const customerReplyTo = process.env.NOTIFY_EMAIL || undefined
@@ -36,6 +39,7 @@ const PAYMENT_LABELS = {
 // уг функцийг дуудагч тал "await"-гүйгээр дуудна (fire-and-forget).
 export async function sendNewOrderEmail(order, items) {
   if (!isMailConfigured) return
+  const shop = await getShopInfo()
 
   const itemsText = items
     .map((item) => `  • ${item.product_name} × ${item.quantity} — ${formatMNT(item.price * item.quantity)}`)
@@ -58,7 +62,7 @@ ${order.gift_message || order.gift_sender_phone ? `\n🎁 БЭЛЭГ${order.gift
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
       subject: `Шинэ захиалга #${order.id} — ${formatMNT(order.total)}`,
       text: body,
@@ -72,6 +76,7 @@ ${order.gift_message || order.gift_sender_phone ? `\n🎁 БЭЛЭГ${order.gift
 // Дутуу орхисон захиалга — аль болох хурдан залгавал захиалга болох магадлал өндөр.
 export async function sendAbandonedEmail(rows) {
   if (!isMailConfigured || rows.length === 0) return
+  const shop = await getShopInfo()
   const list = rows
     .map((r) => {
       const items = (r.items || []).map((i) => `${i.name || '#' + i.id} × ${i.quantity}`).join(', ')
@@ -82,10 +87,10 @@ export async function sendAbandonedEmail(rows) {
 
 ${list}
 
-Жагсаалт: https://www.minimalheregleeshop.com/admin/abandoned`
+Жагсаалт: ${SITE_URL}/admin/abandoned`
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
       subject: rows.length === 1
         ? `Дутуу захиалга: ${rows[0].phone} — ${formatMNT(rows[0].total)}`
@@ -101,6 +106,7 @@ ${list}
 // Байгууллагын (олноор) захиалгын хүсэлт — үнэ тохирох гэж admin хурдан залгах ёстой.
 export async function sendBulkInquiryEmail(inquiry) {
   if (!isMailConfigured) return
+  const shop = await getShopInfo()
   const body = `Байгууллагын захиалгын хүсэлт ирлээ
 
 Байгууллага: ${inquiry.company || '—'}
@@ -110,10 +116,10 @@ export async function sendBulkInquiryEmail(inquiry) {
 Тоо ширхэг: ${inquiry.quantity}
 Тэмдэглэл: ${inquiry.note || '—'}
 
-Жагсаалт: https://www.minimalheregleeshop.com/admin/bulk`
+Жагсаалт: ${SITE_URL}/admin/bulk`
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
       subject: `Байгууллагын захиалга: ${inquiry.quantity} ширхэг — ${inquiry.company || inquiry.phone}`,
       text: body,
@@ -129,6 +135,7 @@ export async function sendBulkInquiryEmail(inquiry) {
 // Захиалгын маягтад имэйл заавал биш талбар тул зөвхөн өгсөн үед л дуудагдана.
 export async function sendOrderConfirmationEmail(order, items) {
   if (!isMailConfigured) return
+  const shop = await getShopInfo()
 
   const itemsText = items
     .map((item) => `  • ${item.product_name} × ${item.quantity} — ${formatMNT(item.price * item.quantity)}`)
@@ -141,7 +148,7 @@ export async function sendOrderConfirmationEmail(order, items) {
       bankBlock = `
 Төлбөр шилжүүлэх данс:
   ${bank.bankName}: ${bank.bankAccount}
-  Хүлээн авагч: ${bank.bankAccountHolder} (Manuul Gear)
+  Хүлээн авагч: ${bank.bankAccountHolder} (${shop.shopName})
   Дүн: ${formatMNT(order.total)}
   Гүйлгээний утга: ${transferReference(order)}
 
@@ -167,14 +174,14 @@ ${discountLine(order)}
 Төлбөр: ${PAYMENT_LABELS[order.payment_method] || order.payment_method}
 Хаяг: ${order.customer_address}, ${order.customer_district}
 ${bankBlock}
-Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал 91901642 дугаар руу залгаарай.
+Бид удахгүй тантай холбогдож захиалгаа баталгаажуулна. Асуух зүйл байвал ${shop.shopPhone} дугаар руу залгаарай.
 
 Хүндэтгэсэн,
-Manuul Gear`
+${shop.shopName}`
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: order.customer_email,
       replyTo: customerReplyTo,
       subject: `Таны захиалга #${order.id} хүлээн авагдлаа`,
@@ -190,6 +197,7 @@ Manuul Gear`
 // үед admin-д мэдэгдэнэ. products нь [{ name, stock }] хэлбэртэй байна.
 export async function sendLowStockEmail(products) {
   if (!isMailConfigured || products.length === 0) return
+  const shop = await getShopInfo()
 
   const itemsText = products
     .map((p) => `  • ${p.name} — ${p.stock === 0 ? 'дууссан' : `${p.stock} ширхэг үлдсэн`}`)
@@ -203,7 +211,7 @@ ${itemsText}
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
       subject: `Барааны үлдэгдэл бага байна (${products.length} бараа)`,
       text: body,
@@ -236,6 +244,7 @@ const STATUS_MESSAGES = {
 }
 
 export async function sendOrderStatusEmail(order) {
+  const shop = await getShopInfo()
   const message = STATUS_MESSAGES[order.status]
   if (!resend || !message || !order.customer_email) return
 
@@ -249,14 +258,14 @@ ${message.text}
 
 Захиалгаа хянах: ${siteUrl}/track-order
 
-Асуух зүйл байвал 91901642 дугаар руу залгаарай.
+Асуух зүйл байвал ${shop.shopPhone} дугаар руу залгаарай.
 
 Хүндэтгэсэн,
-Manuul Gear`
+${shop.shopName}`
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: order.customer_email,
       replyTo: customerReplyTo,
       subject: message.subject(order.id),
@@ -272,6 +281,7 @@ Manuul Gear`
 // Амжилттай илгээсэн бол true буцаана.
 export async function sendBackInStockEmail(alert, product) {
   if (!resend || !alert.email) return false
+  const shop = await getShopInfo()
   const siteUrl = (process.env.FRONTEND_URL || 'https://www.minimalheregleeshop.com').replace(/\/$/, '')
   const body = `Сайн байна уу${alert.name ? `, ${alert.name}` : ''}!
 
@@ -280,14 +290,14 @@ export async function sendBackInStockEmail(alert, product) {
 Тоо хэмжээ хязгаартай тул эртхэн захиалаарай:
 ${siteUrl}/products/${product.id}?utm_source=email&utm_campaign=back_in_stock
 
-Асуух зүйл байвал 91901642 дугаар руу залгаарай.
+Асуух зүйл байвал ${shop.shopPhone} дугаар руу залгаарай.
 
 Хүндэтгэсэн,
-Manuul Gear`
+${shop.shopName}`
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: alert.email,
       replyTo: customerReplyTo,
       subject: `"${product.name}" бараа ирлээ!`,
@@ -304,6 +314,7 @@ Manuul Gear`
 // Бараа ирэхэд админд хэн хүлээж байсныг (утасны жагсаалт) мэдэгдэнэ.
 export async function sendRestockAdminEmail(product, alerts) {
   if (!isMailConfigured || alerts.length === 0) return
+  const shop = await getShopInfo()
   const lines = alerts
     .map((a) => `  • ${a.phone}${a.name ? ` — ${a.name}` : ''}${a.email ? ` (${a.email}, имэйлээр мэдэгдсэн)` : ''}`)
     .join('\n')
@@ -317,7 +328,7 @@ Admin → Хянах самбар → "Бараа хүлээж буй хүмүү
 
   try {
     const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+      from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
       subject: `"${product.name}" ирлээ — ${alerts.length} хүн хүлээж байна`,
       text: body,

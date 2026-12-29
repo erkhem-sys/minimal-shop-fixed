@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { Loader2, Phone, Check, Trash2, Info, MessageSquare } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
+import { useShop } from '../../hooks/useShop'
 
 // Утасны мессеж апп-ыг бэлэн тексттэй нээнэ.
-function smsLink(item) {
+function smsLink(item, shopName) {
   const names = item.items.map((i) => i.name || '').filter(Boolean).join(', ')
-  const text = `Сайн байна уу! Manuul Gear дэлгүүр байна. Та манай сайтаас ${names} (${formatPrice(item.total)}) захиалах гэж байгаад дуусгаагүй байсан. Тусламж хэрэгтэй бол хариу бичээрэй. Үнэгүй хүргэнэ. minimalheregleeshop.com`
+  const text = `Сайн байна уу! ${shopName} дэлгүүр байна. Та манай сайтаас ${names} (${formatPrice(item.total)}) захиалах гэж байгаад дуусгаагүй байсан. Тусламж хэрэгтэй бол хариу бичээрэй. Үнэгүй хүргэнэ. ${window.location.host.replace(/^www\./, '')}`
   return `sms:${item.phone}?body=${encodeURIComponent(text)}`
 }
 
@@ -22,6 +23,7 @@ function timeAgo(dateStr) {
 // Дутуу орхисон захиалга: захиалгын хуудсанд утсаа бичсэн боловч захиалга
 // өгөөгүй хүмүүс. Залгаж туслаад "Залгасан" гэж тэмдэглэнэ.
 export default function AdminAbandonedPage() {
+  const { shopName } = useShop()
   const [list, setList] = useState([])
   const [recovered, setRecovered] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -138,7 +140,7 @@ export default function AdminAbandonedPage() {
                   <a href={`tel:${item.phone}`} className="btn-primary !py-2 !px-4 text-sm">
                     <Phone size={14} /> Залгах
                   </a>
-                  <a href={smsLink(item)} className="btn-secondary !py-2 !px-4 text-sm">
+                  <a href={smsLink(item, shopName)} className="btn-secondary !py-2 !px-4 text-sm">
                     <MessageSquare size={14} /> SMS бичих
                   </a>
                   <button
@@ -168,7 +170,7 @@ export default function AdminAbandonedPage() {
         <p>
           Утсаа бичээд 10 минут захиалаагүй хүн гарвал танд имэйлээр мэдэгдэнэ — аль болох хурдан холбогдоорой.
           Танихгүй дугаараас залгахад ихэнх хүн авдаггүй тул эхлээд SMS бичээд дараа нь залгаарай.
-          Эелдэгээр, жишээ нь "Сайн байна уу, Manuul Gear-ээс залгаж байна. Захиалга хийх гэж байгаад дуусгаагүй
+          Эелдэгээр, жишээ нь "Сайн байна уу, {shopName}-ээс залгаж байна. Захиалга хийх гэж байгаад дуусгаагүй
           байсан тул тусламж хэрэгтэй эсэхийг асуух гэсэн юм" гэж эхлээрэй. Мэдээлэл 30 хоногийн дараа автоматаар
           устана.
         </p>

@@ -66,7 +66,7 @@ export default function AdminBulkPage() {
           rel="noopener noreferrer"
           className="font-mono text-navy hover:underline inline-flex items-center gap-1"
         >
-          minimalheregleeshop.com/bulk <ExternalLink size={12} />
+          {window.location.host.replace(/^www\./, '')}/bulk <ExternalLink size={12} />
         </a>
       </p>
 

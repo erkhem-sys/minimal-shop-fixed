@@ -6,12 +6,16 @@ import { useAuth } from '../context/AuthContext'
 import { useActiveCategories } from '../hooks/useActiveCategories'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
+import { useShop } from '../hooks/useShop'
+import { logoLines } from '../config/shop'
 
 export default function Header({ logoImage }) {
   const { itemCount } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { shopName } = useShop()
+  const [logoTop, logoBottom] = logoLines(shopName)
   const categories = useActiveCategories()
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
@@ -31,13 +35,13 @@ export default function Header({ logoImage }) {
         <div className="flex items-center justify-between h-20 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             {logoImage ? (
-              <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+              <img src={resolveImageUrl(logoImage)} alt={shopName} className="w-9 h-9 object-contain" />
             ) : (
               <ManulMark className="w-9 h-9" />
             )}
             <span className="leading-tight">
-              <span className="block font-display font-bold text-sm tracking-tight">MANUUL</span>
-              <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>
+              <span className="block font-display font-bold text-sm tracking-tight">{logoTop}</span>
+              {logoBottom && <span className="block text-[9px] font-medium tracking-widest text-clay">{logoBottom}</span>}
             </span>
           </Link>
 

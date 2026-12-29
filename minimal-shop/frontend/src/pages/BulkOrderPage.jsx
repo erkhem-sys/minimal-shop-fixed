@@ -5,9 +5,9 @@ import api from '../utils/api'
 import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { trackLead } from '../utils/analytics'
+import { useShop } from '../hooks/useShop'
 
 const MIN_QTY = 5
-const SHOP_PHONE = '91901642'
 
 const BENEFITS = [
   { icon: Tags, title: 'Тусгай үнэ', text: `${MIN_QTY}+ ширхэгт тоо ширхгээс хамаарч хямдарна` },
@@ -18,6 +18,7 @@ const BENEFITS = [
 // Байгууллагын (олноор) захиалга: тоо ширхэг, утсаа үлдээхэд admin залгаж үнэ
 // тохирно. FB-д байгууллагуудад шууд хуваалцах холбоос: /bulk (?product=ID).
 export default function BulkOrderPage() {
+  const { shopName, shopPhone: SHOP_PHONE } = useShop()
   const [params] = useSearchParams()
   const [products, setProducts] = useState([])
   const [form, setForm] = useState({
@@ -34,11 +35,11 @@ export default function BulkOrderPage() {
 
   useEffect(() => {
     const prev = document.title
-    document.title = 'Байгууллагын захиалга | Manuul Gear'
+    document.title = `Байгууллагын захиалга | ${shopName}`
     return () => {
       document.title = prev
     }
-  }, [])
+  }, [shopName])
 
   useEffect(() => {
     api

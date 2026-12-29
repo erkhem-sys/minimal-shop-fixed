@@ -4,10 +4,16 @@ import api from '../../utils/api'
 import { resolveImageUrl } from '../../utils/image'
 import heroFallback from '../../assets/products/mic-poster.png'
 import SignaturePad from '../../components/SignaturePad'
+import { loadShop } from '../../hooks/useShop'
 
 const MAX_HERO_IMAGES = 6
 
 const EMPTY_FORM = {
+  shopName: '',
+  shopPhone: '',
+  shopEmail: '',
+  shopFacebookUrl: '',
+  shopDescription: '',
   logoImage: '',
   heroImage: '',
   heroImages: [],
@@ -132,6 +138,8 @@ export default function AdminSettingsPage() {
     try {
       const { data } = await api.put('/settings', form)
       setForm({ ...EMPTY_FORM, ...data.settings })
+      // Header, footer г.м. дэлгүүрийн нэр/утсыг шинэ утгаар дахин уншина.
+      loadShop(true)
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch (err) {
@@ -158,6 +166,74 @@ export default function AdminSettingsPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-white border border-rule rounded-xl p-6">
         <div>
+          <p className="eyebrow mb-1"><span className="eyebrow-dot" />Дэлгүүрийн мэдээлэл</p>
+          <p className="text-xs text-clay mb-4">
+            Header, footer, "Холбоо барих", падаан болон имэйлүүдэд харагдана.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="shopName" className="text-sm font-medium block mb-1.5">Дэлгүүрийн нэр</label>
+              <input
+                id="shopName"
+                type="text"
+                maxLength={60}
+                value={form.shopName}
+                onChange={(e) => update('shopName', e.target.value)}
+                placeholder="Manuul Gear"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label htmlFor="shopPhone" className="text-sm font-medium block mb-1.5">Утас</label>
+              <input
+                id="shopPhone"
+                type="tel"
+                maxLength={30}
+                value={form.shopPhone}
+                onChange={(e) => update('shopPhone', e.target.value)}
+                placeholder="91901642"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label htmlFor="shopEmail" className="text-sm font-medium block mb-1.5">Имэйл</label>
+              <input
+                id="shopEmail"
+                type="email"
+                maxLength={120}
+                value={form.shopEmail}
+                onChange={(e) => update('shopEmail', e.target.value)}
+                placeholder="shop@gmail.com"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label htmlFor="shopFacebookUrl" className="text-sm font-medium block mb-1.5">Facebook хуудас</label>
+              <input
+                id="shopFacebookUrl"
+                type="url"
+                value={form.shopFacebookUrl}
+                onChange={(e) => update('shopFacebookUrl', e.target.value)}
+                placeholder="https://facebook.com/..."
+                className="input-field"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="shopDescription" className="text-sm font-medium block mb-1.5">Товч тайлбар</label>
+              <textarea
+                id="shopDescription"
+                rows={2}
+                maxLength={300}
+                value={form.shopDescription}
+                onChange={(e) => update('shopDescription', e.target.value)}
+                placeholder="Footer болон 'Бидний тухай' хуудсанд харагдана."
+                className="input-field"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
           <label className="text-sm font-medium block mb-1.5">Лого</label>
           <p className="text-xs text-clay mb-3">
             Сайтын header, footer болон admin панелд харагдах лого. Юу ч оруулаагүй бол анхны

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Copy, Check, Landmark } from 'lucide-react'
 import api from '../utils/api'
 import { formatPrice } from '../utils/format'
+import { useShop } from '../hooks/useShop'
 
 // Банкны шилжүүлгийн "гүйлгээний утга" — backend-ийн transferReference()-тэй ижил хэлбэр.
 export function transferReference(orderId, phone) {
@@ -49,6 +50,7 @@ function CopyRow({ label, value, display, highlight = false }) {
 // Захиалга өгсний дараа банкны шилжүүлгээр төлөх хэрэглэгчид дансны мэдээлэл,
 // дүн, гүйлгээний утгыг хуулах товчтой харуулна.
 export default function BankTransferInfo({ orderId, phone, total, className = '' }) {
+  const { shopName } = useShop()
   const [bank, setBank] = useState(null)
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function BankTransferInfo({ orderId, phone, total, className = ''
       </div>
       <p className="text-xs text-clay mb-4">
         {bank.bankName} · Хүлээн авагч: {bank.bankAccountHolder}{' '}
-        <span className="text-ink font-medium">(Manuul Gear)</span>
+        <span className="text-ink font-medium">({shopName})</span>
       </p>
 
       <div className="space-y-2">

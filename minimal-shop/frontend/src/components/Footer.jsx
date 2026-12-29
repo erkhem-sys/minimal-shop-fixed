@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { Facebook, MessageCircle, Mail, MapPin, Phone, Truck, Wallet, RotateCcw, ShieldCheck } from 'lucide-react'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
+import { useShop } from '../hooks/useShop'
+import { formatPhone, logoLines, telHref } from '../config/shop'
 
 const PROMISES = [
   { icon: Truck, title: 'Хүргэлт үнэгүй', text: 'Улаанбаатар хотод' },
@@ -27,6 +29,9 @@ const linkClass = 'hover:text-navy transition-colors'
 const contactClass = 'hover:text-navy transition-colors flex items-center gap-2.5'
 
 export default function Footer({ logoImage }) {
+  const shop = useShop()
+  const [logoTop, logoBottom] = logoLines(shop.shopName)
+  const messengerHref = shop.messengerUrl || shop.shopFacebookUrl
   return (
     <footer className="border-t hairline border-solid mt-24">
       {/* Дэлгүүрийн амлалтууд — хуудас бүрийн доор итгэл төрүүлнэ. */}
@@ -51,22 +56,19 @@ export default function Footer({ logoImage }) {
           <div className="col-span-2 md:col-span-5">
             <div className="flex items-center gap-2.5 mb-4">
               {logoImage ? (
-                <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+                <img src={resolveImageUrl(logoImage)} alt={shop.shopName} className="w-9 h-9 object-contain" />
               ) : (
                 <ManulMark className="w-9 h-9" />
               )}
               <span className="leading-tight">
-                <span className="block font-display font-bold text-sm">MANUUL</span>
-                <span className="block text-[9px] font-medium tracking-widest text-clay">GEAR</span>
+                <span className="block font-display font-bold text-sm">{logoTop}</span>
+                {logoBottom && <span className="block text-[9px] font-medium tracking-widest text-clay">{logoBottom}</span>}
               </span>
             </div>
-            <p className="text-sm text-clay max-w-xs leading-relaxed">
-              Гэр, ажлын байран дахь өдөр тутмын хэрэгцээт зүйлсийг олж өгдөг жижиг дэлгүүр.
-              Илүүц зүйлгүй — зөвхөн ашиглах л бараа.
-            </p>
+            <p className="text-sm text-clay max-w-xs leading-relaxed">{shop.shopDescription}</p>
             <div className="mt-5 flex items-center gap-2">
               <a
-                href="https://facebook.com/minimalhergleeshop"
+                href={shop.shopFacebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -75,7 +77,7 @@ export default function Footer({ logoImage }) {
                 <Facebook size={16} />
               </a>
               <a
-                href="https://m.me/minimalhergleeshop"
+                href={messengerHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Messenger"
@@ -108,17 +110,17 @@ export default function Footer({ logoImage }) {
             <p className="eyebrow mb-4"><span className="eyebrow-dot" />Холбоо барих</p>
             <ul className="space-y-2.5 text-sm text-clay">
               <li>
-                <a href="tel:91901642" className={contactClass}>
-                  <Phone size={16} /> 9190 1642
+                <a href={telHref(shop.shopPhone)} className={contactClass}>
+                  <Phone size={16} /> {formatPhone(shop.shopPhone)}
                 </a>
               </li>
               <li>
-                <a href="mailto:manuulgear@gmail.com" className={contactClass}>
-                  <Mail size={16} /> manuulgear@gmail.com
+                <a href={`mailto:${shop.shopEmail}`} className={contactClass}>
+                  <Mail size={16} /> {shop.shopEmail}
                 </a>
               </li>
               <li>
-                <a href="https://m.me/minimalhergleeshop" target="_blank" rel="noopener noreferrer" className={contactClass}>
+                <a href={messengerHref} target="_blank" rel="noopener noreferrer" className={contactClass}>
                   <MessageCircle size={16} /> Messenger-ээр бичих
                 </a>
               </li>
@@ -131,7 +133,7 @@ export default function Footer({ logoImage }) {
 
         <div className="border-t hairline border-solid mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-clay">
           <p>
-            © {new Date().getFullYear()} Manuul Gear. Бүх эрх хуулиар хамгаалагдсан.{' '}
+            © {new Date().getFullYear()} {shop.shopName}. Бүх эрх хуулиар хамгаалагдсан.{' '}
             <a
               href="https://web.manuulgear.workers.dev/"
               target="_blank"

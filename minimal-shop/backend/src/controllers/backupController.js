@@ -1,4 +1,5 @@
 import resend, { isMailConfigured } from '../config/resend.js'
+import { getShopInfo, mailFrom } from '../utils/shopInfo.js'
 import { dumpDatabase } from '../utils/backup.js'
 
 // Гадны cron үйлчилгээ (жишээ нь cron-job.org) тогтмол хугацаанд энэ
@@ -23,8 +24,9 @@ export async function triggerBackup(req, res) {
     .map(([table, rows]) => `  • ${table}: ${rows.length} мөр`)
     .join('\n')
 
+  const shop = await getShopInfo()
   const { error } = await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || 'Manuul Gear <onboarding@resend.dev>',
+    from: mailFrom(shop),
     to: process.env.NOTIFY_EMAIL,
     subject: `Өгөгдлийн сангийн нөөцлөлт — ${dateLabel}`,
     text: `Хавсралтад (backup-${dateLabel}.json) өгөгдлийн сангийн бүрэн хуулбар байна.\n\n${counts}\n\nЭнэ файлыг аюулгүй газар (жишээ нь Google Drive) хадгалж байгаарай.`,

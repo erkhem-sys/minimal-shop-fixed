@@ -24,12 +24,15 @@ import MessengerOrderButton from '../components/MessengerOrderButton'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 import { trackViewContent } from '../utils/analytics'
 import { compressImageFile } from '../utils/compressImage'
+import { useShop } from '../hooks/useShop'
+import { telHref } from '../config/shop'
 
 const MAX_REVIEW_PHOTOS = 3
 
 const RELATED_COUNT = 4
 
 export default function ProductDetailPage() {
+  const { shopName, shopPhone } = useShop()
   const { id } = useParams()
   const navigate = useNavigate()
   const { addItem } = useCart()
@@ -160,7 +163,7 @@ export default function ProductDetailPage() {
   useEffect(() => {
     if (!product?.name) return
     const previous = document.title
-    document.title = `${product.name} | Manuul Gear`
+    document.title = `${product.name} | ${shopName}`
     return () => {
       document.title = previous
     }
@@ -572,8 +575,8 @@ export default function ProductDetailPage() {
                 <MessageCircle size={15} /> Messenger-ээр асуух
               </a>
             )}
-            <a href="tel:91901642" className="inline-flex items-center gap-1.5 font-medium hover:text-navy">
-              <Phone size={14} /> 91901642
+            <a href={telHref(shopPhone)} className="inline-flex items-center gap-1.5 font-medium hover:text-navy">
+              <Phone size={14} /> {shopPhone}
             </a>
           </div>
 

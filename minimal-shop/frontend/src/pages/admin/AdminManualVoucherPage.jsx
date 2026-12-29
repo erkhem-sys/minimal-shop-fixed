@@ -3,6 +3,7 @@ import { Plus, Trash2, Printer } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice } from '../../utils/format'
 import { resolveImageUrl } from '../../utils/image'
+import { useShop } from '../../hooks/useShop'
 
 function emptyItem() {
   return { name: '', quantity: 1, price: 0, amount: 0 }
@@ -24,6 +25,7 @@ function formatDisplayDate(isoDate) {
 // худалдан авагчид зориулж. Бүх талбарыг энд шууд бичнэ, хадгалахгүй,
 // зөвхөн хэвлэхэд зориулагдсан.
 export default function AdminManualVoucherPage() {
+  const shop = useShop()
   const [voucherNumber, setVoucherNumber] = useState('')
   const [date, setDate] = useState(todayInputValue())
   const [recipientName, setRecipientName] = useState('')
@@ -80,8 +82,8 @@ export default function AdminManualVoucherPage() {
       <div className="max-w-2xl bg-white border border-rule rounded-xl p-8 print:border-none print:rounded-none print:p-0 print:max-w-none">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <p className="font-display font-bold text-lg">MANUUL GEAR</p>
-            <p className="text-xs text-clay">Утас: 91901642 · manuulgear@gmail.com</p>
+            <p className="font-display font-bold text-lg uppercase">{shop.shopName}</p>
+            <p className="text-xs text-clay">Утас: {shop.shopPhone} · {shop.shopEmail}</p>
           </div>
           <div className="text-right">
             <p className="font-display font-bold text-xl">ЗАРЛАГЫН ПАДААН</p>
@@ -110,7 +112,7 @@ export default function AdminManualVoucherPage() {
         <div className="grid grid-cols-2 gap-6 mb-6 pb-6 border-b hairline border-solid text-sm">
           <div>
             <p className="text-xs font-semibold text-clay uppercase tracking-wide mb-1">Илгээгч</p>
-            <p>Manuul Gear</p>
+            <p>{shop.shopName}</p>
           </div>
           <div>
             <p className="text-xs font-semibold text-clay uppercase tracking-wide mb-1">Хүлээн авагч</p>

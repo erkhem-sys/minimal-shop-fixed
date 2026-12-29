@@ -11,11 +11,12 @@ import heroFallback from '../assets/products/mic-poster.png'
 import Testimonials from '../components/Testimonials'
 import RecentlyViewed from '../components/RecentlyViewed'
 import NewYearBanner from '../components/NewYearBanner'
+import { useShop } from '../hooks/useShop'
+import { telHref } from '../config/shop'
 import ProductFaq from '../components/ProductFaq'
 
 // Нүүр хуудсанд харуулах барааны тоо (онцлох нь эхэнд, дууссан нь сүүлд).
 const HOME_PRODUCT_COUNT = 8
-const SHOP_PHONE = '91901642'
 
 const DEFAULT_SETTINGS = {
   heroImage: '',
@@ -30,10 +31,14 @@ const BENEFITS = [
   { icon: Truck, title: 'Хүргэлт үнэгүй', text: 'Улаанбаатар хотод' },
   { icon: Wallet, title: 'Хүлээж аваад төлнө', text: 'Урьдчилгаа төлбөргүй' },
   { icon: RefreshCw, title: '7 хоногт буцаалт', text: 'Шалгасан, баталгаатай' },
-  { icon: Phone, title: `Утсаар: ${SHOP_PHONE}`, text: 'Асуух зүйлээ асуугаарай', href: `tel:${SHOP_PHONE}` },
+  { icon: Phone, phone: true, text: 'Асуух зүйлээ асуугаарай' },
 ]
 
 export default function HomePage() {
+  const { shopPhone } = useShop()
+  const benefits = BENEFITS.map((b) =>
+    b.phone ? { ...b, title: `Утсаар: ${shopPhone}`, href: telHref(shopPhone) } : b
+  )
   const [products, setProducts] = useState([])
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [loading, setLoading] = useState(true)
@@ -165,7 +170,7 @@ export default function HomePage() {
       {/* Давуу талууд */}
       <section className="border-y hairline border-solid bg-sand">
         <ul className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-3 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5 sm:gap-x-4 sm:gap-y-4">
-          {BENEFITS.map(({ icon: Icon, title, text, href }) => {
+          {benefits.map(({ icon: Icon, title, text, href }) => {
             const body = (
               <>
                 <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center shrink-0">
@@ -367,7 +372,7 @@ function HeroBanner({ slide, product, className = '', large = false }) {
     <>
       <img
         src={slide.src}
-        alt={product?.name || 'Manuul Gear-ийн бараа'}
+        alt={product?.name || 'Барааны зураг'}
         className="absolute inset-0 z-10 w-full h-full object-contain"
       />
       {(title || product) && (

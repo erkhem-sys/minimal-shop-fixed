@@ -7,8 +7,11 @@ import { useCart } from '../context/CartContext'
 import { useState } from 'react'
 import StarRating from './StarRating'
 import PriceDisplay from './PriceDisplay'
+import { useShop } from '../hooks/useShop'
+import { telHref } from '../config/shop'
 
 export default function FeaturedProductCard({ product }) {
+  const { shopPhone } = useShop()
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
   const outOfStock = product.stock <= 0
@@ -81,13 +84,13 @@ export default function FeaturedProductCard({ product }) {
         <div className="mt-4 flex items-center justify-between flex-wrap gap-2">
           <PriceDisplay product={product} size="lg" />
           <a
-            href="tel:91901642"
+            href={telHref(shopPhone)}
             onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center gap-1.5 text-xs font-medium border border-rule
               rounded-full px-3 py-1.5 hover:border-navy hover:text-navy transition-colors"
           >
             <Phone size={12} />
-            91901642
+            {shopPhone}
           </a>
         </div>
 

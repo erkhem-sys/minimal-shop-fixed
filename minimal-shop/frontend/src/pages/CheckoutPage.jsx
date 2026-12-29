@@ -10,6 +10,7 @@ import { getOrderAttribution } from '../utils/trafficSource'
 import { useCartDiscounts } from '../hooks/useCombos'
 import { trackInitiateCheckout } from '../utils/analytics'
 import GiftOption, { EMPTY_GIFT, giftPayload } from '../components/GiftOption'
+import { useShop } from '../hooks/useShop'
 
 // Газрын зураг (Leaflet) зөвхөн захиалгын хуудсанд хэрэгтэй тул тусад нь ачаална.
 const LocationPicker = lazy(() => import('../components/LocationPicker'))
@@ -79,6 +80,7 @@ export default function CheckoutPage() {
   const promoBase = subtotal - comboDiscount - qtyDiscount
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { shopName } = useShop()
 
   const [savedInfo, setSavedInfo] = useState(readSavedInfo)
   const [form, setForm] = useState(() => ({
@@ -583,7 +585,7 @@ export default function CheckoutPage() {
                         <div className="mt-3 text-sm space-y-0.5">
                           <p className="font-semibold">{paymentSettings.bankName}</p>
                           <p>Данс: {paymentSettings.bankAccount}</p>
-                          <p>Нэр: {paymentSettings.bankAccountHolder} <span className="text-clay">(Manuul Gear)</span></p>
+                          <p>Нэр: {paymentSettings.bankAccountHolder} <span className="text-clay">({shopName})</span></p>
                           <p className="text-xs text-clay leading-relaxed pt-2">
                             Гүйлгээний утга дээр <span className="font-semibold text-ink">захиалгын дугаар + утасны дугаараа</span>{' '}
                             бичнэ үү (жишээ нь «125 99112233»). Захиалгын дугаар захиалга өгсний дараа гарна.

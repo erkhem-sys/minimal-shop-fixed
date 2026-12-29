@@ -61,7 +61,7 @@ export default function AdminLayout() {
         <div className="h-20 flex items-center px-6 border-b hairline border-solid">
           <Link to="/" className="flex items-center gap-2.5">
             {logoImage ? (
-              <img src={resolveImageUrl(logoImage)} alt="MANUUL" className="w-9 h-9 object-contain" />
+              <img src={resolveImageUrl(logoImage)} alt="Лого" className="w-9 h-9 object-contain" />
             ) : (
               <ManulMark className="w-9 h-9" />
             )}

@@ -1,11 +1,10 @@
 import { ChevronDown } from 'lucide-react'
 import { SHIPPING_FEE } from '../utils/constants'
-
-const PHONE = '91901642'
+import { useShop } from '../hooks/useShop'
 
 // Барааны хуудсан дээрх "Түгээмэл асуулт". Хариулт бүр сайтын бусад хэсэгт
 // (checkout, нүүр хуудас) аль хэдийн бичигдсэн нөхцөлтэй таарах ёстой.
-const FAQ = [
+const faqItems = (PHONE) => [
   {
     q: 'Хэзээ хүргэгдэх вэ?',
     a: `Улаанбаатар хотод 1–2 хоногт ${SHIPPING_FEE === 0 ? 'үнэгүй ' : ''}хүргэнэ. Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
@@ -39,7 +38,9 @@ const FAQ = [
 
 // general: нүүр хуудсанд — тухайн бараатай холбоотой асуултуудыг хасна.
 export default function ProductFaq({ className = '', general = false }) {
-  const items = general ? FAQ.filter((f) => !f.productOnly) : FAQ
+  const { shopPhone } = useShop()
+  const all = faqItems(shopPhone)
+  const items = general ? all.filter((f) => !f.productOnly) : all
   return (
     <section className={className}>
       <p className="eyebrow mb-3"><span className="eyebrow-dot" />Түгээмэл асуулт</p>

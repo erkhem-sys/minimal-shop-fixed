@@ -4,6 +4,7 @@ import { Loader2, Printer, ArrowLeft } from 'lucide-react'
 import api from '../../utils/api'
 import { formatPrice, formatDate } from '../../utils/format'
 import { resolveImageUrl } from '../../utils/image'
+import { useShop } from '../../hooks/useShop'
 
 const DELIVERY_LABELS = { standard: 'Энгийн хүргэлт', express: 'Шуурхай хүргэлт', pickup: 'Өөрөө очиж авах' }
 const PAYMENT_LABELS = {
@@ -17,6 +18,7 @@ const DELIVERY_FEES = { standard: 0, express: 12000, pickup: 0 }
 // гаргахдаа хавсаргаж болох, админд зориулсан баримт. Админ layout-гүйгээр
 // (sidebar/header-гүй) тусад нь зурж, цаасан дээр цэвэр хэвлэгдэхээр хийсэн.
 export default function AdminOrderVoucherPage() {
+  const shop = useShop()
   const { id } = useParams()
   const [order, setOrder] = useState(null)
   const [signatureImage, setSignatureImage] = useState('')
@@ -84,8 +86,8 @@ export default function AdminOrderVoucherPage() {
       <div className="max-w-2xl mx-auto bg-white border border-rule rounded-xl p-8 mb-10 print:border-none print:rounded-none print:p-0 print:max-w-none">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <p className="font-display font-bold text-lg">MANUUL GEAR</p>
-            <p className="text-xs text-clay">Утас: 91901642 · manuulgear@gmail.com</p>
+            <p className="font-display font-bold text-lg uppercase">{shop.shopName}</p>
+            <p className="text-xs text-clay">Утас: {shop.shopPhone} · {shop.shopEmail}</p>
           </div>
           <div className="text-right">
             <p className="font-display font-bold text-xl">ЗАРЛАГЫН ПАДААН</p>
@@ -96,7 +98,7 @@ export default function AdminOrderVoucherPage() {
         <div className="grid grid-cols-2 gap-6 mb-6 pb-6 border-b hairline border-solid text-sm">
           <div>
             <p className="text-xs font-semibold text-clay uppercase tracking-wide mb-1">Илгээгч</p>
-            <p>Manuul Gear</p>
+            <p>{shop.shopName}</p>
           </div>
           <div>
             <p className="text-xs font-semibold text-clay uppercase tracking-wide mb-1">Хүлээн авагч</p>
