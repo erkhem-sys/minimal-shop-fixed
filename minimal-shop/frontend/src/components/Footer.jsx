@@ -130,7 +130,17 @@ export default function Footer({ logoImage }) {
         </div>
 
         <div className="border-t hairline border-solid mt-12 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-clay">
-          <p>© {new Date().getFullYear()} Manuul Gear. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p>
+            © {new Date().getFullYear()} Manuul Gear. Бүх эрх хуулиар хамгаалагдсан.{' '}
+            <a
+              href="https://web.manuulgear.workers.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-navy whitespace-nowrap"
+            >
+              Ийм сайт хийлгэх үү?
+            </a>
+          </p>
           <p className="flex items-center gap-1.5">
             <Truck size={13} /> Бараагаа хүлээж авахдаа төлнө · Улаанбаатарт үнэгүй хүргэнэ
           </p>
