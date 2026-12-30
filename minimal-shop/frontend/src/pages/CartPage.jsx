@@ -3,7 +3,8 @@ import { Minus, Plus, Trash2, ArrowRight, ShoppingBag } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { formatPrice } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
-import { SHIPPING_FEE } from '../utils/constants'
+import { useShop } from '../hooks/useShop'
+import { computeDeliveryFee, deliveryRules, FEE_CATEGORIES } from '../utils/delivery'
 import CartRecommendations from '../components/CartRecommendations'
 import CartComboSuggest from '../components/CartComboSuggest'
 import { useCartDiscounts } from '../hooks/useCombos'
@@ -13,7 +14,13 @@ export default function CartPage() {
   const navigate = useNavigate()
   // Hook-ууд хоосон сагсны return-оос өмнө байх ёстой (React-ийн hook-ийн дүрэм).
   const { comboDiscount, qtyDiscount } = useCartDiscounts(items)
-  const total = subtotal - comboDiscount - qtyDiscount + SHIPPING_FEE
+  const rules = deliveryRules(useShop())
+  const goodsTotal = subtotal - comboDiscount - qtyDiscount
+  const deliveryFee = computeDeliveryFee(items, goodsTotal, rules)
+  const total = goodsTotal + deliveryFee
+  // Гэр ахуйн бараа байгаа бол босго хүртэл хэр дутааг харуулна.
+  const hasFeeItems = items.some((i) => FEE_CATEGORIES.includes(i.category))
+  const missingForFree = hasFeeItems && rules.fee > 0 && rules.threshold > 0 ? rules.threshold - goodsTotal : 0
 
   if (items.length === 0) {
     return (
@@ -110,8 +117,13 @@ export default function CartPage() {
               )}
               <div className="flex justify-between">
                 <span className="text-clay">Хүргэлт</span>
-                <span className="price-tag">{SHIPPING_FEE === 0 ? 'Үнэгүй' : formatPrice(SHIPPING_FEE)}</span>
+                <span className="price-tag">{deliveryFee === 0 ? 'Үнэгүй' : formatPrice(deliveryFee)}</span>
               </div>
+              {missingForFree > 0 && (
+                <p className="text-xs text-rust bg-rust-light rounded-lg px-3 py-2">
+                  Дахиад {formatPrice(missingForFree)}-ийн бараа нэмбэл хүргэлт үнэгүй
+                </p>
+              )}
             </div>
 
             <div className="border-t hairline border-solid mt-4 pt-4 flex justify-between items-baseline">

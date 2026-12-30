@@ -6,7 +6,7 @@ import { CATEGORIES } from '../data/products'
 import { formatPrice, formatDate, isLowStock, getDiscountPercent } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { getEmbeddableVideoUrl } from '../utils/video'
-import { SHIPPING_FEE } from '../utils/constants'
+import { deliveryRules, isFeeProduct, freeDeliveryNote } from '../utils/delivery'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import ProductCard from '../components/ProductCard'
@@ -32,7 +32,9 @@ const MAX_REVIEW_PHOTOS = 3
 const RELATED_COUNT = 4
 
 export default function ProductDetailPage() {
-  const { shopName, shopPhone } = useShop()
+  const shop = useShop()
+  const { shopName, shopPhone } = shop
+  const rules = deliveryRules(shop)
   const { id } = useParams()
   const navigate = useNavigate()
   const { addItem } = useCart()
@@ -43,6 +45,8 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState(null)
+  // Гэр ахуйн бараа бол хүргэлтийн төлбөрийг харуулна (utils/delivery.js).
+  const feeProduct = isFeeProduct(product, rules)
 
   const [quantity, setQuantity] = useState(1)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -449,7 +453,9 @@ export default function ProductDetailPage() {
 
           <PriceDisplay product={product} size="hero" className="mt-5" />
           <p className="text-xs text-clay mt-1">
-            {SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : `+ Хүргэлт ${formatPrice(SHIPPING_FEE)}`}
+            {feeProduct
+              ? `+ Хүргэлт ${formatPrice(rules.fee)}${rules.threshold > 0 ? ` · ${freeDeliveryNote(rules)}` : ''}`
+              : 'Хүргэлт үнэгүй'}
           </p>
 
           {(socialProof?.viewers7d || socialProof?.orders) && (
@@ -551,7 +557,7 @@ export default function ProductDetailPage() {
           <ul className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
               <Truck size={15} className="text-navy shrink-0" />
-              <span>{SHIPPING_FEE === 0 ? 'Хүргэлт үнэгүй' : 'Хурдан хүргэлт'} · 1–2 хоногт</span>
+              <span>{feeProduct ? `Хүргэлт ${formatPrice(rules.fee)}` : 'Хүргэлт үнэгүй'} · 1–2 хоногт</span>
             </li>
             <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
               <RotateCcw size={15} className="text-navy shrink-0" />

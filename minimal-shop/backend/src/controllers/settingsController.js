@@ -2,6 +2,7 @@ import pool from '../config/db.js'
 import { sanitizeString } from '../utils/validation.js'
 import { toImageUrl } from '../utils/imageData.js'
 import { SHOP_DEFAULTS, SHOP_KEYS, clearShopInfoCache } from '../utils/shopInfo.js'
+import { DELIVERY_DEFAULTS, DELIVERY_KEYS, sanitizeAmount } from '../utils/deliveryFee.js'
 
 // Нүүр хуудасны hero хэсэг болон checkout-ийн төлбөрийн мэдээллийн анхны
 // (админ хараахан засаагүй үеийн) утгууд.
@@ -9,6 +10,8 @@ const DEFAULT_ANNOUNCEMENT = 'Хүргэлт үнэгүй | Хүлээж ава�
 
 const DEFAULTS = {
   ...SHOP_DEFAULTS,
+  // Гэр ахуйн барааны хүргэлтийн төлбөр ба үнэгүй болох босго (utils/deliveryFee.js).
+  ...DELIVERY_DEFAULTS,
   logoImage: '',
   heroImage: '',
   heroImages: [],
@@ -153,7 +156,7 @@ export async function getLogoSetting(req, res) {
   // Messenger холбоосыг ч энд хамт өгнө — бүх хуудас ачаалагдах бүрд нэмэлт хүсэлт гаргахгүйн тулд.
   const result = await pool.query(
     'SELECT key, value FROM settings WHERE key = ANY($1)',
-    [['logoImage', 'messengerUrl', 'announcement', ...SHOP_KEYS]]
+    [['logoImage', 'messengerUrl', 'announcement', ...SHOP_KEYS, ...DELIVERY_KEYS]]
   )
   const values = Object.fromEntries(result.rows.map((r) => [r.key, r.value]))
   res.json({
@@ -162,6 +165,8 @@ export async function getLogoSetting(req, res) {
     logoImage: toImageUrl('/api/settings/image/logoImage', values.logoImage || ''),
     messengerUrl: values.messengerUrl || '',
     announcement: 'announcement' in values ? values.announcement : DEFAULT_ANNOUNCEMENT,
+    // Сагс, барааны хуудас хүргэлтийн төлбөрийг урьдчилан харуулахад хэрэгтэй.
+    ...Object.fromEntries(DELIVERY_KEYS.map((k) => [k, values[k] || DELIVERY_DEFAULTS[k]])),
   })
 }
 
@@ -177,6 +182,12 @@ export async function updateSettings(req, res) {
         return res.status(400).json({ message: 'Нүүр хуудасны зургийн жагсаалт буруу байна.' })
       }
       updates.push([key, JSON.stringify(images)])
+    } else if (DELIVERY_KEYS.includes(key)) {
+      const amount = sanitizeAmount(req.body[key])
+      if (amount === null) {
+        return res.status(400).json({ message: 'Хүргэлтийн төлбөр, босгыг зөвхөн тоогоор оруулна уу.' })
+      }
+      updates.push([key, amount])
     } else if (key === 'messengerUrl' || key === 'shopFacebookUrl') {
       // Зөвхөн https холбоос зөвшөөрнө (javascript: г.м. хортой утгаас сэргийлнэ).
       const url = sanitizeString(req.body[key], 200)

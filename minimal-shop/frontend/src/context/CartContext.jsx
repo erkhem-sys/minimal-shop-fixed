@@ -25,6 +25,7 @@ function cartReducer(state, action) {
                 ...item,
                 quantity: Math.min(item.quantity + quantity, product.stock),
                 quantity_tiers: product.quantity_tiers || item.quantity_tiers || [],
+                category: product.category || item.category || '',
               }
             : item
         )
@@ -39,6 +40,8 @@ function cartReducer(state, action) {
           stock: product.stock,
           // Тоо ширхгийн урамшууллыг сагсанд урьдчилан харуулахад хэрэгтэй.
           quantity_tiers: product.quantity_tiers || [],
+          // Гэр ахуйн бараанд хүргэлтийн төлбөр бодогдох эсэхийг тодорхойлно.
+          category: product.category || '',
           quantity: Math.min(quantity, product.stock),
         },
       ]

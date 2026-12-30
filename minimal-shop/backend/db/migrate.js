@@ -148,6 +148,8 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS combo_discount INTEGER NOT NULL DEFA
 -- Тоо ширхгийн урамшуулал: [{ "qty": 2, "price": 110000 }, ...] — price нь тэр тооны НИЙТ үнэ.
 ALTER TABLE products ADD COLUMN IF NOT EXISTS quantity_tiers JSONB NOT NULL DEFAULT '[]';
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS qty_discount INTEGER NOT NULL DEFAULT 0;
+-- Гэр ахуйн барааны хүргэлтийн төлбөр (total-д аль хэдийн орсон; бусад захиалгад 0).
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0;
 
 -- Funnel: бараа үзсэн / сагсанд нэмсэн / захиалга эхлүүлсэн — admin-ы
 -- "Хаана хүмүүс гарч байна" тайланд. Захиалгад зочны ID-г хадгалж холбоно.

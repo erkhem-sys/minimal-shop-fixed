@@ -11,6 +11,7 @@ import { useCartDiscounts } from '../hooks/useCombos'
 import { trackInitiateCheckout } from '../utils/analytics'
 import GiftOption, { EMPTY_GIFT, giftPayload } from '../components/GiftOption'
 import { useShop } from '../hooks/useShop'
+import { computeDeliveryFee, deliveryRules, freeDeliveryNote } from '../utils/delivery'
 
 // Газрын зураг (Leaflet) зөвхөн захиалгын хуудсанд хэрэгтэй тул тусад нь ачаална.
 const LocationPicker = lazy(() => import('../components/LocationPicker'))
@@ -80,7 +81,8 @@ export default function CheckoutPage() {
   const promoBase = subtotal - comboDiscount - qtyDiscount
   const { user } = useAuth()
   const navigate = useNavigate()
-  const { shopName } = useShop()
+  const shop = useShop()
+  const { shopName } = shop
 
   const [savedInfo, setSavedInfo] = useState(readSavedInfo)
   const [form, setForm] = useState(() => ({
@@ -169,7 +171,15 @@ export default function CheckoutPage() {
     }
   }, [promoBase, promo])
 
-  const deliveryFee = DELIVERY_OPTIONS.find((d) => d.id === form.delivery)?.fee || 0
+  // Гэр ахуйн бараа босгоос бага дүнтэй бол энгийн хүргэлт төлбөртэй болно.
+  const rules = deliveryRules(shop)
+  const standardFee = computeDeliveryFee(items, promoBase, rules)
+  const deliveryOptions = DELIVERY_OPTIONS.map((d) =>
+    d.id === 'standard' && standardFee > 0
+      ? { ...d, label: 'Хүргэлт', detail: [d.detail, freeDeliveryNote(rules)].filter(Boolean).join(' · '), fee: standardFee }
+      : d
+  )
+  const deliveryFee = deliveryOptions.find((d) => d.id === form.delivery)?.fee || 0
   const discount = promo?.discount || 0
   const total = promoBase - discount + deliveryFee
 
@@ -497,7 +507,7 @@ export default function CheckoutPage() {
           <section>
             <p className="eyebrow mb-4"><span className="eyebrow-dot" />Хүргэлтийн сонголт</p>
             <div className="space-y-2">
-              {DELIVERY_OPTIONS.map((opt) => (
+              {deliveryOptions.map((opt) => (
                 <label
                   key={opt.id}
                   className={`flex items-center gap-3 border rounded-xl p-4 cursor-pointer transition-colors ${

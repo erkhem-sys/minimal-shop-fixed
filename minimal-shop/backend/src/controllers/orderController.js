@@ -1,4 +1,5 @@
 import { computeDiscounts } from '../utils/pricing.js'
+import { computeDeliveryFee, loadDeliveryRules } from '../utils/deliveryFee.js'
 import pool from '../config/db.js'
 import { isNonEmptyString, isValidEmail, sanitizeString } from '../utils/validation.js'
 import {
@@ -138,6 +139,7 @@ async function placeOrder(req, res, { manual }) {
         price: product.price,
         unit_cost: product.cost_price,
         tiers: product.quantity_tiers,
+        category: product.category,
       })
 
       await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [
@@ -161,6 +163,8 @@ async function placeOrder(req, res, { manual }) {
       comboResult.rows
     )
     total -= comboDiscount + qtyDiscount
+    // Хүргэлтийн төлбөрийг промо кодоос өмнөх барааны дүнгээр шийднэ.
+    const goodsTotal = total
 
     // Промо код: хямдралыг зөвхөн барааны дүнгээс (хүргэлтгүй) серверт дахин
     // тооцоолно. FOR UPDATE нь хязгаартай кодыг зэрэг олон захиалга давж
@@ -183,6 +187,14 @@ async function placeOrder(req, res, { manual }) {
     // Хүргэлтийн компанитай гэрээтэй тул хүргэлт үнэгүй; зөвхөн хүргэлт эсвэл
     // очиж авах сонголт хүлээн авна.
     const deliveryMethod = delivery === 'pickup' ? 'pickup' : 'standard'
+    // Гэр ахуйн хямд бараанд л хүргэлтийн төлбөр нэмэгдэнэ (utils/deliveryFee.js).
+    const deliveryFee = computeDeliveryFee({
+      categories: validatedItems.map((i) => i.category),
+      goodsTotal,
+      method: deliveryMethod,
+      rules: await loadDeliveryRules(client),
+    })
+    total += deliveryFee
     // Хоёулаа зөв үед л хадгална (нэг нь дутуу цэг утгагүй).
     let lat = deliveryMethod === 'pickup' ? null : parseCoordinate(customer.lat, 41.5, 52.2)
     let lng = deliveryMethod === 'pickup' ? null : parseCoordinate(customer.lng, 87.7, 120)
@@ -192,8 +204,8 @@ async function placeOrder(req, res, { manual }) {
 
     const orderResult = await client.query(
       `INSERT INTO orders
-        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id, customer_lat, customer_lng, gift_message, gift_sender_phone)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+        (user_id, customer_name, customer_phone, customer_email, customer_address, customer_district, delivery_method, payment_method, total, status, promo_code, discount, source, campaign, combo_discount, qty_discount, visitor_id, customer_lat, customer_lng, gift_message, gift_sender_phone, delivery_fee)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
        RETURNING *`,
       [
         manual ? null : req.user?.id || null,
@@ -216,6 +228,7 @@ async function placeOrder(req, res, { manual }) {
         lng,
         sanitizeString(gift_message, 300),
         sanitizeString(gift_sender_phone, 30),
+        deliveryFee,
       ]
     )
 

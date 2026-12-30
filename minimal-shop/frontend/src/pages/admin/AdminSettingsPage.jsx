@@ -29,6 +29,8 @@ const EMPTY_FORM = {
   signatureImage: '',
   messengerUrl: '',
   announcement: '',
+  homeDeliveryFee: '',
+  freeDeliveryThreshold: '',
 }
 
 export default function AdminSettingsPage() {
@@ -460,6 +462,42 @@ export default function AdminSettingsPage() {
             placeholder="Хүргэлт үнэгүй | Хүлээж аваад төлнө"
             className="input-field max-w-md"
           />
+        </div>
+
+        <div className="border-t hairline border-solid pt-6">
+          <p className="eyebrow mb-1"><span className="eyebrow-dot" />Гэр ахуйн барааны хүргэлт</p>
+          <p className="text-xs text-clay mb-4">
+            Бусад бараа хүргэлт үнэгүй хэвээр. Сагсанд «Гэр ахуй» ангиллын бараа байгаа бөгөөд барааны дүн босгоос бага бол
+            хүргэлтийн төлбөр нэмэгдэнэ. Төлбөрийг 0 болговол энэ дүрэм унтарна.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-4 max-w-md">
+            <div>
+              <label htmlFor="homeDeliveryFee" className="block text-xs font-medium mb-1.5">Хүргэлтийн төлбөр (₮)</label>
+              <input
+                id="homeDeliveryFee"
+                type="number"
+                min="0"
+                step="500"
+                value={form.homeDeliveryFee}
+                onChange={(e) => update('homeDeliveryFee', e.target.value)}
+                placeholder="7000"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label htmlFor="freeDeliveryThreshold" className="block text-xs font-medium mb-1.5">Үнэгүй болох дүн (₮)</label>
+              <input
+                id="freeDeliveryThreshold"
+                type="number"
+                min="0"
+                step="1000"
+                value={form.freeDeliveryThreshold}
+                onChange={(e) => update('freeDeliveryThreshold', e.target.value)}
+                placeholder="20000"
+                className="input-field"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="border-t hairline border-solid pt-6">

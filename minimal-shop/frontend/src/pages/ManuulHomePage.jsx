@@ -3,6 +3,9 @@ import { Loader2, AlertCircle, Truck, Wallet, RefreshCw } from 'lucide-react'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { HOME_BRAND } from '../config/shop'
+import { useShop } from '../hooks/useShop'
+import { deliveryRules } from '../utils/delivery'
+import { formatPrice } from '../utils/format'
 import homeCat from '../assets/manuul-home-cat.png'
 
 // Гэр ахуйн бараанд зориулсан тусдаа "Manuul Home" хуудас — шар өнгөтэй,
@@ -14,13 +17,23 @@ const PRICE_FILTERS = [
   { id: '50k', label: '50,000₮ хүртэл', max: 50000 },
 ]
 
-const PERKS = [
-  { icon: Truck, text: 'Хүргэлт үнэгүй' },
-  { icon: Wallet, text: 'Хүлээж аваад төлнө' },
-  { icon: RefreshCw, text: '7 хоногт буцаалт' },
-]
+// Хүргэлтийн мөр нь админы тохиргооноос (төлбөр, үнэгүй болох босго) хамаарна.
+function perksFor(rules) {
+  const delivery =
+    rules.fee <= 0
+      ? 'Хүргэлт үнэгүй'
+      : rules.threshold > 0
+        ? `${formatPrice(rules.threshold)}-өөс дээш хүргэлт үнэгүй`
+        : `Хүргэлт ${formatPrice(rules.fee)}`
+  return [
+    { icon: Truck, text: delivery },
+    { icon: Wallet, text: 'Хүлээж аваад төлнө' },
+    { icon: RefreshCw, text: '7 хоногт буцаалт' },
+  ]
+}
 
 export default function ManuulHomePage() {
+  const rules = deliveryRules(useShop())
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -71,7 +84,7 @@ export default function ManuulHomePage() {
               Өдөр бүр хэрэглэдэг, хямд, хэрэгцээтэй гэр ахуйн бараа.
             </p>
             <ul className="mt-5 flex flex-wrap justify-center md:justify-start gap-2">
-              {PERKS.map(({ icon: Icon, text }) => (
+              {perksFor(rules).map(({ icon: Icon, text }) => (
                 <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold">
                   <Icon size={14} /> {text}
                 </li>

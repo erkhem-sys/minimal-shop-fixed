@@ -4,7 +4,15 @@ import { SHOP_DEFAULTS } from '../config/shop'
 
 // Дэлгүүрийн нэр, утас, лого, Messenger, дээд зурвас — бүх хуудсанд хэрэгтэй
 // тул нэг удаа татаж бүх компонент дахин ашиглана.
-const BASE = { ...SHOP_DEFAULTS, logoImage: '', messengerUrl: '', announcement: '' }
+// homeDeliveryFee/freeDeliveryThreshold: гэр ахуйн барааны хүргэлтийн төлбөр (utils/delivery.js).
+const BASE = {
+  ...SHOP_DEFAULTS,
+  logoImage: '',
+  messengerUrl: '',
+  announcement: '',
+  homeDeliveryFee: '7000',
+  freeDeliveryThreshold: '20000',
+}
 
 let cache = null
 let pending = null

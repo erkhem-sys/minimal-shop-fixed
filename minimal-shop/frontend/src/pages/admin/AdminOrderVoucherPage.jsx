@@ -66,7 +66,8 @@ export default function AdminOrderVoucherPage() {
     )
   }
 
-  const deliveryFee = DELIVERY_FEES[order.delivery_method] ?? 0
+  // Захиалгад хадгалсан төлбөр (гэр ахуйн бараа); хуучин захиалгад аргын тогтмол үнэ.
+  const deliveryFee = Number(order.delivery_fee) > 0 ? Number(order.delivery_fee) : DELIVERY_FEES[order.delivery_method] ?? 0
   const subtotal = order.items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
 
   return (

@@ -395,6 +395,12 @@ export default function AdminOrdersPage() {
                       <span className="price-tag">-{formatPrice(order.discount)}</span>
                     </li>
                   )}
+                  {Number(order.delivery_fee) > 0 && (
+                    <li className="flex justify-between text-xs text-clay">
+                      <span>Хүргэлтийн төлбөр</span>
+                      <span className="price-tag">{formatPrice(order.delivery_fee)}</span>
+                    </li>
+                  )}
                 </ul>
               )}
             </div>

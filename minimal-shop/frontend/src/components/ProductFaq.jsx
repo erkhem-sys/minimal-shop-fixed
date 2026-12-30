@@ -1,13 +1,21 @@
 import { ChevronDown } from 'lucide-react'
-import { SHIPPING_FEE } from '../utils/constants'
+import { deliveryRules } from '../utils/delivery'
+import { formatPrice } from '../utils/format'
 import { useShop } from '../hooks/useShop'
 
 // Барааны хуудсан дээрх "Түгээмэл асуулт". Хариулт бүр сайтын бусад хэсэгт
 // (checkout, нүүр хуудас) аль хэдийн бичигдсэн нөхцөлтэй таарах ёстой.
-const faqItems = (PHONE) => [
+// Гэр ахуйн барааны хүргэлтийн төлбөрийн тайлбар (тохиргоонд төлбөр 0 бол хоосон).
+function homeFeeNote(rules) {
+  if (rules.fee <= 0) return ''
+  const free = rules.threshold > 0 ? `, ${formatPrice(rules.threshold)}-өөс дээш бол үнэгүй` : ''
+  return ` Гэр ахуйн барааны хүргэлт ${formatPrice(rules.fee)}${free}.`
+}
+
+const faqItems = (PHONE, rules) => [
   {
     q: 'Хэзээ хүргэгдэх вэ?',
-    a: `Улаанбаатар хотод 1–2 хоногт ${SHIPPING_FEE === 0 ? 'үнэгүй ' : ''}хүргэнэ. Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
+    a: `Улаанбаатар хотод 1–2 хоногт үнэгүй хүргэнэ.${homeFeeNote(rules)} Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
   },
   {
     q: 'Төлбөрөө яаж төлөх вэ?',
@@ -38,8 +46,8 @@ const faqItems = (PHONE) => [
 
 // general: нүүр хуудсанд — тухайн бараатай холбоотой асуултуудыг хасна.
 export default function ProductFaq({ className = '', general = false }) {
-  const { shopPhone } = useShop()
-  const all = faqItems(shopPhone)
+  const shop = useShop()
+  const all = faqItems(shop.shopPhone, deliveryRules(shop))
   const items = general ? all.filter((f) => !f.productOnly) : all
   return (
     <section className={className}>
