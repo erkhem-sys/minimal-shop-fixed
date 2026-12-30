@@ -98,6 +98,7 @@ GitHub дээр шинэ **private** репо үүсгээд push хийнэ.
 | `VITE_SHOP_PHONE`, `VITE_SHOP_EMAIL`, `VITE_SHOP_FACEBOOK_URL`, `VITE_SHOP_DESCRIPTION` | Backend-тэй ижил |
 | `VITE_GA_MEASUREMENT_ID` | (заавал биш) Google Analytics |
 | `VITE_FB_PIXEL_ID` | (заавал биш) үйлчлүүлэгчийн Meta Pixel. Тавихгүй бол Pixel ажиллахгүй — Manuul-ийн Pixel руу хэзээ ч илгээхгүй. |
+| `VITE_HOME_BRAND` | `off` — header дахь "GEAR | HOME" сонголт болон /manuul-home хуудсыг унтраана (Manuul-ийн дэд брэнд, бусад дэлгүүрт хэрэггүй). |
 
    `VITE_SHOP_*` нь админ тохиргоо ачаалагдах хүртэлх анхны утга — тавихгүй бол хэдхэн хором "Manuul Gear" харагдана.
 4. `frontend/public/_redirects` аль хэдийн байгаа (Cloudflare-д `/products/5` г.м. хаяг шууд нээгдэхэд хэрэгтэй). Юу ч хийх шаардлагагүй.

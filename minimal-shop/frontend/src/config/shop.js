@@ -14,6 +14,17 @@ export const SHOP_DEFAULTS = {
     'Гэр, ажлын байран дахь өдөр тутмын хэрэгцээт зүйлсийг олж өгдөг жижиг дэлгүүр. Илүүц зүйлгүй — зөвхөн ашиглах л бараа.',
 }
 
+// Дэд брэнд: гэр ахуйн бараа "Manuul Home" гэсэн тусдаа шар хуудастай, header-т
+// "GEAR | HOME" сонголт гарна. Шинэ (өөр) дэлгүүрт хэрэггүй бол VITE_HOME_BRAND=off.
+export const HOME_BRAND = {
+  enabled: env.VITE_HOME_BRAND !== 'off',
+  path: '/manuul-home',
+  title: env.VITE_HOME_BRAND_TITLE || 'Manuul Home',
+  mainLabel: env.VITE_MAIN_BRAND_LABEL || 'GEAR',
+  homeLabel: env.VITE_HOME_BRAND_LABEL || 'HOME',
+  categories: ['home'],
+}
+
 // Нүүр хуудасны хөтчийн табын гарчигт нэрийн ард бичигдэнэ.
 export const SHOP_TAGLINE = env.VITE_SHOP_TAGLINE || 'Зөв хэрэгсэл, хялбар амьдрал'
 

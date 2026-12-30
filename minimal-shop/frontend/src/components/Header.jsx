@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Search, ShoppingBag, User, Menu, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
@@ -7,7 +7,8 @@ import { useActiveCategories } from '../hooks/useActiveCategories'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
 import { useShop } from '../hooks/useShop'
-import { logoLines } from '../config/shop'
+import { logoLines, HOME_BRAND } from '../config/shop'
+import homeCat from '../assets/manuul-home-cat.png'
 
 export default function Header({ logoImage }) {
   const { itemCount } = useCart()
@@ -15,7 +16,10 @@ export default function Header({ logoImage }) {
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { shopName } = useShop()
-  const [logoTop, logoBottom] = logoLines(shopName)
+  const { pathname } = useLocation()
+  const isHome = HOME_BRAND.enabled && pathname.startsWith(HOME_BRAND.path)
+  const [logoTop, mainBottom] = logoLines(shopName)
+  const logoBottom = isHome ? HOME_BRAND.homeLabel : mainBottom
   const categories = useActiveCategories()
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
@@ -33,17 +37,39 @@ export default function Header({ logoImage }) {
     <header className="sticky top-0 z-50 bg-white">
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8">
         <div className="flex items-center justify-between h-20 border-b hairline border-solid">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            {logoImage ? (
+          <div className="flex items-center gap-3 shrink-0">
+          <Link to={isHome ? HOME_BRAND.path : '/'} className="flex items-center gap-2.5 shrink-0">
+            {isHome ? (
+              <img src={homeCat} alt={HOME_BRAND.title} className="w-9 h-9 rounded-full" />
+            ) : logoImage ? (
               <img src={resolveImageUrl(logoImage)} alt={shopName} className="w-9 h-9 object-contain" />
             ) : (
               <ManulMark className="w-9 h-9" />
             )}
-            <span className="leading-tight">
+            <span className={HOME_BRAND.enabled ? 'hidden sm:block leading-tight' : 'leading-tight'}>
               <span className="block font-display font-bold text-sm tracking-tight">{logoTop}</span>
               {logoBottom && <span className="block text-[9px] font-medium tracking-widest text-clay">{logoBottom}</span>}
             </span>
           </Link>
+          {HOME_BRAND.enabled && (
+            <div className="inline-flex rounded-full border border-rule p-0.5 text-[11px] font-bold tracking-wider" aria-label="Дэлгүүр сонгох">
+              <Link
+                to="/"
+                aria-current={!isHome ? 'page' : undefined}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${!isHome ? 'bg-navy text-white' : 'text-clay hover:text-ink'}`}
+              >
+                {HOME_BRAND.mainLabel}
+              </Link>
+              <Link
+                to={HOME_BRAND.path}
+                aria-current={isHome ? 'page' : undefined}
+                className={`rounded-full px-2.5 py-1.5 transition-colors ${isHome ? 'bg-sun text-ink' : 'text-clay hover:text-ink'}`}
+              >
+                {HOME_BRAND.homeLabel}
+              </Link>
+            </div>
+          )}
+          </div>
 
           {/* Center nav — том дэлгэцэнд л. Цэс хоёр мөр болж логотой давхцахгүйн
               тулд whitespace-nowrap; "Бидний тухай", "Холбоо барих" нь footer

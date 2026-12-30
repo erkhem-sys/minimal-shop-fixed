@@ -13,6 +13,7 @@ export default {
         'navy-dark': '#000000',
         sand: '#FAFAFA',
         rust: '#B5533C',
+        sun: '#F5B800',
         'rust-light': '#F7EAE6',
       },
       fontFamily: {

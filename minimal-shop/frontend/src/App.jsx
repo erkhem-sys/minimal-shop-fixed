@@ -18,6 +18,8 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import ProfilePage from './pages/ProfilePage'
 import AboutPage from './pages/AboutPage'
+import ManuulHomePage from './pages/ManuulHomePage'
+import { HOME_BRAND } from './config/shop'
 import ContactPage from './pages/ContactPage'
 
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
@@ -70,6 +72,7 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        {HOME_BRAND.enabled && <Route path={HOME_BRAND.path} element={<ManuulHomePage />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 

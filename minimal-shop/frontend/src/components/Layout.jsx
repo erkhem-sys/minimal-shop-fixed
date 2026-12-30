@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useShop } from '../hooks/useShop'
-import { SHOP_TAGLINE } from '../config/shop'
+import { SHOP_TAGLINE, HOME_BRAND } from '../config/shop'
 import Header from './Header'
 import Footer from './Footer'
 import SeasonalSnow from './SeasonalSnow'
@@ -29,7 +29,8 @@ export default function Layout() {
   const { shopName, logoImage, messengerUrl, announcement } = useShop()
 
   useEffect(() => {
-    if (/^\/(products|combo)\/[^/]+/.test(pathname)) return
+    // Бараа, combo, Manuul Home хуудас гарчгаа өөрөө тохируулна.
+    if (/^\/(products|combo)\/[^/]+/.test(pathname) || pathname === HOME_BRAND.path) return
     if (pathname === '/') document.title = `${shopName} — ${SHOP_TAGLINE}`
     else if (pathname.startsWith('/order-confirmation')) document.title = `Захиалга баталгаажлаа | ${shopName}`
     else document.title = `${PAGE_TITLES[pathname] || 'Хуудас олдсонгүй'} | ${shopName}`
