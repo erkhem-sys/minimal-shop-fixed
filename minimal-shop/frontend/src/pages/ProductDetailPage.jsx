@@ -535,6 +535,7 @@ export default function ProductDetailPage() {
               url={messengerUrl}
               text={`Сайн байна уу! "${product.name}" (${formatPrice(product.price)}) захиалмаар байна.`}
               contentName={product.name}
+              productId={product.id}
               className="mt-3"
             />
           )}

@@ -1,3 +1,5 @@
+import { logFunnelEvent } from '../utils/trafficSource'
+
 // Сайтын баруун доод буланд байрлах Messenger чат товч. Холбоосыг Admin →
 // Тохиргоо хэсгээс оруулна; хоосон бол товч харагдахгүй.
 export default function MessengerButton({ url }) {
@@ -7,6 +9,7 @@ export default function MessengerButton({ url }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => logFunnelEvent('messenger')}
       aria-label="Messenger-ээр бичих"
       title="Messenger-ээр бичих"
       className="messenger-fab fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full shadow-lg flex items-center justify-center

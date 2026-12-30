@@ -106,7 +106,9 @@ export async function getVisitReport(req, res) {
 }
 
 // --- Funnel: бараа үзсэн → сагсанд нэмсэн → захиалга эхлүүлсэн → захиалсан ---
-const FUNNEL_EVENTS = new Set(['view_product', 'add_to_cart', 'begin_checkout'])
+// "messenger" нь шугаман шат биш: сайтаас Messenger товч дарж чатаар захиалахаар
+// явсан хүн. Тэд сайтын захиалгад тоологддоггүй тул тусад нь харуулна.
+const FUNNEL_EVENTS = new Set(['view_product', 'add_to_cart', 'begin_checkout', 'messenger'])
 
 export async function recordFunnelEvent(req, res) {
   if (BOT_PATTERN.test(req.get('user-agent') || '')) return res.status(204).end()
@@ -159,7 +161,8 @@ export async function getFunnelReport(req, res) {
       `WITH ev AS (
          SELECT product_id,
                 COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'view_product')::int AS views,
-                COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'add_to_cart')::int AS carts
+                COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'add_to_cart')::int AS carts,
+                COUNT(DISTINCT visitor_id) FILTER (WHERE event = 'messenger')::int AS chats
          FROM funnel_events
          WHERE created_at >= $1 AND product_id IS NOT NULL
          GROUP BY product_id
@@ -170,7 +173,7 @@ export async function getFunnelReport(req, res) {
          WHERE o.created_at >= $1 AND o.status <> 'cancelled'
          GROUP BY oi.product_id
        )
-       SELECT p.id, p.name, COALESCE(ev.views, 0) AS views, COALESCE(ev.carts, 0) AS carts,
+       SELECT p.id, p.name, COALESCE(ev.views, 0) AS views, COALESCE(ev.carts, 0) AS carts, COALESCE(ev.chats, 0) AS chats,
               COALESCE(sold.orders, 0) AS orders
        FROM ev
        FULL JOIN sold ON sold.product_id = ev.product_id
@@ -190,6 +193,7 @@ export async function getFunnelReport(req, res) {
       carted: byEvent.add_to_cart || 0,
       checkout: byEvent.begin_checkout || 0,
       ordered: orders.rows[0].n,
+      messenger: byEvent.messenger || 0,
     },
     products: products.rows,
   })

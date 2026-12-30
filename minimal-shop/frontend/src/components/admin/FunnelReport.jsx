@@ -1,4 +1,4 @@
-import { TrendingDown } from 'lucide-react'
+import { MessageCircle, TrendingDown } from 'lucide-react'
 import { formatDate } from '../../utils/format'
 
 const STEPS = [
@@ -79,6 +79,17 @@ export default function FunnelReport({ funnel }) {
         })}
       </ol>
 
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#0866FF]/5 border border-[#0866FF]/20 px-3 py-2.5 text-sm">
+        <span className="flex items-center gap-2">
+          <MessageCircle size={15} className="text-[#0866FF] shrink-0" />
+          <span>
+            Messenger-ээр бичихээр явсан
+            <span className="block text-[11px] text-clay">Сайтын товч дарж чат руу орсон хүн — захиалга нь чатаар орж ирнэ</span>
+          </span>
+        </span>
+        <span className="price-tag font-semibold">{funnel.steps.messenger || 0}</span>
+      </div>
+
       {worst > 0 && (
         <p className="mt-4 flex gap-2 text-xs text-clay leading-relaxed">
           <TrendingDown size={14} className="text-rust shrink-0 mt-0.5" />
@@ -93,12 +104,13 @@ export default function FunnelReport({ funnel }) {
       {funnel.products.length > 0 && (
         <div className="mt-5 overflow-x-auto">
           <p className="font-medium text-sm mb-2">Бараа тус бүрээр</p>
-          <table className="w-full text-sm min-w-[460px]">
+          <table className="w-full text-sm min-w-[540px]">
             <thead>
               <tr className="text-xs text-clay text-left">
                 <th className="font-normal pb-2">Бараа</th>
                 <th className="font-normal pb-2 text-right w-16">Үзсэн</th>
                 <th className="font-normal pb-2 text-right w-16">Сагс</th>
+                <th className="font-normal pb-2 text-right w-20">Messenger</th>
                 <th className="font-normal pb-2 text-right w-20">Захиалга</th>
                 <th className="font-normal pb-2 text-right w-24">Үзсэн → авсан</th>
               </tr>
@@ -111,6 +123,7 @@ export default function FunnelReport({ funnel }) {
                   </td>
                   <td className="py-2 text-right price-tag">{p.views}</td>
                   <td className="py-2 text-right price-tag">{p.carts}</td>
+                  <td className="py-2 text-right price-tag">{p.chats || 0}</td>
                   <td className="py-2 text-right price-tag">{p.orders}</td>
                   <td className="py-2 text-right price-tag">{p.views ? pct(p.orders, p.views) : '—'}</td>
                 </tr>
