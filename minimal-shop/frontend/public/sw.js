@@ -2,7 +2,7 @@
 // Сайтыг утсанд "апп" болгон суулгах боломж олгоно. Бусад бүх хүсэлт шууд
 // интернэтээс явна (хуучин хувилбар кэшлэгдэж гацахгүй). Зөвхөн интернэтгүй
 // үед хуудас нээх гэвэл "Холболт алга" гэсэн хуудас харуулна.
-const CACHE = 'manuul-offline-v1'
+const CACHE = 'manuul-offline-v2'
 const OFFLINE_ASSETS = ['/offline.html', '/icon-192.png']
 
 self.addEventListener('install', (event) => {
