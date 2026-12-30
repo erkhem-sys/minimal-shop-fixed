@@ -21,7 +21,7 @@ import {
   markBulkContacted,
   deleteBulkInquiry,
 } from '../controllers/bulkController.js'
-import { getProfitReport } from '../controllers/profitController.js'
+import { getProfitReport, getManualSales, createManualSale, deleteManualSale } from '../controllers/profitController.js'
 import rateLimit from 'express-rate-limit'
 import { authenticate, requireAdmin, optionalAuthenticate } from '../middleware/auth.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -45,6 +45,9 @@ router.get('/track', asyncHandler(trackOrder))
 router.get('/admin/summary', authenticate, requireAdmin, asyncHandler(getOrdersSummary))
 // Админ: ашгийн тайлан (зарсан үнэ − анх авсан үнэ).
 router.get('/admin/profit', authenticate, requireAdmin, asyncHandler(getProfitReport))
+router.get('/admin/manual-sales', authenticate, requireAdmin, asyncHandler(getManualSales))
+router.post('/admin/manual-sales', authenticate, requireAdmin, asyncHandler(createManualSale))
+router.delete('/admin/manual-sales/:id', authenticate, requireAdmin, asyncHandler(deleteManualSale))
 
 // Дутуу орхисон захиалга — захиалгын хуудаснаас утас бичигдэхэд хадгална ("/:id"-ээс өмнө).
 const abandonedLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false })

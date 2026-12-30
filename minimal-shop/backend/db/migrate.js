@@ -217,6 +217,22 @@ CREATE TABLE IF NOT EXISTS bulk_inquiries (
 -- захиалга өгөх үеийн өртөг (хожим өртөг өөрчлөгдсөн ч өмнөх ашиг хэвээр).
 ALTER TABLE products ADD COLUMN IF NOT EXISTS cost_price NUMERIC(12,2);
 ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_cost NUMERIC(12,2);
+
+-- Сайтаас гадуур (Messenger, биечлэн г.м.) зарсныг админ гараар бүртгэнэ —
+-- ашгийн тайланд захиалгатай хамт тооцогдоно.
+CREATE TABLE IF NOT EXISTS manual_sales (
+  id SERIAL PRIMARY KEY,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  product_name VARCHAR(200) NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price >= 0),
+  unit_cost NUMERIC(12,2),
+  sold_at DATE NOT NULL,
+  note VARCHAR(200) NOT NULL DEFAULT '',
+  stock_deducted BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS manual_sales_sold_at_idx ON manual_sales (sold_at);
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны
