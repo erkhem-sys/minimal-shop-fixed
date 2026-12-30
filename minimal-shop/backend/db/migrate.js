@@ -212,6 +212,11 @@ CREATE TABLE IF NOT EXISTS bulk_inquiries (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   contacted_at TIMESTAMPTZ
 );
+
+-- Ашгийн тооцоо: барааны анх авсан үнэ (зөвхөн админд харагдана) болон
+-- захиалга өгөх үеийн өртөг (хожим өртөг өөрчлөгдсөн ч өмнөх ашиг хэвээр).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS cost_price NUMERIC(12,2);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_cost NUMERIC(12,2);
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

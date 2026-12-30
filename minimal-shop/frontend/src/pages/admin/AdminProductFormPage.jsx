@@ -13,6 +13,7 @@ const EMPTY_FORM = {
   description: '',
   price: '',
   compare_at_price: '',
+  cost_price: '',
   stock: '',
   category: CATEGORIES[0]?.id || '',
   images: [],
@@ -50,6 +51,7 @@ export default function AdminProductFormPage() {
           ...product,
           images,
           compare_at_price: product.compare_at_price ?? '',
+          cost_price: product.cost_price ?? '',
           quantity_tiers: (product.quantity_tiers || []).map((t) => ({ qty: String(t.qty), price: String(t.price) })),
         })
       } catch {
@@ -118,6 +120,7 @@ export default function AdminProductFormPage() {
         ...form,
         price: Number(form.price),
         compare_at_price: form.compare_at_price === '' ? null : Number(form.compare_at_price),
+        cost_price: form.cost_price === '' ? null : Number(form.cost_price),
         stock: Number(form.stock),
         image: form.images[0] || '',
         video: form.video.trim(),
@@ -215,6 +218,40 @@ export default function AdminProductFormPage() {
               onChange={(e) => update('stock', e.target.value)}
               className="input-field"
             />
+          </div>
+        </div>
+
+        <div className="bg-sand/60 border border-rule rounded-xl p-4">
+          <label htmlFor="cost_price" className="text-sm font-medium block mb-1.5">
+            Анх авсан үнэ (₮) <span className="text-xs font-normal text-clay">· зөвхөн танд харагдана</span>
+          </label>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <input
+              id="cost_price"
+              type="number"
+              min={0}
+              placeholder="Жишээ: 12000"
+              value={form.cost_price}
+              onChange={(e) => update('cost_price', e.target.value)}
+              className="input-field max-w-[200px]"
+            />
+            <p className="text-sm">
+              {form.cost_price !== '' && form.price !== '' ? (
+                <>
+                  Нэг ширхэгийн ашиг:{' '}
+                  <b className={Number(form.price) - Number(form.cost_price) < 0 ? 'text-red-600' : 'text-navy'}>
+                    {(Number(form.price) - Number(form.cost_price)).toLocaleString('en-US')}₮
+                  </b>
+                  {Number(form.price) > 0 && (
+                    <span className="text-clay">
+                      {' '}({Math.round(((Number(form.price) - Number(form.cost_price)) / Number(form.price)) * 100)}%)
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-clay text-xs">Оруулбал «Ашиг» хуудсанд цэвэр ашиг тань бодогдоно</span>
+              )}
+            </p>
           </div>
         </div>
 

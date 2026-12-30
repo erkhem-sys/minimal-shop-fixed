@@ -32,6 +32,14 @@ function sanitizeImageList(value) {
 // харуулдаг тул images массивын бодит base64 агуулгыг энд дамжуулах шаардлагагүй.
 // Тэдгээрийг илгээвэл (бараа тус бүрт хэдэн зураг × ~100-300KB) хариу хэт том
 // (~1.4MB+) болж, удаан ачаалагдах шалтгаан болдог байсан.
+// Анх авсан үнэ (өртөг) — ашиг тооцоход. Хоосон бол null (оруулаагүй).
+function parseCostPrice(value) {
+  if (value === '' || value === null || value === undefined) return { value: null }
+  const n = Number(value)
+  if (!Number.isFinite(n) || n < 0) return { error: 'Анх авсан үнэ зөв тоо байх ёстой.' }
+  return { value: n }
+}
+
 // Хямдралаас өмнөх үнэ (compare_at_price). Хоосон/0 бол хямдралгүй (null).
 // Утга өгсөн бол худалдах үнээс их байх ёстой — эс бөгөөс зураастай үнэ
 // худалдах үнээс бага/тэнцүү харагдаж утгагүй болно.
@@ -157,8 +165,9 @@ export async function getRecommendations(req, res) {
 // зураг тус бүр хөтөчид cache хийгдэнэ). image_thumb нь зөвхөн жагсаалтад
 // хэрэгтэй тул энд хасна.
 function withImageUrls(product) {
+  // Өртөг (cost_price) нь зөвхөн админд — олон нийтийн хариунд хэзээ ч орохгүй.
   // eslint-disable-next-line no-unused-vars
-  const { image_thumb, ...rest } = product
+  const { image_thumb, cost_price, ...rest } = product
   const rawImages = product.images || []
   const images = rawImages.map((img, i) => toImageUrl(`/api/products/${product.id}/images/${i}`, img))
   // Үндсэн зураг ихэвчлэн галерейн эхний зурагтай ижил байдаг. Ижил URL өгвөл
@@ -223,16 +232,20 @@ export async function createProduct(req, res) {
   if (compareAt.error) {
     return res.status(400).json({ message: compareAt.error })
   }
+  const costPrice = parseCostPrice(req.body.cost_price)
+  if (costPrice.error) {
+    return res.status(400).json({ message: costPrice.error })
+  }
 
   const cleanImage = sanitizeImageValue(image)
   const imageThumb = await resizeThumbImage(cleanImage)
   const tiers = normalizeTiers(req.body.quantity_tiers, price)
 
   const result = await pool.query(
-    `INSERT INTO products (name, description, price, compare_at_price, image, image_thumb, images, video, category, stock, is_featured, quantity_tiers)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+    `INSERT INTO products (name, description, price, compare_at_price, image, image_thumb, images, video, category, stock, is_featured, quantity_tiers, cost_price)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      RETURNING *`,
-    [name, description, price, compareAt.value, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured, JSON.stringify(tiers)]
+    [name, description, price, compareAt.value, cleanImage, imageThumb, images, video, sanitizeString(category, 60), stock, isFeatured, JSON.stringify(tiers), costPrice.value]
   )
 
   res.status(201).json({ product: result.rows[0] })
@@ -289,6 +302,15 @@ export async function updateProduct(req, res) {
         : null
   }
 
+  let costPrice = current.cost_price
+  if (req.body.cost_price !== undefined) {
+    const parsed = parseCostPrice(req.body.cost_price)
+    if (parsed.error) {
+      return res.status(400).json({ message: parsed.error })
+    }
+    costPrice = parsed.value
+  }
+
   // Зөвхөн үндсэн зураг өөрчлөгдсөн үед л дахин жижигрүүлж (шахаж) шинэ thumb үүсгэнэ —
   // өөрчлөгдөөгүй бол хуучин thumb-аа хэвээр үлдээнэ (дэмий ажил хийхгүйн тулд).
   const imageThumb =
@@ -302,9 +324,9 @@ export async function updateProduct(req, res) {
 
   const result = await pool.query(
     `UPDATE products SET name = $1, description = $2, price = $3, image = $4, image_thumb = $5, images = $6, video = $7,
-       category = $8, stock = $9, is_featured = $10, compare_at_price = $11, quantity_tiers = $12
-     WHERE id = $13 RETURNING *`,
-    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, JSON.stringify(tiers), id]
+       category = $8, stock = $9, is_featured = $10, compare_at_price = $11, quantity_tiers = $12, cost_price = $13
+     WHERE id = $14 RETURNING *`,
+    [name, description, price, image, imageThumb, images, video, category, stock, isFeatured, compareAtPrice, JSON.stringify(tiers), costPrice, id]
   )
 
   // Дууссан бараа дахин ирсэн бол хүлээж байсан хүмүүст мэдэгдэнэ (хариуг хүлээлгэхгүй).

@@ -12,6 +12,14 @@ import { normalizeSource } from './visitController.js'
 import { sendPurchaseEvent } from '../utils/metaCapi.js'
 import { markCheckoutRecovered } from './abandonedController.js'
 
+// Захиалгын барааны өртөг (unit_cost) нь зөвхөн ашгийн тайланд — хэрэглэгч,
+// захиалга хянах хуудасны хариунд хэзээ ч орохгүй.
+function publicItem(item) {
+  // eslint-disable-next-line no-unused-vars
+  const { unit_cost, ...rest } = item
+  return rest
+}
+
 const VALID_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 // AdminDashboardPage-ийн "Үлдэгдэл багатай бараа" мэдээллийн хязгаартай ижил байлгав.
 const LOW_STOCK_THRESHOLD = 5
@@ -128,6 +136,7 @@ async function placeOrder(req, res, { manual }) {
         product_name: product.name,
         quantity: item.quantity,
         price: product.price,
+        unit_cost: product.cost_price,
         tiers: product.quantity_tiers,
       })
 
@@ -214,9 +223,9 @@ async function placeOrder(req, res, { manual }) {
 
     for (const item of validatedItems) {
       await client.query(
-        `INSERT INTO order_items (order_id, product_id, product_name, quantity, price)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [order.id, item.product_id, item.product_name, item.quantity, item.price]
+        `INSERT INTO order_items (order_id, product_id, product_name, quantity, price, unit_cost)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [order.id, item.product_id, item.product_name, item.quantity, item.price, item.unit_cost ?? null]
       )
     }
 
@@ -291,7 +300,7 @@ export async function getOrders(req, res) {
   const itemsByOrder = {}
   for (const item of itemsResult.rows) {
     if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = []
-    itemsByOrder[item.order_id].push(item)
+    itemsByOrder[item.order_id].push(publicItem(item))
   }
 
   const ordersWithItems = orders.map((o) => ({
@@ -348,7 +357,7 @@ export async function trackOrder(req, res) {
       combo_discount: order.combo_discount,
       qty_discount: order.qty_discount,
       created_at: order.created_at,
-      items: itemsResult.rows,
+      items: itemsResult.rows.map(publicItem),
     },
   })
 }
@@ -381,7 +390,7 @@ export async function getOrderById(req, res) {
         address: order.customer_address,
         district: order.customer_district,
       },
-      items: itemsResult.rows,
+      items: itemsResult.rows.map(publicItem),
     },
   })
 }
