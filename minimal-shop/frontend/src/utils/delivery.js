@@ -26,7 +26,7 @@ export function computeDeliveryFee(items, goodsTotal, rules, method = 'standard'
 // хамт бичнэ, эс бөгөөс сагсан дээр төлбөр гарч ирэхэд хүн гайхна.
 export function deliveryPromise(rules) {
   if (rules.fee <= 0) return 'Улаанбаатар хотод'
-  return rules.threshold > 0 ? `Гэр ахуйн бараа ${formatPrice(rules.threshold)}-өөс` : `Гэр ахуйн бараанаас бусад`
+  return rules.threshold > 0 ? `Гэр ахуй ${formatPrice(rules.threshold)}-өөс` : `Гэр ахуйн бараанаас бусад`
 }
 
 // "20,000₮-өөс дээш захиалгад хүргэлт үнэгүй" — босгогүй бол хоосон.

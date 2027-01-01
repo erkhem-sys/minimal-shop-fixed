@@ -13,7 +13,7 @@ export default {
         'navy-dark': '#000000',
         sand: '#FAFAFA',
         // Барааны зургийн дэвсгэр: цагаан дэвсгэртэй зураг дээр нь уусаж харагдана (.photo).
-        stone: '#F3F3F1',
+        stone: '#F3F3F3',
         rust: '#B5533C',
         sun: '#F5B800',
         'rust-light': '#F7EAE6',

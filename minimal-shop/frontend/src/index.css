@@ -91,10 +91,11 @@
       hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)];
   }
 
-  /* Цагаан дэвсгэртэй барааны зургийг bg-stone дээр уусгаж харуулна. */
+  /* Цагаан дэвсгэртэй барааны зургийг bg-stone дээр уусгаж харуулна: цагааныг яг stone-ы
+     саарал (243/255) болгоно. mix-blend-mode нь iPhone дээр гүйлгэдэг баннер дотор ажилладаггүй. */
   .photo {
     @apply w-full h-full object-contain;
-    mix-blend-mode: multiply;
+    filter: brightness(0.953);
   }
 
   .chip {

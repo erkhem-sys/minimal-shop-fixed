@@ -27,7 +27,7 @@ export default function ZoomableImage({ src, alt, onOpen, className = '' }) {
         src={src}
         alt={alt}
         draggable={false}
-        className="w-full h-full object-contain mix-blend-multiply transition-transform duration-150 ease-out"
+        className="w-full h-full object-contain brightness-[0.953] transition-transform duration-150 ease-out"
         style={
           zoom
             ? { transform: 'scale(2)', transformOrigin: `${zoom.x}% ${zoom.y}%` }
