@@ -19,6 +19,8 @@ import { deliveryPromise, deliveryRules } from '../utils/delivery'
 // Нүүр хуудсанд харуулах барааны тоо (онцлох нь эхэнд, дууссан нь сүүлд).
 const HOME_PRODUCT_COUNT = 8
 
+const GRID_BASE = 'grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
+
 const DEFAULT_SETTINGS = {
   heroImage: '',
   heroImages: [],
@@ -92,10 +94,8 @@ export default function HomePage() {
     () => CATEGORIES.filter((cat) => products.some((p) => p.category === cat.id)),
     [products]
   )
-  // Сүүлд "Бүх бараа" нүд нэмэгддэг тул мөр дутуу үлдэхгүй багана сонгоно.
-  const gridClass = `grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10 ${
-    (homeProducts.length + 1) % 4 === 0 ? 'md:grid-cols-4' : 'md:grid-cols-3'
-  }`
+  // Том дэлгэцэнд карт хэт томрохгүй: 5 бараа бол нэг мөрөнд 5, бусад үед 4-өөр.
+  const gridClass = `${GRID_BASE} ${homeProducts.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`
 
   // Админ нүүрний зураг оруулаагүй бол дэлгүүрийн өөрийн барааны зургийг харуулна
   // (шинэ дэлгүүрт өөр дэлгүүрийн зураг харагдахаас сэргийлнэ).
@@ -168,7 +168,12 @@ export default function HomePage() {
       <NewYearBanner />
       {/* Бараа */}
       <section id="products" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12 md:py-16 scroll-mt-24">
-        <h2 className="section-title">Манай бараа</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="section-title">Манай бараа</h2>
+          <Link to="/products" className="btn-ghost -mr-4">
+            Бүгдийг үзэх <ArrowRight size={15} />
+          </Link>
+        </div>
         {categories.length > 1 && (
           <nav aria-label="Ангилал" className="scroll-row gap-2 mt-4 -mx-5 px-5 md:mx-0 md:px-0">
             <Link to="/products" className="chip">Бүгд</Link>
@@ -180,7 +185,7 @@ export default function HomePage() {
 
         <div className="mt-6 md:mt-8">
           {loading ? (
-            <ProductGridSkeleton className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10" />
+            <ProductGridSkeleton count={5} className={`${GRID_BASE} lg:grid-cols-5`} />
           ) : error ? (
             <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
           ) : homeProducts.length === 0 ? (
@@ -190,15 +195,16 @@ export default function HomePage() {
               {homeProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
-              <Link
+              {/* Утсан дээр сондгой тоотой үед хоосон үлдэх нүдийг дүүргэнэ. */}
+              {homeProducts.length % 2 === 1 && <Link
                 to="/products"
-                className="group rounded-2xl bg-ink text-white p-5 md:p-8 min-h-[9rem] flex flex-col justify-between hover:bg-black transition-colors"
+                className="lg:hidden group rounded-2xl bg-ink text-white p-5 md:p-8 min-h-[9rem] flex flex-col justify-between hover:bg-black transition-colors"
               >
                 <span className="font-display font-bold text-xl md:text-3xl leading-tight">Бүх {products.length} барааг үзэх</span>
                 <span className="self-end w-11 h-11 rounded-full bg-sun text-ink flex items-center justify-center transition-transform group-hover:translate-x-1">
                   <ArrowRight size={20} />
                 </span>
-              </Link>
+              </Link>}
             </div>
           )}
         </div>

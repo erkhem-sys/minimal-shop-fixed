@@ -18,7 +18,7 @@ const PRICE_FILTERS = [
   { id: '50k', label: '50,000₮ хүртэл', max: 50000 },
 ]
 
-const GRID = 'grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
+const GRID = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
 
 // Хүргэлтийн мөр нь админы тохиргооноос (төлбөр, үнэгүй болох босго) хамаарна.
 function perksFor(rules) {
