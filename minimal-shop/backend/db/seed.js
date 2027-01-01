@@ -45,14 +45,20 @@ async function seed() {
     // Admin хэрэглэгч
     const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@minimalshop.mn'
     const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin12345!'
-    const hashedPassword = await bcrypt.hash(adminPassword, 10)
+    // Production дээр нийтэд мэдэгдэх анхдагч нууц үгтэй admin хэзээ ч үүсгэхгүй —
+    // SEED_ADMIN_PASSWORD тохируулсан үед л үүсгэнэ.
+    const isProd = process.env.NODE_ENV === 'production'
+    const createAdmin = !isProd || Boolean(process.env.SEED_ADMIN_PASSWORD)
 
-    await client.query(
-      `INSERT INTO users (name, phone, email, password, role)
-       VALUES ($1, $2, $3, $4, 'admin')
-       ON CONFLICT (email) DO NOTHING`,
-      ['Админ', process.env.SEED_ADMIN_PHONE || '00000000', adminEmail, hashedPassword]
-    )
+    if (createAdmin) {
+      const hashedPassword = await bcrypt.hash(adminPassword, 10)
+      await client.query(
+        `INSERT INTO users (name, phone, email, password, role)
+         VALUES ($1, $2, $3, $4, 'admin')
+         ON CONFLICT (email) DO NOTHING`,
+        ['Админ', process.env.SEED_ADMIN_PHONE || '00000000', adminEmail, hashedPassword]
+      )
+    }
 
     // Жишээ бараанууд — зөвхөн SEED_SAMPLE_PRODUCTS=true үед, сан хоосон бол
     // нэмнэ. Шинэ дэлгүүрт Manuul-ийн бараа орохоос сэргийлж анхдагчаар нэмэхгүй.
@@ -69,7 +75,8 @@ async function seed() {
 
     await client.query('COMMIT')
     console.log('✅ Seed data амжилттай нэмэгдлээ.')
-    console.log(`   Admin нэвтрэх: ${adminEmail} / ${adminPassword}`)
+    // Нууц үгийг production log-д хэзээ ч хэвлэхгүй (log-ийг хэн нэгэн харж болно).
+    if (createAdmin && !isProd) console.log(`   Admin нэвтрэх: ${adminEmail} / ${adminPassword}`)
   } catch (err) {
     await client.query('ROLLBACK')
     console.error('❌ Seed алдаа:', err)
