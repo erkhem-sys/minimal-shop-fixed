@@ -468,7 +468,7 @@ export default function ProductDetailPage() {
           )}
 
           {lowStock ? (
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
+            <div className="mt-4 flex w-fit items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
               <Flame size={15} />
               Сүүлийн {product.stock} ширхэг
             </div>
