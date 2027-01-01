@@ -9,13 +9,13 @@ import { useShop } from '../hooks/useShop'
 function homeFeeNote(rules) {
   if (rules.fee <= 0) return ''
   const free = rules.threshold > 0 ? `, ${formatPrice(rules.threshold)}-өөс дээш бол үнэгүй` : ''
-  return ` Гэр ахуйн барааны хүргэлт ${formatPrice(rules.fee)}${free}.`
+  return ` Гэр ахуйн барааны хүргэлт ${formatPrice(rules.fee)}${free}. Бусад барааных үнэгүй.`
 }
 
 const faqItems = (PHONE, rules) => [
   {
     q: 'Хэзээ хүргэгдэх вэ?',
-    a: `Улаанбаатар хотод 1–2 хоногт үнэгүй хүргэнэ.${homeFeeNote(rules)} Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
+    a: `Улаанбаатар хотод 1–2 хоногт${rules.fee > 0 ? '' : ' үнэгүй'} хүргэнэ.${homeFeeNote(rules)} Хүргэлтийн ажилтан тантай утсаар холбогдож бараагаа хүргэнэ.`,
   },
   {
     q: 'Төлбөрөө яаж төлөх вэ?',
@@ -51,7 +51,7 @@ export default function ProductFaq({ className = '', general = false }) {
   const items = general ? all.filter((f) => !f.productOnly) : all
   return (
     <section className={className}>
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Түгээмэл асуулт</p>
+      <h2 className="font-display font-bold text-xl mb-4">Түгээмэл асуулт</h2>
       <div className="border border-rule rounded-xl divide-y divide-rule">
         {items.map(({ q, a }) => (
           <details key={q} className="group">

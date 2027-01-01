@@ -26,9 +26,8 @@ export default function Testimonials() {
   if (reviews.length === 0) return null
 
   return (
-    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-16">
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Сэтгэгдэл</p>
-      <h2 className="font-display font-bold text-2xl md:text-3xl mb-8">Хэрэглэгчид юу гэж байна</h2>
+    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
+      <h2 className="section-title mb-6">Хэрэглэгчид юу гэж байна</h2>
       {/* Утсан дээр хажуу тийш гүйлгэдэг, том дэлгэцэнд торон байрлалтай. */}
       <div className="-mx-5 px-5 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 pb-2 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5 sm:overflow-visible sm:pb-0 [scrollbar-width:none]">
         {reviews.map((r) => (

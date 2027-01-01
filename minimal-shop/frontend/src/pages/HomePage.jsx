@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Truck, Wallet, RefreshCw, Phone, Loader2, AlertCircle, Plus, Sparkles, MousePointerClick, PhoneCall, PackageCheck } from 'lucide-react'
+import { ArrowRight, Truck, Wallet, RefreshCw, Phone, Plus, Sparkles, MousePointerClick, PhoneCall, PackageCheck } from 'lucide-react'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { resolveImageUrl } from '../utils/image'
@@ -11,8 +11,10 @@ import Testimonials from '../components/Testimonials'
 import RecentlyViewed from '../components/RecentlyViewed'
 import NewYearBanner from '../components/NewYearBanner'
 import { useShop } from '../hooks/useShop'
-import { telHref } from '../config/shop'
+import { formatPhone, telHref } from '../config/shop'
 import ProductFaq from '../components/ProductFaq'
+import { ProductGridSkeleton, LoadError } from '../components/ProductGrid'
+import { deliveryPromise, deliveryRules } from '../utils/delivery'
 
 // Нүүр хуудсанд харуулах барааны тоо (онцлох нь эхэнд, дууссан нь сүүлд).
 const HOME_PRODUCT_COUNT = 8
@@ -27,17 +29,21 @@ const DEFAULT_SETTINGS = {
 
 // Зочин эхний дэлгэцэндээ "яагаад эндээс авах вэ" гэдгийг шууд харах ёстой.
 const BENEFITS = [
-  { icon: Truck, title: 'Хүргэлт үнэгүй', text: 'Улаанбаатар хотод' },
+  { icon: Truck, title: 'Хүргэлт үнэгүй', delivery: true },
   { icon: Wallet, title: 'Хүлээж аваад төлнө', text: 'Урьдчилгаа төлбөргүй' },
   { icon: RefreshCw, title: '7 хоногт буцаалт', text: 'Шалгасан, баталгаатай' },
   { icon: Phone, phone: true, text: 'Асуух зүйлээ асуугаарай' },
 ]
 
 export default function HomePage() {
-  const { shopPhone } = useShop()
-  const benefits = BENEFITS.map((b) =>
-    b.phone ? { ...b, title: `Утсаар: ${shopPhone}`, href: telHref(shopPhone) } : b
-  )
+  const shop = useShop()
+  const { shopPhone } = shop
+  const benefits = BENEFITS.map((b) => {
+    if (b.phone) return { ...b, title: formatPhone(shopPhone), href: telHref(shopPhone) }
+    if (b.delivery) return { ...b, text: deliveryPromise(deliveryRules(shop)) }
+    return b
+  })
+  const [reloadKey, setReloadKey] = useState(0)
   const [products, setProducts] = useState([])
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [loading, setLoading] = useState(true)
@@ -68,7 +74,7 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadKey])
 
   const productsById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
 
@@ -82,16 +88,14 @@ export default function HomePage() {
     return inStockFirst.slice(0, HOME_PRODUCT_COUNT)
   }, [products])
 
-  // Бараатай ангилал бүрт тухайн ангиллын эхний барааны зургийг ашиглана.
   const categories = useMemo(
-    () =>
-      CATEGORIES.map((cat) => {
-        const items = products.filter((p) => p.category === cat.id)
-        const cover = items.find((p) => p.stock > 0 && p.image) || items.find((p) => p.image)
-        return { ...cat, count: items.length, image: cover?.image }
-      }).filter((cat) => cat.count > 0),
+    () => CATEGORIES.filter((cat) => products.some((p) => p.category === cat.id)),
     [products]
   )
+  // Сүүлд "Бүх бараа" нүд нэмэгддэг тул мөр дутуу үлдэхгүй багана сонгоно.
+  const gridClass = `grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10 ${
+    (homeProducts.length + 1) % 4 === 0 ? 'md:grid-cols-4' : 'md:grid-cols-3'
+  }`
 
   // Админ нүүрний зураг оруулаагүй бол дэлгүүрийн өөрийн барааны зургийг харуулна
   // (шинэ дэлгүүрт өөр дэлгүүрийн зураг харагдахаас сэргийлнэ).
@@ -109,79 +113,40 @@ export default function HomePage() {
     : settings.heroImage
       ? [{ src: resolveImageUrl(settings.heroImage) || fallbackSlide.src, productId: null }]
       : [fallbackSlide]
-  const [mainSlide, ...otherSlides] = heroSlides
-
-  const titleWords = settings.heroTitle.trim().split(/\s+/)
-  const titleLead = titleWords.slice(0, -1).join(' ')
-  const titleAccent = titleWords[titleWords.length - 1]
-
   return (
     <div>
       {/* Hero — гарчиг, үйлдлийн товч нь эхний дэлгэцэнд; баннер дээр барааны
           нэр, үнэ харагдана. Зураг/текстийг admin → Тохиргооноос солино. */}
-      <section className="relative overflow-hidden">
-        <div className="blob w-[420px] h-[420px] -top-40 -right-32 opacity-60" />
-
-        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-6 pb-8 md:py-14 relative grid lg:grid-cols-[5fr_7fr] gap-6 lg:gap-12 items-center">
-          <div>
-            <p className="eyebrow mb-3 md:mb-5">
-              <span className="eyebrow-dot" />
-              {settings.heroEyebrow}
-            </p>
-            <h1 className="font-display font-bold text-[2rem] leading-[1.08] sm:text-5xl lg:text-[3.25rem] uppercase tracking-tight">
-              {titleLead && <>{titleLead} </>}
-              <span className="text-navy">{titleAccent}</span>
-            </h1>
-            <p className="mt-3 md:mt-5 text-[15px] md:text-lg text-clay max-w-md leading-relaxed">{settings.heroSubtitle}</p>
-
-            <div className="mt-5 md:mt-8 flex flex-wrap items-center gap-3">
-              <a href="#products" className="btn-primary">
-                Бараа үзэх <ArrowRight size={15} />
-              </a>
-              <Link to="/products" className="btn-secondary hidden sm:inline-flex">
-                Бүх бараа
-              </Link>
-            </div>
-            <p className="mt-4 text-xs text-clay flex items-center gap-1.5">
-              <Wallet size={14} className="text-navy" /> Урьдчилгаа төлбөргүй — бараагаа хүлээж аваад төлнө
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <HeroBanner
-              slide={mainSlide}
-              product={productsById.get(Number(mainSlide.productId))}
-              className="aspect-[16/10] rounded-3xl"
-              large
-            />
-            {otherSlides.length > 0 && (
-              <div className={`hidden sm:grid gap-3 ${otherSlides.length === 1 ? 'grid-cols-1' : otherSlides.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-                {otherSlides.slice(0, 3).map((slide, i) => (
-                  <HeroBanner
-                    key={slide.src + i}
-                    slide={slide}
-                    product={productsById.get(Number(slide.productId))}
-                    className={`${otherSlides.length === 1 ? 'aspect-[16/6]' : 'aspect-[4/3]'} rounded-2xl`}
-                  />
-                ))}
-              </div>
-            )}
+      <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-6 pb-8 md:py-10 grid lg:grid-cols-[5fr_7fr] gap-6 lg:gap-14 items-center">
+        <div>
+          <h1 className="font-display font-extrabold text-[2.25rem] leading-[1.05] sm:text-5xl lg:text-6xl tracking-tight [text-wrap:balance]">
+            {settings.heroTitle}
+          </h1>
+          <p className="mt-3 md:mt-5 text-[15px] md:text-lg text-clay max-w-md leading-relaxed">{settings.heroSubtitle}</p>
+          <div className="mt-5 md:mt-8 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href="#products" className="btn-primary">
+              Бараа үзэх <ArrowRight size={16} />
+            </a>
+            <a href="#how" className="btn-ghost">
+              Хэрхэн захиалах вэ?
+            </a>
           </div>
         </div>
+        <HeroCarousel slides={heroSlides} productsById={productsById} />
       </section>
 
       {/* Давуу талууд */}
-      <section className="border-y hairline border-solid bg-sand">
+      <section className="border-y hairline border-solid">
         <ul className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-3 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5 sm:gap-x-4 sm:gap-y-4">
           {benefits.map(({ icon: Icon, title, text, href }) => {
             const body = (
               <>
-                <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center shrink-0">
-                  <Icon size={18} className="text-navy" />
+                <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-sun flex items-center justify-center shrink-0">
+                  <Icon size={18} className="text-ink" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold leading-tight">{title}</span>
-                  <span className="hidden sm:block text-xs text-clay mt-0.5">{text}</span>
+                  <span className="block text-[11px] sm:text-xs leading-snug text-clay mt-0.5">{text}</span>
                 </span>
               </>
             )
@@ -203,81 +168,51 @@ export default function HomePage() {
       <NewYearBanner />
       {/* Бараа */}
       <section id="products" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12 md:py-16 scroll-mt-24">
-        <div className="flex items-end justify-between mb-6 md:mb-8">
-          <div>
-            <p className="eyebrow mb-3"><span className="eyebrow-dot" />Онцлох бараа</p>
-            <h2 className="font-display font-bold text-2xl md:text-3xl">Манай бараанууд</h2>
-          </div>
-          <Link to="/products" className="btn-ghost hidden sm:inline-flex">
-            Бүгдийг үзэх <ArrowRight size={14} />
-          </Link>
-        </div>
-
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 text-sm text-clay py-16">
-            <Loader2 size={18} className="animate-spin" /> Ачааллаж байна...
-          </div>
-        ) : error ? (
-          <div className="flex flex-col items-center gap-3 text-center py-16">
-            <AlertCircle size={22} className="text-rust" />
-            <p className="text-sm text-clay">{error}</p>
-          </div>
-        ) : homeProducts.length === 0 ? (
-          <p className="text-sm text-clay text-center py-16">Одоогоор бараа байхгүй байна.</p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-            {homeProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+        <h2 className="section-title">Манай бараа</h2>
+        {categories.length > 1 && (
+          <nav aria-label="Ангилал" className="scroll-row gap-2 mt-4 -mx-5 px-5 md:mx-0 md:px-0">
+            <Link to="/products" className="chip">Бүгд</Link>
+            {categories.map((cat) => (
+              <Link key={cat.id} to={`/products?category=${cat.id}`} className="chip">{cat.name}</Link>
             ))}
-          </div>
+          </nav>
         )}
 
-        {!loading && !error && products.length > homeProducts.length && (
-          <div className="mt-8 flex justify-center">
-            <Link to="/products" className="btn-secondary">
-              Бүх {products.length} барааг үзэх <ArrowRight size={14} />
-            </Link>
-          </div>
-        )}
+        <div className="mt-6 md:mt-8">
+          {loading ? (
+            <ProductGridSkeleton className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10" />
+          ) : error ? (
+            <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+          ) : homeProducts.length === 0 ? (
+            <p className="text-sm text-clay text-center py-16">Одоогоор бараа байхгүй байна.</p>
+          ) : (
+            <div className={gridClass}>
+              {homeProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+              <Link
+                to="/products"
+                className="group rounded-2xl bg-ink text-white p-5 md:p-8 min-h-[9rem] flex flex-col justify-between hover:bg-black transition-colors"
+              >
+                <span className="font-display font-bold text-xl md:text-3xl leading-tight">Бүх {products.length} барааг үзэх</span>
+                <span className="self-end w-11 h-11 rounded-full bg-sun text-ink flex items-center justify-center transition-transform group-hover:translate-x-1">
+                  <ArrowRight size={20} />
+                </span>
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
 
       <HowToOrder />
       <HomeCombos />
-      {/* Ангилал */}
-      {categories.length > 1 && (
-        <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16">
-          <p className="eyebrow mb-3"><span className="eyebrow-dot" />Ангилал</p>
-          <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Юу хайж байна?</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/products?category=${cat.id}`}
-                className="group flex items-center gap-3 rounded-2xl border border-rule bg-white p-3 hover:border-navy transition-colors"
-              >
-                <span className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-sand overflow-hidden shrink-0">
-                  {cat.image && (
-                    <img src={resolveImageUrl(cat.image)} alt="" loading="lazy" className="w-full h-full object-contain group-hover:scale-105 transition-transform" />
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold leading-tight">{cat.name}</span>
-                  <span className="block text-xs text-clay mt-1">{cat.count} бараа</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-
       <Testimonials />
 
-      <div className="max-w-3xl mx-auto px-5 md:px-8 pb-12 md:pb-16">
+      <div className="max-w-3xl mx-auto px-5 md:px-8 pt-12 md:pt-16 pb-4">
         <ProductFaq general />
       </div>
 
-      <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pb-16" />
+      <RecentlyViewed className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16" />
     </div>
   )
 }
@@ -285,16 +220,15 @@ export default function HomePage() {
 // "Яаж авах вэ?" гэдэгт хариулж эргэлзээг арилгана — урьдчилгаагүй гэдгийг онцолно.
 const ORDER_STEPS = [
   { icon: MousePointerClick, title: 'Захиалаа өгнө', text: 'Нэр, утас, хаягаа бичихэд л болно. Бүртгүүлэх шаардлагагүй.' },
-  { icon: PhoneCall, title: 'Бид залгаж хүргэнэ', text: 'Хүргэлтийн ажилтан утсаар холбогдож, Улаанбаатарт үнэгүй хүргэнэ.' },
+  { icon: PhoneCall, title: 'Бид залгаж хүргэнэ', text: 'Хүргэлтийн ажилтан утсаар холбогдож, Улаанбаатарт 1–2 хоногт хүргэнэ.' },
   { icon: PackageCheck, title: 'Шалгаад төлнө', text: 'Бараагаа хүлээж аваад, шалгаад дараа нь төлнө. Урьдчилгаа байхгүй.' },
 ]
 
 function HowToOrder() {
   return (
-    <section className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8">
-      <div className="rounded-3xl bg-sand px-5 py-7 md:px-10 md:py-10">
-        <p className="eyebrow mb-3"><span className="eyebrow-dot" />Хэрхэн захиалах вэ</p>
-        <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">3 алхамаар гарт тань</h2>
+    <section id="how" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 scroll-mt-24">
+      <div className="rounded-3xl bg-stone px-5 py-7 md:px-10 md:py-10">
+        <h2 className="section-title mb-6">Захиалах 3 алхам</h2>
         <ol className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           {ORDER_STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="flex items-start gap-3.5">
@@ -323,8 +257,7 @@ function HomeCombos() {
 
   return (
     <section id="combos" className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-12 md:pt-16 scroll-mt-24">
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Combo</p>
-      <h2 className="font-display font-bold text-2xl md:text-3xl mb-6">Хамт авбал хямд</h2>
+      <h2 className="section-title mb-6">Хамт авбал хямд</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {combos.map((combo) => {
           const full = Number(combo.product_a.price) + Number(combo.product_b.price)
@@ -367,49 +300,84 @@ function HomeCombos() {
   )
 }
 
+// Баннерууд — утсан дээр хуруугаар, компьютер дээр доорх зураасаар солино.
+function HeroCarousel({ slides, productsById }) {
+  const trackRef = useRef(null)
+  const [active, setActive] = useState(0)
+
+  function handleScroll(e) {
+    const { scrollLeft, clientWidth } = e.currentTarget
+    if (clientWidth) setActive(Math.round(scrollLeft / clientWidth))
+  }
+
+  function goTo(i) {
+    const el = trackRef.current
+    el?.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="min-w-0">
+      <div ref={trackRef} onScroll={handleScroll} className="scroll-row snap-x snap-mandatory rounded-3xl bg-stone">
+        {slides.map((slide, i) => (
+          <HeroBanner key={slide.src + i} slide={slide} product={productsById.get(Number(slide.productId))} first={i === 0} />
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <div className="mt-1 flex justify-center">
+          {slides.map((slide, i) => (
+            <button
+              key={slide.src + i}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`${i + 1}-р баннер`}
+              aria-current={active === i}
+              className="px-1.5 h-9 flex items-center"
+            >
+              <span className={`block h-1.5 rounded-full transition-all ${active === i ? 'w-8 bg-ink' : 'w-4 bg-ink/20'}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Нэг баннер — бараатай холбогдсон бол дарахад тэр бараа руу очиж, барааны
 // нэр, үнийг харуулна. Admin-ын өгсөн шошго (label) байвал нэрийн оронд гарна.
-function HeroBanner({ slide, product, className = '', large = false }) {
+function HeroBanner({ slide, product, first }) {
   const title = slide.label || product?.name || ''
+  const className = 'relative shrink-0 w-full snap-center aspect-[4/3] lg:aspect-[16/11] flex flex-col p-4 md:p-6'
   const content = (
     <>
-      {slide.src && <img
-        src={slide.src}
-        alt={product?.name || 'Барааны зураг'}
-        className="absolute inset-0 z-10 w-full h-full object-contain"
-      />}
+      <span className="flex-1 min-h-0 pb-3">
+        {slide.src && (
+          <img
+            src={slide.src}
+            alt={title || 'Барааны зураг'}
+            loading={first ? 'eager' : 'lazy'}
+            className="photo transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        )}
+      </span>
       {(title || product) && (
-        <>
-          <span className="absolute inset-x-0 bottom-0 z-20 h-2/3 bg-gradient-to-t from-black/60 via-black/0 to-transparent pointer-events-none" />
-          <span className={`absolute z-20 text-white select-none ${large ? 'bottom-4 left-4 right-4 md:bottom-6 md:left-6' : 'bottom-2 left-2.5 right-2'}`}>
-            {large && title && (
-              <span className="block font-display font-black uppercase leading-none tracking-tight text-xl sm:text-2xl md:text-3xl drop-shadow line-clamp-2">
-                {title}
-              </span>
-            )}
-            {product && (
-              <span className={`flex items-center gap-2 ${large ? 'mt-2' : ''}`}>
-                <span className={`price-tag font-semibold drop-shadow ${large ? 'text-base md:text-lg' : 'text-[11px] sm:text-sm'}`}>
-                  {formatPrice(product.price)}
-                </span>
-                {large && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white text-ink text-xs font-semibold px-3 py-1.5">
-                    Үзэх <ArrowRight size={12} />
-                  </span>
-                )}
-              </span>
-            )}
+        <span className="flex items-end justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block font-display font-bold leading-tight text-lg md:text-2xl line-clamp-1">{title}</span>
+            {product && <span className="block price-tag text-base md:text-lg mt-0.5">{formatPrice(product.price)}</span>}
           </span>
-        </>
+          {product && (
+            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-sun text-ink text-sm font-semibold px-4 py-2.5">
+              Үзэх <ArrowRight size={15} />
+            </span>
+          )}
+        </span>
       )}
     </>
   )
 
-  if (!slide.productId) {
-    return <div className={`relative overflow-hidden bg-sand ${className}`}>{content}</div>
-  }
+  if (!slide.productId) return <div className={className}>{content}</div>
   return (
-    <Link to={`/products/${slide.productId}`} className={`relative overflow-hidden bg-sand group block ${className}`}>
+    <Link to={`/products/${slide.productId}`} className={`group ${className}`}>
       {content}
     </Link>
   )

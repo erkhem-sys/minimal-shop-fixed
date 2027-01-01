@@ -1,7 +1,6 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import Layout from './components/Layout'
-import AdminLayout from './components/AdminLayout'
 import ProtectedAdminRoute from './components/ProtectedAdminRoute'
 
 import HomePage from './pages/HomePage'
@@ -22,22 +21,25 @@ import ManuulHomePage from './pages/ManuulHomePage'
 import { HOME_BRAND } from './config/shop'
 import ContactPage from './pages/ContactPage'
 
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import AdminProductsPage from './pages/admin/AdminProductsPage'
-import AdminProductFormPage from './pages/admin/AdminProductFormPage'
-import AdminOrdersPage from './pages/admin/AdminOrdersPage'
-import AdminOrderVoucherPage from './pages/admin/AdminOrderVoucherPage'
-import AdminManualVoucherPage from './pages/admin/AdminManualVoucherPage'
-import AdminSettingsPage from './pages/admin/AdminSettingsPage'
-import AdminPromoPage from './pages/admin/AdminPromoPage'
-import AdminCombosPage from './pages/admin/AdminCombosPage'
-import AdminAbandonedPage from './pages/admin/AdminAbandonedPage'
-import AdminManualOrderPage from './pages/admin/AdminManualOrderPage'
-import AdminBulkPage from './pages/admin/AdminBulkPage'
-import AdminProfitPage from './pages/admin/AdminProfitPage'
 import BulkOrderPage from './pages/BulkOrderPage'
 import { trackPageView } from './utils/analytics'
 import NotFoundPage from './pages/NotFoundPage'
+
+// Admin хэсгийг зөвхөн admin нээхэд татна — худалдан авагчийн сайт хөнгөн, хурдан ачаална.
+const AdminLayout = lazy(() => import('./components/AdminLayout'))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
+const AdminProductFormPage = lazy(() => import('./pages/admin/AdminProductFormPage'))
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'))
+const AdminOrderVoucherPage = lazy(() => import('./pages/admin/AdminOrderVoucherPage'))
+const AdminManualVoucherPage = lazy(() => import('./pages/admin/AdminManualVoucherPage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+const AdminPromoPage = lazy(() => import('./pages/admin/AdminPromoPage'))
+const AdminCombosPage = lazy(() => import('./pages/admin/AdminCombosPage'))
+const AdminAbandonedPage = lazy(() => import('./pages/admin/AdminAbandonedPage'))
+const AdminManualOrderPage = lazy(() => import('./pages/admin/AdminManualOrderPage'))
+const AdminBulkPage = lazy(() => import('./pages/admin/AdminBulkPage'))
+const AdminProfitPage = lazy(() => import('./pages/admin/AdminProfitPage'))
 
 export default function App() {
   const location = useLocation()
@@ -54,6 +56,7 @@ export default function App() {
   }, [location.pathname, location.search])
 
   return (
+    <Suspense fallback={<p className="py-24 text-center text-sm text-clay">Уншиж байна...</p>}>
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
@@ -95,5 +98,6 @@ export default function App() {
         <Route path="orders/:id/voucher" element={<AdminOrderVoucherPage />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

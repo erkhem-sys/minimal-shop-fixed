@@ -34,9 +34,8 @@ export default function RecentlyViewed({ excludeId, className = '' }) {
 
   return (
     <section className={className}>
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Таны үзсэн</p>
-      <h2 className="font-display font-bold text-xl md:text-2xl mb-8">Саяхан үзсэн бараа</h2>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <h2 className="font-display font-bold text-xl md:text-2xl mb-6">Саяхан үзсэн бараа</h2>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

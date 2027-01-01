@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Play, Trash2, Flame, Truck, RotateCcw, ShieldCheck, MessageCircle, Phone, PenLine, Camera, X, Eye, BadgeCheck } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, Play, Trash2, Flame, Truck, Wallet, RotateCcw, MessageCircle, Phone, PenLine, Camera, X, Eye, BadgeCheck } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
-import { formatPrice, formatDate, isLowStock, getDiscountPercent } from '../utils/format'
+import { formatPrice, formatDate, isLowStock } from '../utils/format'
 import { resolveImageUrl } from '../utils/image'
 import { getEmbeddableVideoUrl } from '../utils/video'
-import { deliveryRules, isFeeProduct, freeDeliveryNote } from '../utils/delivery'
+import { deliveryRules, computeDeliveryFee, freeDeliveryNote } from '../utils/delivery'
+import { bestCost } from '../utils/pricing'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import ProductCard from '../components/ProductCard'
+import { LoadError } from '../components/ProductGrid'
 import ProductDescription from '../components/ProductDescription'
 import StarRating from '../components/StarRating'
 import PriceDisplay from '../components/PriceDisplay'
@@ -45,10 +47,12 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState(null)
-  // Гэр ахуйн бараа бол хүргэлтийн төлбөрийг харуулна (utils/delivery.js).
-  const feeProduct = isFeeProduct(product, rules)
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [quantity, setQuantity] = useState(1)
+  // Сонгосон тооны дүн (тоо ширхгийн хямдралтай) ба түүнд ногдох хүргэлт — сагстай ижил дүрэм.
+  const selectedTotal = product ? bestCost(product.price, quantity, product.quantity_tiers) : 0
+  const deliveryFee = product ? computeDeliveryFee([product], selectedTotal, rules) : 0
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
@@ -156,7 +160,7 @@ export default function ProductDetailPage() {
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, reloadKey])
 
   // "Саяхан үзсэн бараа"-нд нэмнэ.
   useEffect(() => {
@@ -173,13 +177,13 @@ export default function ProductDetailPage() {
     }
   }, [product?.name])
 
-  // Үндсэн "Сагсанд нэмэх / Шууд авах" товчнууд дэлгэцийн дээд талаар гарсан
-  // үед утсан дээрх бэхлэгдсэн мөрийг харуулна.
+  // Үндсэн "Сагсанд нэмэх / Шууд авах" товчнууд дэлгэцэнд харагдахгүй байх
+  // үед (хуудас нээгдмэгц ч) утсан дээрх бэхлэгдсэн мөрийг харуулна.
   useEffect(() => {
     const el = buyButtonsRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(([entry]) => {
-      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+      setShowStickyBar(!entry.isIntersecting && product?.stock > 0)
     })
     observer.observe(el)
     return () => {
@@ -196,27 +200,32 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-24 flex items-center justify-center gap-2 text-sm text-clay">
-        <Loader2 size={18} className="animate-spin" /> Уншиж байна...
+      <div
+        className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 pt-4 pb-10 md:py-10 grid md:grid-cols-2 gap-6 md:gap-14 animate-pulse"
+        role="status"
+        aria-label="Бараа ачааллаж байна"
+      >
+        <div className="-mx-5 md:mx-0 aspect-square md:rounded-3xl bg-stone" />
+        <div className="space-y-4 md:pt-6">
+          <div className="h-8 w-4/5 rounded bg-stone" />
+          <div className="h-10 w-2/5 rounded bg-stone" />
+          <div className="h-16 rounded-xl bg-stone" />
+          <div className="h-12 rounded-full bg-stone" />
+        </div>
       </div>
     )
+  }
+
+  // Холболтын алдааг "олдсонгүй" гэж харуулахгүйн тулд эхэнд нь шалгана.
+  if (error) {
+    return <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
   }
 
   if (notFound || !product) {
     return (
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-20 text-center">
         <p className="text-lg font-medium mb-4">Бараа олдсонгүй</p>
-        <Link to="/products" className="btn-secondary">Бараа руу буцах</Link>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-20 text-center flex flex-col items-center gap-3">
-        <AlertCircle size={22} className="text-rust" />
-        <p className="text-sm text-clay">{error}</p>
-        <Link to="/products" className="btn-secondary">Бараа руу буцах</Link>
+        <Link to="/products" className="btn-secondary">Бүх бараа үзэх</Link>
       </div>
     )
   }
@@ -230,7 +239,6 @@ export default function ProductDetailPage() {
   )
   const activeImageUrl = resolveImageUrl(gallery[activeImage] || gallery[0])
   const videoEmbed = getEmbeddableVideoUrl(product.video)
-  const discountPercent = getDiscountPercent(product)
   const hasTiers = (product.quantity_tiers || []).length > 0
 
   function showImage(index) {
@@ -328,27 +336,23 @@ export default function ProductDetailPage() {
       <div className="flex items-center gap-1.5 text-xs text-clay mb-4 md:mb-8 min-w-0 [&>span]:truncate">
         <Link to="/" className="hover:text-navy">Нүүр</Link>
         <ChevronRight size={12} />
-        <Link to="/products" className="hover:text-navy">Бараа</Link>
+        <Link to={`/products?category=${product.category}`} className="hover:text-navy shrink-0">{categoryName || 'Бараа'}</Link>
         <ChevronRight size={12} />
         <span className="text-ink">{product.name}</span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-14 items-start">
         {/* Gallery — main image with a thumbnail strip; clicking a thumbnail
-            swaps the main image without a reload (per gallery UX best practice) */}
-        <div>
+            swaps the main image without a reload (per gallery UX best practice).
+            Том дэлгэцэнд баруун талыг гүйлгэхэд зураг хамт харагдсаар байна. */}
+        <div className="min-w-0 md:sticky md:top-24">
           {/* Утсан дээр дэлгэцийн бүх өргөнөөр; сум, цэг, хуруугаар гүйлгэж солино. */}
           <div
-            className="relative -mx-5 md:mx-0 aspect-square md:rounded-xl overflow-hidden bg-sand"
+            className="relative -mx-5 md:mx-0 aspect-square md:rounded-3xl overflow-hidden bg-stone"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
             <ZoomableImage src={activeImageUrl} alt={product.name} onOpen={() => setLightboxOpen(true)} />
-            {discountPercent > 0 && (
-              <span className="absolute top-3 left-3 rounded-full bg-rust text-white text-sm font-bold px-3 py-1.5 pointer-events-none">
-                -{discountPercent}%
-              </span>
-            )}
             {gallery.length > 1 && (
               <>
                 <button
@@ -396,11 +400,11 @@ export default function ProductDetailPage() {
                   onClick={() => setActiveImage(index)}
                   aria-label={`Зураг ${index + 1}`}
                   aria-current={activeImage === index}
-                  className={`aspect-square rounded-lg overflow-hidden bg-sand border-2 transition-colors ${
+                  className={`aspect-square rounded-xl overflow-hidden bg-stone border-2 transition-colors ${
                     activeImage === index ? 'border-navy' : 'border-transparent hover:border-rule'
                   }`}
                 >
-                  <img src={resolveImageUrl(img)} alt="" className="w-full h-full object-cover" />
+                  <img src={resolveImageUrl(img)} alt="" className="photo" />
                 </button>
               ))}
             </div>
@@ -434,11 +438,7 @@ export default function ProductDetailPage() {
 
         {/* Info */}
         <div>
-          {categoryName && (
-            <p className="eyebrow mb-4"><span className="eyebrow-dot" />{categoryName}</p>
-          )}
-
-          <h1 className="font-display font-bold text-2xl md:text-3xl uppercase leading-snug">
+          <h1 className="font-display font-bold text-2xl md:text-4xl tracking-tight leading-tight [text-wrap:balance]">
             {product.name}
           </h1>
 
@@ -451,13 +451,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <PriceDisplay product={product} size="hero" className="mt-5" />
-          <p className="text-xs text-clay mt-1">
-            {feeProduct
-              ? `+ Хүргэлт ${formatPrice(rules.fee)}${rules.threshold > 0 ? ` · ${freeDeliveryNote(rules)}` : ''}`
-              : 'Хүргэлт үнэгүй'}
-          </p>
-
+          <PriceDisplay product={product} size="hero" className="mt-4" />
           {(socialProof?.viewers7d || socialProof?.orders) && (
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
               {socialProof.orders && (
@@ -473,20 +467,18 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <ProductDescription text={product.description} className="mt-6" />
-
           {lowStock ? (
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-rust-light text-rust text-sm font-semibold px-3.5 py-1.5">
               <Flame size={15} />
-              Ердөө {product.stock} ширхэг үлдлээ — яараарай!
+              Сүүлийн {product.stock} ширхэг
             </div>
           ) : (
-            <div className="mt-5 flex items-center gap-2 text-sm">
-              <span className={`w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-clay' : 'bg-navy'}`} />
+            <div className="mt-4 flex items-center gap-2 text-sm">
+              <span className={`w-1.5 h-1.5 rounded-full ${outOfStock ? 'bg-clay' : 'bg-emerald-600'}`} />
               {outOfStock ? (
                 <span className="text-clay">Үлдэгдэлгүй</span>
               ) : (
-                <span className="text-clay">Боломжит үлдэгдэл: {product.stock}</span>
+                <span className="text-clay">Бэлэн байгаа · {product.stock} ширхэг</span>
               )}
             </div>
           )}
@@ -494,17 +486,17 @@ export default function ProductDetailPage() {
           {outOfStock && <StockAlertForm productId={product.id} />}
 
           {!outOfStock && hasTiers && (
-            <QuantityOffers product={product} value={quantity} onChange={setQuantity} className="mt-7" />
+            <QuantityOffers product={product} value={quantity} onChange={setQuantity} className="mt-5" />
           )}
 
           {/* Quantity selector */}
           {!outOfStock && !hasTiers && (
-            <div className="mt-7 flex items-center gap-4">
+            <div className="mt-5 flex items-center gap-4">
               <span className="text-sm font-medium">Тоо ширхэг</span>
               <div className="flex items-center border border-rule rounded-full">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 flex items-center justify-center hover:text-navy"
+                  className="w-11 h-11 flex items-center justify-center hover:text-navy"
                   aria-label="Хасах"
                 >
                   <Minus size={14} />
@@ -512,7 +504,7 @@ export default function ProductDetailPage() {
                 <span className="w-10 text-center text-sm font-medium">{quantity}</span>
                 <button
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="w-9 h-9 flex items-center justify-center hover:text-navy"
+                  className="w-11 h-11 flex items-center justify-center hover:text-navy"
                   aria-label="Нэмэх"
                 >
                   <Plus size={14} />
@@ -521,12 +513,12 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <div ref={buyButtonsRef} className={`mt-8 flex flex-wrap gap-3 ${outOfStock ? 'hidden' : ''}`}>
-            <button onClick={handleAddToCart} disabled={outOfStock} className="btn-secondary">
+          <div ref={buyButtonsRef} className={`mt-6 grid grid-cols-2 gap-2.5 ${outOfStock ? 'hidden' : ''}`}>
+            <button onClick={handleAddToCart} disabled={outOfStock} className="btn-secondary !px-3 !py-4">
               {added ? <Check size={15} /> : <ShoppingBag size={15} />}
               {added ? 'Нэмэгдсэн' : 'Сагсанд нэмэх'}
             </button>
-            <button onClick={handleBuyNow} disabled={outOfStock} className="btn-primary">
+            <button onClick={handleBuyNow} disabled={outOfStock} className="btn-primary !px-3 !py-4">
               Шууд авах
             </button>
           </div>
@@ -536,8 +528,33 @@ export default function ProductDetailPage() {
               text={`Сайн байна уу! "${product.name}" (${formatPrice(product.price)}) захиалмаар байна.`}
               contentName={product.name}
               productId={product.id}
-              className="mt-3"
+              className="mt-2.5 w-full !py-3"
             />
+          )}
+
+          <ul className="mt-5 rounded-2xl bg-stone px-4 py-1 divide-y divide-black/5 text-sm">
+            <li className="flex items-start gap-3 py-3">
+              <Truck size={18} className="shrink-0 mt-px" />
+              <span>
+                <b className="font-semibold">{deliveryFee > 0 ? `Хүргэлт ${formatPrice(deliveryFee)}` : 'Хүргэлт үнэгүй'}</b>, 1–2 хоногт
+                {deliveryFee > 0 && rules.threshold > 0 && (
+                  <span className="block text-xs text-clay mt-0.5">{freeDeliveryNote(rules)}</span>
+                )}
+              </span>
+            </li>
+            <li className="flex items-center gap-3 py-3">
+              <Wallet size={18} className="shrink-0" /> Шалгаж хүлээж аваад төлнө
+            </li>
+            <li className="flex items-center gap-3 py-3">
+              <RotateCcw size={18} className="shrink-0" /> 7 хоногийн дотор буцаах боломжтой
+            </li>
+          </ul>
+
+          {product.description && (
+            <section className="mt-8">
+              <h2 className="font-display font-bold text-xl mb-4">Барааны тухай</h2>
+              <ProductDescription text={product.description} className="!text-[15px]" />
+            </section>
           )}
 
           {!outOfStock && <ComboOffer productId={product.id} className="mt-6" />}
@@ -554,21 +571,6 @@ export default function ProductDetailPage() {
               <span className="text-navy font-medium">→</span>
             </Link>
           )}
-
-          <ul className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
-              <Truck size={15} className="text-navy shrink-0" />
-              <span>{feeProduct ? `Хүргэлт ${formatPrice(rules.fee)}` : 'Хүргэлт үнэгүй'} · 1–2 хоногт</span>
-            </li>
-            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
-              <RotateCcw size={15} className="text-navy shrink-0" />
-              <span>7 хоногт буцаалт</span>
-            </li>
-            <li className="flex items-center gap-2 rounded-lg bg-sand px-3 py-2.5">
-              <ShieldCheck size={15} className="text-navy shrink-0" />
-              <span>Шалгасан, баталгаатай</span>
-            </li>
-          </ul>
 
           <div className="mt-5 flex items-center flex-wrap gap-x-4 gap-y-2 text-sm">
             <span className="text-clay">Асуух зүйл байна уу?</span>
@@ -592,10 +594,9 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Reviews */}
-      <section className="mt-20 max-w-2xl">
-        <p className="eyebrow mb-3"><span className="eyebrow-dot" />Сэтгэгдэл</p>
-        <div className="flex items-end justify-between flex-wrap gap-3 mb-8">
-          <h2 className="font-display font-bold text-xl md:text-2xl uppercase">
+      <section className="mt-12 md:mt-20 max-w-2xl">
+        <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
+          <h2 className="section-title">
             Хэрэглэгчийн сэтгэгдэл {reviews.length > 0 && `(${reviews.length})`}
           </h2>
           {!showReviewForm && (
@@ -733,10 +734,9 @@ export default function ProductDetailPage() {
 
       {/* Related products */}
       {related.length > 0 && (
-        <section className="mt-20">
-          <p className="eyebrow mb-3"><span className="eyebrow-dot" />Бусад бараа</p>
-          <h2 className="font-display font-bold text-xl md:text-2xl mb-8 uppercase">Танд таалагдаж магадгүй</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <section className="mt-12 md:mt-20">
+          <h2 className="section-title mb-6">Танд таалагдаж магадгүй</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -744,14 +744,12 @@ export default function ProductDetailPage() {
         </section>
       )}
 
-      <RecentlyViewed excludeId={product.id} className="mt-20" />
+      <RecentlyViewed excludeId={product.id} className="mt-12 md:mt-20" />
 
       {/* Утсан дээр: үндсэн товчнууд дэлгэцнээс гарсан үед доод талд бэхлэгдсэн
-          "Сагсанд нэмэх" мөр гарна. Дэлгэцийн доод хэсгийг эзлэх тул хуудасны
-          төгсгөлд ижил өндөртэй зай үлдээнэ. */}
+          "Сагсанд нэмэх" мөр гарна (доод зайг index.css нэмнэ). */}
       {!outOfStock && (
         <>
-          <div className="h-20 md:hidden" aria-hidden="true" />
           <div
             className={`md:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-rule
               px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 print:hidden ${
@@ -763,11 +761,14 @@ export default function ProductDetailPage() {
               <img
                 src={resolveImageUrl(product.image)}
                 alt=""
-                className="w-11 h-11 rounded-lg object-contain bg-sand shrink-0"
+                className="w-11 h-11 rounded-lg object-contain bg-stone shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium truncate">{product.name}</p>
-                <p className="font-mono text-sm font-semibold">{formatPrice(product.price)}</p>
+                <p className="price-tag text-base !font-bold">
+                  {formatPrice(selectedTotal)}
+                  {quantity > 1 && <span className="text-xs font-normal text-clay"> · {quantity} ширхэг</span>}
+                </p>
               </div>
               <button
                 onClick={handleAddToCart}

@@ -8,12 +8,8 @@ export default function QuantityOffers({ product, value, onChange, className = '
 
   return (
     <div className={className}>
-      <div className="flex items-center gap-3 mb-3">
-        <span className="h-px flex-1 bg-rule" />
-        <span className="text-sm font-semibold italic">Олноор авбал хямд</span>
-        <span className="h-px flex-1 bg-rule" />
-      </div>
-      <div className="space-y-2.5" role="radiogroup" aria-label="Тоо ширхэг">
+      <p className="text-sm font-semibold mb-3">Олноор авбал хямд</p>
+      <div className="space-y-2" role="radiogroup" aria-label="Тоо ширхэг">
         {options.map((opt, i) => {
           const full = opt.qty * unit
           const saving = full - Number(opt.price)
@@ -27,7 +23,7 @@ export default function QuantityOffers({ product, value, onChange, className = '
               aria-checked={selected}
               disabled={unavailable}
               onClick={() => onChange(opt.qty)}
-              className={`relative w-full flex items-center gap-3 rounded-xl border-2 px-4 py-3.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
+              className={`relative w-full flex items-center gap-3 rounded-xl border-2 px-4 py-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                 selected ? 'border-navy bg-navy/5' : 'border-rule hover:border-navy/40'
               }`}
             >

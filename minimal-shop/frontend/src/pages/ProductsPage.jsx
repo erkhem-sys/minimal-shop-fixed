@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { SlidersHorizontal, X, Loader2, AlertCircle } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { CATEGORIES } from '../data/products'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
+import { ProductGridSkeleton, LoadError } from '../components/ProductGrid'
+import { useActiveCategories } from '../hooks/useActiveCategories'
+
+const GRID = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Шинээр нэмэгдсэн' },
@@ -13,7 +17,8 @@ const SORT_OPTIONS = [
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  const categories = useActiveCategories()
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -56,146 +61,76 @@ export default function ProductsPage() {
     return () => {
       active = false
     }
-  }, [activeCategory, searchQuery, sortBy])
+  }, [activeCategory, searchQuery, sortBy, reloadKey])
 
   const activeCategoryName = CATEGORIES.find((c) => c.id === activeCategory)?.name
 
+  // Дууссан барааг жагсаалтын төгсгөлд харуулна (сонгосон эрэмбэ хэвээр).
+  const sorted = [...products].sort((a, b) => (a.stock <= 0) - (b.stock <= 0))
+
   return (
-    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12">
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Дэлгүүр</p>
-      <h1 className="font-display font-semibold text-2xl md:text-3xl mb-1">
-        {activeCategoryName || 'Бүх бараа'}
-      </h1>
-      <p className="text-sm text-clay mb-8">
-        {loading ? 'Уншиж байна...' : `${products.length} бараа олдлоо`}
-      </p>
-
-      <div className="flex flex-col md:flex-row gap-8">
-        {/* Filters sidebar — desktop */}
-        <aside className="hidden md:block w-56 shrink-0">
-          <FilterPanel
-            activeCategory={activeCategory}
-            onSelectCategory={(id) => updateParam('category', id)}
-          />
-        </aside>
-
-        <div className="flex-1">
-          {/* Mobile filter toggle + sort */}
-          <div className="flex items-center justify-between mb-6">
-            <button
-              onClick={() => setFiltersOpen(true)}
-              className="md:hidden inline-flex items-center gap-2 text-sm font-medium border border-rule
-                rounded-full px-4 py-2"
-            >
-              <SlidersHorizontal size={14} />
-              Шүүлтүүр
-            </button>
-
-            <div className="ml-auto">
-              <select
-                value={sortBy}
-                onChange={(e) => updateParam('sort', e.target.value)}
-                className="text-sm border border-rule rounded-full px-4 py-2 outline-none
-                  focus:border-navy bg-white"
-              >
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {searchQuery && (
-            <div className="mb-6 flex items-center gap-2 text-sm">
-              <span className="text-clay">"{searchQuery}" гэж хайсан үр дүн</span>
-              <button
-                onClick={() => updateParam('search', '')}
-                className="text-navy hover:underline"
-              >
-                Цуцлах
-              </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 text-sm text-clay py-20">
-              <Loader2 size={18} className="animate-spin" /> Бараа ачааллаж байна...
-            </div>
-          ) : error ? (
-            <div className="flex flex-col items-center gap-3 text-center py-20">
-              <AlertCircle size={22} className="text-rust" />
-              <p className="text-sm text-clay">{error}</p>
-            </div>
-          ) : products.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-lg font-medium mb-2">Тохирох бараа олдсонгүй</p>
-              <p className="text-sm text-clay">Өөр түлхүүр үг эсвэл ангиллаар хайж үзээрэй.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-5">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
-        </div>
+    <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-6 md:py-10">
+      <div className="flex items-end justify-between gap-4">
+        <h1 className="section-title">{activeCategoryName || 'Бүх бараа'}</h1>
+        {!loading && !error && <p className="text-sm text-clay shrink-0">{products.length} бараа</p>}
       </div>
 
-      {/* Mobile filter drawer */}
-      {filtersOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-ink/40" onClick={() => setFiltersOpen(false)} />
-          <div className="absolute right-0 top-0 bottom-0 w-72 bg-white p-6 overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <p className="font-display font-semibold text-lg">Шүүлтүүр</p>
-              <button onClick={() => setFiltersOpen(false)} aria-label="Хаах">
-                <X size={20} />
-              </button>
-            </div>
-            <FilterPanel
-              activeCategory={activeCategory}
-              onSelectCategory={(id) => {
-                updateParam('category', id)
-                setFiltersOpen(false)
-              }}
-            />
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function FilterPanel({ activeCategory, onSelectCategory }) {
-  return (
-    <div>
-      <p className="eyebrow mb-4"><span className="eyebrow-dot" />Ангилал</p>
-      <ul className="space-y-1">
-        <li>
-          <button
-            onClick={() => onSelectCategory('')}
-            className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-              !activeCategory ? 'bg-sand font-semibold text-navy' : 'hover:bg-sand text-ink'
-            }`}
-          >
-            Бүгд
-          </button>
-        </li>
-        {CATEGORIES.map((cat) => (
-          <li key={cat.id}>
+      <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="scroll-row gap-2 -mx-5 px-5 md:mx-0 md:px-0" role="group" aria-label="Ангилал">
+          {[{ id: '', name: 'Бүгд' }, ...categories].map((cat) => (
             <button
-              onClick={() => onSelectCategory(cat.id)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                activeCategory === cat.id ? 'bg-sand font-semibold text-navy' : 'hover:bg-sand text-ink'
-              }`}
+              key={cat.id || 'all'}
+              type="button"
+              onClick={() => updateParam('category', cat.id)}
+              aria-pressed={activeCategory === cat.id}
+              className={`chip ${activeCategory === cat.id ? 'chip-active' : ''}`}
             >
               {cat.name}
             </button>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+        <select
+          value={sortBy}
+          onChange={(e) => updateParam('sort', e.target.value)}
+          aria-label="Эрэмбэлэх"
+          className="self-end md:self-auto h-10 text-base md:text-sm border border-rule rounded-full px-4 outline-none focus:border-navy bg-white"
+        >
+          {SORT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {searchQuery && (
+        <p className="mt-5 flex items-center flex-wrap gap-x-3 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-1.5 text-clay">
+            <Search size={15} /> “{searchQuery}” хайлтын үр дүн
+          </span>
+          <button type="button" onClick={() => updateParam('search', '')} className="font-semibold underline underline-offset-4">
+            Хайлтыг арилгах
+          </button>
+        </p>
+      )}
+
+      <div className="mt-6 md:mt-8">
+        {loading ? (
+          <ProductGridSkeleton count={8} className={GRID} />
+        ) : error ? (
+          <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
+        ) : products.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-lg font-semibold mb-2">Тохирох бараа олдсонгүй</p>
+            <p className="text-sm text-clay mb-6">Өөр үгээр хайх эсвэл бүх бараагаа үзээрэй.</p>
+            <button type="button" onClick={() => setSearchParams({})} className="btn-primary">Бүх бараа үзэх</button>
+          </div>
+        ) : (
+          <div className={GRID}>
+            {sorted.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

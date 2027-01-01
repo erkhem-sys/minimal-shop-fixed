@@ -24,9 +24,8 @@ export default function CartRecommendations({ productIds, className = '' }) {
 
   return (
     <section className={className}>
-      <p className="eyebrow mb-3"><span className="eyebrow-dot" />Санал болгох</p>
       <h2 className="font-display font-bold text-xl md:text-2xl mb-6">Хамт авбал зохимжтой</h2>
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 max-w-4xl">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 max-w-4xl">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

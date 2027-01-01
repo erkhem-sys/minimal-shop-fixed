@@ -14,16 +14,19 @@ export function deliveryRules(shop) {
   return { fee: toAmount(shop?.homeDeliveryFee), threshold: toAmount(shop?.freeDeliveryThreshold) }
 }
 
-export function isFeeProduct(product, rules) {
-  return rules.fee > 0 && FEE_CATEGORIES.includes(product?.category)
-}
-
 // items: сагсны мөрүүд ({ category }); goodsTotal: combo/тоо ширхгийн хямдралын дараах дүн.
 export function computeDeliveryFee(items, goodsTotal, rules, method = 'standard') {
   if (method === 'pickup' || rules.fee <= 0) return 0
   if (!items.some((i) => FEE_CATEGORIES.includes(i.category))) return 0
   if (rules.threshold > 0 && goodsTotal >= rules.threshold) return 0
   return rules.fee
+}
+
+// Дэлгүүрийн ерөнхий амлалт (нүүр, footer): гэр ахуйн бараа босготой бол түүнийг нь
+// хамт бичнэ, эс бөгөөс сагсан дээр төлбөр гарч ирэхэд хүн гайхна.
+export function deliveryPromise(rules) {
+  if (rules.fee <= 0) return 'Улаанбаатар хотод'
+  return rules.threshold > 0 ? `Гэр ахуйн бараа ${formatPrice(rules.threshold)}-өөс` : `Гэр ахуйн бараанаас бусад`
 }
 
 // "20,000₮-өөс дээш захиалгад хүргэлт үнэгүй" — босгогүй бол хоосон.

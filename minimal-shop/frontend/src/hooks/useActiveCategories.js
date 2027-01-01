@@ -3,7 +3,8 @@ import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
 
 // Бараатай ангиллууд л цэсэнд харагдана (хоосон ангилал руу хүн оруулахгүй).
-// Нэг удаа татаж бүх газар дахин ашиглана; ачаалж байхад/алдаа гарвал бүгдийг харуулна.
+// Нэг удаа татаж бүх газар дахин ашиглана; ачаалж байхад/алдаа гарвал хоосон
+// (бүх ангиллыг түр харуулбал толгойн цэс дэлгэцээс хальдаг).
 let cache = null
 let pending = null
 
@@ -20,14 +21,14 @@ function load() {
       })
       .catch(() => {
         pending = null
-        return CATEGORIES
+        return []
       })
   }
   return pending
 }
 
 export function useActiveCategories() {
-  const [cats, setCats] = useState(cache || CATEGORIES)
+  const [cats, setCats] = useState(cache || [])
   useEffect(() => {
     let alive = true
     load().then((list) => alive && setCats(list))

@@ -6,6 +6,7 @@ import Header from './Header'
 import Footer from './Footer'
 import SeasonalSnow from './SeasonalSnow'
 import MessengerButton from './MessengerButton'
+import CartToast from './CartToast'
 
 // Хөтчийн таб болон Google-д харагдах хуудасны гарчиг. Бараа болон combo-ийн
 // хуудас өөрийн гарчгийг (барааны нэр) өөрөө тохируулна.
@@ -40,11 +41,12 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <SeasonalSnow />
       {announcement && (
-        <div className="bg-rust text-white text-center text-xs sm:text-sm font-medium px-4 py-2 tracking-wide">
+        <div className="bg-ink text-white text-center text-[11px] sm:text-sm font-medium px-3 py-2 leading-snug [text-wrap:balance]">
           {announcement}
         </div>
       )}
       <Header logoImage={logoImage} />
+      <CartToast />
       <main className="flex-1">
         <Outlet />
       </main>

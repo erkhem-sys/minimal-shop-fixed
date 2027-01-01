@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer } from 'react'
+import { createContext, useContext, useEffect, useReducer, useState } from 'react'
 import { trackAddToCart } from '../utils/analytics'
 
 const CartContext = createContext(null)
@@ -67,12 +67,16 @@ function cartReducer(state, action) {
 export function CartProvider({ children }) {
   const [items, dispatch] = useReducer(cartReducer, undefined, loadInitialCart)
 
+  // Саяхан нэмсэн бараа — CartToast мэдэгдэл харуулна. key: ижил барааг дахин нэмэхэд ч шинэчлэгдэнэ.
+  const [lastAdded, setLastAdded] = useState(null)
+
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items])
 
   const addItem = (product, quantity = 1) => {
     dispatch({ type: 'ADD_ITEM', payload: { product, quantity } })
+    setLastAdded({ product, quantity, key: Date.now() })
     trackAddToCart(product, quantity)
   }
   const updateQuantity = (id, quantity) => dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } })
@@ -82,7 +86,7 @@ export function CartProvider({ children }) {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
-  const value = { items, addItem, updateQuantity, removeItem, clearCart, itemCount, subtotal }
+  const value = { items, addItem, updateQuantity, removeItem, clearCart, itemCount, subtotal, lastAdded }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

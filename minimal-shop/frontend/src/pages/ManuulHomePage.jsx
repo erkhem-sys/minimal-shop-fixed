@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, AlertCircle, Truck, Wallet, RefreshCw } from 'lucide-react'
+import { Truck, Wallet, RefreshCw } from 'lucide-react'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
+import { ProductGridSkeleton, LoadError } from '../components/ProductGrid'
 import { HOME_BRAND } from '../config/shop'
 import { useShop } from '../hooks/useShop'
 import { deliveryRules } from '../utils/delivery'
@@ -16,6 +17,8 @@ const PRICE_FILTERS = [
   { id: '20k', label: '20,000₮ хүртэл', max: 20000 },
   { id: '50k', label: '50,000₮ хүртэл', max: 50000 },
 ]
+
+const GRID = 'grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
 
 // Хүргэлтийн мөр нь админы тохиргооноос (төлбөр, үнэгүй болох босго) хамаарна.
 function perksFor(rules) {
@@ -73,11 +76,10 @@ export default function ManuulHomePage() {
   return (
     <div>
       <section className="bg-sun">
-        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-10 md:py-14 flex flex-col md:flex-row items-center gap-6 md:gap-10 text-center md:text-left">
-          <img src={homeCat} alt="" className="w-24 h-24 md:w-32 md:h-32 rounded-full ring-4 ring-white/40 shrink-0" />
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-7 md:py-12 flex flex-col md:flex-row items-center gap-6 md:gap-10 text-center md:text-left">
+          <img src={homeCat} alt="" className="w-20 h-20 md:w-32 md:h-32 rounded-full ring-4 ring-white/40 shrink-0" />
           <div className="text-ink">
-            <p className="text-xs font-bold tracking-[0.3em]">MANUUL · HOME</p>
-            <h1 className="font-display text-3xl md:text-5xl font-black tracking-tight mt-2 leading-tight">
+            <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight leading-tight [text-wrap:balance]">
               Гэрийн ажлыг амар болгох бараа
             </h1>
             <p className="mt-3 text-sm md:text-base text-ink/80 max-w-xl">
@@ -114,17 +116,13 @@ export default function ManuulHomePage() {
         )}
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="animate-spin text-ink" />
-          </div>
+          <ProductGridSkeleton count={4} className={GRID} />
         ) : error ? (
-          <p className="flex items-center gap-2 text-sm text-rust py-10">
-            <AlertCircle size={16} /> Бараа уншихад алдаа гарлаа. Хуудсаа дахин ачаална уу.
-          </p>
+          <LoadError message="Бараа уншихад алдаа гарлаа." onRetry={() => window.location.reload()} />
         ) : visible.length === 0 ? (
           <p className="text-center text-clay py-20">Удахгүй шинэ бараа нэмэгдэнэ 🏠</p>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-6">
+          <div className={GRID}>
             {visible.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

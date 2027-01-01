@@ -15,12 +15,12 @@
   }
 
   ::selection {
-    background-color: #2B3A8F;
-    color: #FFFFFF;
+    background-color: #F5B800;
+    color: #1A1A1E;
   }
 
   *:focus-visible {
-    outline: 2px solid #2B3A8F;
+    outline: 2px solid #1A1A1E;
     outline-offset: 2px;
   }
 
@@ -48,11 +48,12 @@
     @apply inline-block w-1.5 h-1.5 rounded-full bg-navy mr-2;
   }
 
-  /* Price shown as a clean monospace figure */
+  /* Үнэ: цифрүүд нь ижил өргөнтэй тул багана, жагсаалтад тэгш харагдана */
   .price-tag {
-    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 
   .hairline {
@@ -62,24 +63,25 @@
   /* Pill buttons — primary filled, secondary outline — matches hero CTAs */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink text-white
-      font-body font-semibold text-sm px-7 py-3.5 transition-colors duration-200
+      font-body font-semibold text-sm whitespace-nowrap px-7 py-3.5 transition-colors duration-200
       hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/70 text-ink
-      font-body font-semibold text-sm px-7 py-3.5 transition-colors duration-200
+      font-body font-semibold text-sm whitespace-nowrap px-7 py-3.5 transition-colors duration-200
       hover:border-navy hover:text-navy disabled:opacity-40 disabled:cursor-not-allowed;
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-full text-ink
-      font-body font-medium text-sm px-5 py-2.5 transition-colors duration-200
+      font-body font-medium text-sm whitespace-nowrap px-4 py-2.5 transition-colors duration-200
       hover:bg-sand;
   }
 
+  /* 16px-ээс жижиг бичигтэй талбар дээр дарахад iPhone хуудсыг томруулдаг тул утсан дээр text-base. */
   .input-field {
-    @apply w-full rounded-lg border border-rule bg-white px-4 py-3 text-sm font-body
+    @apply w-full rounded-lg border border-rule bg-white px-4 py-3 text-base sm:text-sm font-body
       text-ink placeholder:text-clay/70 focus:border-navy transition-colors
       outline-none;
   }
@@ -87,6 +89,35 @@
   .card {
     @apply rounded-xl border border-rule bg-white transition-shadow duration-200
       hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)];
+  }
+
+  /* Цагаан дэвсгэртэй барааны зургийг bg-stone дээр уусгаж харуулна. */
+  .photo {
+    @apply w-full h-full object-contain;
+    mix-blend-mode: multiply;
+  }
+
+  .chip {
+    @apply shrink-0 inline-flex items-center rounded-full border border-rule bg-white px-4 h-10 text-sm
+      font-medium whitespace-nowrap transition-colors hover:border-ink;
+  }
+
+  .chip-active {
+    @apply border-ink bg-ink text-white;
+  }
+
+  /* Хажуу тийш гүйлгэдэг мөр, гүйлгэгч зураасгүй */
+  .scroll-row {
+    @apply flex overflow-x-auto;
+    scrollbar-width: none;
+  }
+
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-title {
+    @apply font-display font-bold text-2xl md:text-3xl tracking-tight;
   }
 
   /* Soft decorative background blobs — signature element from the hero */
@@ -106,6 +137,17 @@
   animation-name: snow-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.toast-in {
+  animation: toast-in 0.25s ease-out;
 }
 
 @keyframes snow-fall {
@@ -132,7 +174,12 @@
 
 /* Барааны хуудсанд утсан дээрх бэхлэгдсэн "Сагсанд нэмэх" мөр гарсан үед
    Messenger товч түүнийг дарахгүйн тулд дээш зөөгдөнө. */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
+  /* Бэхлэгдсэн мөр footer-ийн төгсгөлийг халхлахгүй. */
+  body.has-sticky-cta {
+    padding-bottom: 5rem;
+  }
+
   body.has-sticky-cta .messenger-fab {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }

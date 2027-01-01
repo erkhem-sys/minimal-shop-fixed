@@ -1,12 +1,13 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Facebook, MessageCircle, Mail, MapPin, Phone, Truck, Wallet, RotateCcw, ShieldCheck } from 'lucide-react'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
 import { useShop } from '../hooks/useShop'
+import { deliveryPromise, deliveryRules } from '../utils/delivery'
 import { formatPhone, logoLines, telHref } from '../config/shop'
 
 const PROMISES = [
-  { icon: Truck, title: 'Хүргэлт үнэгүй', text: 'Улаанбаатар хотод' },
+  { icon: Truck, title: 'Хүргэлт үнэгүй', delivery: true },
   { icon: Wallet, title: 'Хүлээж аваад төлнө', text: 'Урьдчилгаа төлбөргүй' },
   { icon: RotateCcw, title: '7 хоногт буцаалт', text: 'Буцаалтын нөхцөлтэй' },
   { icon: ShieldCheck, title: 'Шалгасан бараа', text: 'Баталгаатай' },
@@ -31,34 +32,36 @@ const contactClass = 'hover:text-navy transition-colors flex items-center gap-2.
 export default function Footer({ logoImage }) {
   const shop = useShop()
   const [logoTop, logoBottom] = logoLines(shop.shopName)
+  // Нүүр хуудас эдгээр амлалтыг дээрээ харуулдаг тул тэнд давтахгүй.
+  const showPromises = useLocation().pathname !== '/'
   const messengerHref = shop.messengerUrl || shop.shopFacebookUrl
   return (
-    <footer className="border-t hairline border-solid mt-24">
+    <footer className="border-t hairline border-solid mt-12 md:mt-16">
       {/* Дэлгүүрийн амлалтууд — хуудас бүрийн доор итгэл төрүүлнэ. */}
-      <div className="bg-sand border-b hairline border-solid">
+      {showPromises && <div className="bg-sand border-b hairline border-solid">
         <ul className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {PROMISES.map(({ icon: Icon, title, text }) => (
+          {PROMISES.map(({ icon: Icon, title, text, delivery }) => (
             <li key={title} className="flex items-center gap-3">
               <span className="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0">
                 <Icon size={18} className="text-navy" />
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-tight">{title}</span>
-                <span className="block text-xs text-clay mt-0.5">{text}</span>
+                <span className="block text-xs text-clay mt-0.5">{delivery ? deliveryPromise(deliveryRules(shop)) : text}</span>
               </span>
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
 
       <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-12 md:py-14">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-10">
           <div className="col-span-2 md:col-span-5">
             <div className="flex items-center gap-2.5 mb-4">
-              {logoImage ? (
+              {logoImage && shop.shopName !== 'Manuul Gear' ? (
                 <img src={resolveImageUrl(logoImage)} alt={shop.shopName} className="w-9 h-9 object-contain" />
               ) : (
-                <ManulMark className="w-9 h-9" />
+                <ManulMark className="w-11 h-11" />
               )}
               <span className="leading-tight">
                 <span className="block font-display font-bold text-sm">{logoTop}</span>
@@ -144,7 +147,7 @@ export default function Footer({ logoImage }) {
             </a>
           </p>
           <p className="flex items-center gap-1.5">
-            <Truck size={13} /> Бараагаа хүлээж авахдаа төлнө · Улаанбаатарт үнэгүй хүргэнэ
+            <Truck size={13} /> Бараагаа хүлээж авахдаа төлнө
           </p>
         </div>
       </div>
