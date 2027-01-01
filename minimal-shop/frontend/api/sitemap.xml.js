@@ -5,7 +5,7 @@
 const SITE_URL = 'https://www.minimalheregleeshop.com'
 const API_URL = process.env.VITE_API_URL || 'https://minimal-shop-fixed.onrender.com/api'
 
-const STATIC_PATHS = ['', '/products', '/about', '/contact']
+const STATIC_PATHS = ['', '/products', '/delivery', '/about', '/contact']
 
 export default async function handler(req, res) {
   let products = []

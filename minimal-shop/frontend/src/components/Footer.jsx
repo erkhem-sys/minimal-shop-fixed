@@ -22,6 +22,7 @@ const SHOP_LINKS = [
 
 const HELP_LINKS = [
   ['/track-order', 'Захиалга хянах'],
+  ['/delivery', 'Хүргэлт ба буцаалт'],
   ['/about', 'Бидний тухай'],
   ['/contact', 'Холбоо барих'],
 ]

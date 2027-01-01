@@ -7,6 +7,7 @@ import Footer from './Footer'
 import SeasonalSnow from './SeasonalSnow'
 import MessengerButton from './MessengerButton'
 import CartToast from './CartToast'
+import MobileTabBar from './MobileTabBar'
 
 // Хөтчийн таб болон Google-д харагдах хуудасны гарчиг. Бараа болон combo-ийн
 // хуудас өөрийн гарчгийг (барааны нэр) өөрөө тохируулна.
@@ -23,6 +24,8 @@ const PAGE_TITLES = {
   '/profile': 'Миний мэдээлэл',
   '/about': 'Бидний тухай',
   '/contact': 'Холбоо барих',
+  '/saved': 'Хадгалсан бараа',
+  '/delivery': 'Хүргэлт ба буцаалт',
 }
 
 export default function Layout() {
@@ -52,6 +55,7 @@ export default function Layout() {
       </main>
       <Footer logoImage={logoImage} />
       <MessengerButton url={messengerUrl} />
+      <MobileTabBar messengerUrl={messengerUrl} />
     </div>
   )
 }

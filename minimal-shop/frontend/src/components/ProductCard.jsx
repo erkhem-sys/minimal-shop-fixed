@@ -6,6 +6,7 @@ import { resolveImageUrl } from '../utils/image'
 import { useCart } from '../context/CartContext'
 import StarRating from './StarRating'
 import PriceDisplay from './PriceDisplay'
+import WishlistButton from './WishlistButton'
 import QuickViewModal from './QuickViewModal'
 import { useBestSellers } from '../hooks/useBestSellers'
 
@@ -41,13 +42,14 @@ export default function ProductCard({ product }) {
             {badge.text}
           </span>
         )}
+        <WishlistButton product={product} className="absolute z-10 top-1.5 right-1.5 md:top-2.5 md:right-2.5" />
         {/* Хурдан харах — зөвхөн том дэлгэцэнд; утсан дээр шууд хуудас нь нээгдэнэ. */}
         <button
           type="button"
           onClick={() => setQuickViewOpen(true)}
           aria-label={`${product.name} — хурдан харах`}
           title="Хурдан харах"
-          className="hidden lg:flex absolute z-10 top-2.5 right-2.5 w-10 h-10 rounded-full bg-white items-center justify-center
+          className="hidden lg:flex absolute z-10 bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-white items-center justify-center
             opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-ink hover:text-white transition"
         >
           <Eye size={17} />

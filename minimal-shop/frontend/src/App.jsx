@@ -20,6 +20,8 @@ import AboutPage from './pages/AboutPage'
 import ManuulHomePage from './pages/ManuulHomePage'
 import { HOME_BRAND } from './config/shop'
 import ContactPage from './pages/ContactPage'
+import SavedPage from './pages/SavedPage'
+import DeliveryPage from './pages/DeliveryPage'
 
 import BulkOrderPage from './pages/BulkOrderPage'
 import { trackPageView } from './utils/analytics'
@@ -75,6 +77,8 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/saved" element={<SavedPage />} />
+        <Route path="/delivery" element={<DeliveryPage />} />
         {HOME_BRAND.enabled && <Route path={HOME_BRAND.path} element={<ManuulHomePage />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

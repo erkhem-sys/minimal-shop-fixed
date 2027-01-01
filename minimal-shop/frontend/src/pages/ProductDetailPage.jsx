@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, Play, Trash2, Flame, Truck, Wallet, RotateCcw, MessageCircle, Phone, PenLine, Camera, X, Eye, BadgeCheck } from 'lucide-react'
+import { Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft, Check, Loader2, Play, Trash2, Flame, Truck, Gift, Wallet, RotateCcw, MessageCircle, Phone, PenLine, Camera, X, Eye, BadgeCheck } from 'lucide-react'
 import api from '../utils/api'
 import { CATEGORIES } from '../data/products'
 import { formatPrice, formatDate, isLowStock } from '../utils/format'
@@ -14,6 +14,9 @@ import ProductCard from '../components/ProductCard'
 import { LoadError } from '../components/ProductGrid'
 import ProductDescription from '../components/ProductDescription'
 import StarRating from '../components/StarRating'
+import RatingSummary from '../components/RatingSummary'
+import ShareButton from '../components/ShareButton'
+import WishlistButton from '../components/WishlistButton'
 import PriceDisplay from '../components/PriceDisplay'
 import ZoomableImage from '../components/ZoomableImage'
 import ImageLightbox from '../components/ImageLightbox'
@@ -25,6 +28,7 @@ import ProductFaq from '../components/ProductFaq'
 import MessengerOrderButton from '../components/MessengerOrderButton'
 import { addRecentlyViewed } from '../utils/recentlyViewed'
 import { trackViewContent } from '../utils/analytics'
+import { logFunnelEvent } from '../utils/trafficSource'
 import { compressImageFile } from '../utils/compressImage'
 import { useShop } from '../hooks/useShop'
 import { telHref } from '../config/shop'
@@ -192,10 +196,11 @@ export default function ProductDetailPage() {
     }
   }, [product?.id, loading])
 
-  // Бэхлэгдсэн мөр гарсан үед Messenger товчийг дээш нь зөөнө.
+  // Бэхлэгдсэн мөрөнд чат товч байгаа тул утсан дээр хөвдөг Messenger товч нуугдана (index.css).
   useEffect(() => {
     document.body.classList.toggle('has-sticky-cta', showStickyBar)
-    return () => document.body.classList.remove('has-sticky-cta')
+    document.body.classList.toggle('has-chat-cta', showStickyBar)
+    return () => document.body.classList.remove('has-sticky-cta', 'has-chat-cta')
   }, [showStickyBar])
 
   if (loading) {
@@ -353,6 +358,10 @@ export default function ProductDetailPage() {
             onTouchEnd={handleTouchEnd}
           >
             <ZoomableImage src={activeImageUrl} alt={product.name} onOpen={() => setLightboxOpen(true)} />
+            <div className="absolute top-3 right-3 flex gap-2">
+              <ShareButton title={product.name} />
+              <WishlistButton product={product} />
+            </div>
             {gallery.length > 1 && (
               <>
                 <button
@@ -546,7 +555,14 @@ export default function ProductDetailPage() {
               <Wallet size={18} className="shrink-0" /> Шалгаж хүлээж аваад төлнө
             </li>
             <li className="flex items-center gap-3 py-3">
-              <RotateCcw size={18} className="shrink-0" /> 7 хоногийн дотор буцаах боломжтой
+              <RotateCcw size={18} className="shrink-0" />
+              <span>
+                7 хоногийн дотор буцаах боломжтой.{' '}
+                <Link to="/delivery" className="underline underline-offset-4 hover:no-underline whitespace-nowrap">Нөхцөл харах</Link>
+              </span>
+            </li>
+            <li className="flex items-center gap-3 py-3">
+              <Gift size={18} className="shrink-0" /> Бэлэг болгож, мэндчилгээтэй илгээж болно
             </li>
           </ul>
 
@@ -677,6 +693,8 @@ export default function ProductDetailPage() {
         </form>
         )}
 
+        <RatingSummary reviews={reviews} className="mb-8" />
+
         {reviews.length === 0 ? (
           <p className="text-sm text-clay">Одоогоор сэтгэгдэл алга байна. Эхнийх нь та байгаарай!</p>
         ) : (
@@ -751,18 +769,26 @@ export default function ProductDetailPage() {
       {!outOfStock && (
         <>
           <div
-            className={`md:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-rule
+            className={`md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-rule
               px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] transition-transform duration-300 print:hidden ${
                 showStickyBar ? 'translate-y-0' : 'translate-y-full'
               }`}
             aria-hidden={!showStickyBar}
           >
             <div className="flex items-center gap-3">
-              <img
-                src={resolveImageUrl(product.image)}
-                alt=""
-                className="w-11 h-11 rounded-lg object-contain bg-stone shrink-0"
-              />
+              {messengerUrl && (
+                <a
+                  href={messengerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => logFunnelEvent('messenger', product.id)}
+                  tabIndex={showStickyBar ? 0 : -1}
+                  aria-label="Messenger-ээр асуух"
+                  className="w-11 h-11 rounded-full border border-rule text-[#0866FF] flex items-center justify-center shrink-0"
+                >
+                  <MessageCircle size={20} />
+                </a>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium truncate">{product.name}</p>
                 <p className="price-tag text-base !font-bold">

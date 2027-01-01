@@ -5,6 +5,8 @@ import { CATEGORIES } from '../data/products'
 import api from '../utils/api'
 import ProductCard from '../components/ProductCard'
 import { ProductGridSkeleton, LoadError } from '../components/ProductGrid'
+import { searchProducts } from '../utils/search'
+import { categoryName } from '../components/SearchBox'
 import { useActiveCategories } from '../hooks/useActiveCategories'
 
 const GRID = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10'
@@ -35,7 +37,8 @@ export default function ProductsPage() {
     setSearchParams(next)
   }
 
-  // Хайлт, ангилал, эрэмбэ өөрчлөгдөх бүрт API-аас шинэчилж татна.
+  // Ангилал, эрэмбэ өөрчлөгдөх бүрт API-аас шинэчилж татна. Хайлтыг хөтөч дээр шүүнэ
+  // (латин бичиглэл, алдаатай үгийг ч олно — utils/search.js).
   useEffect(() => {
     let active = true
 
@@ -45,7 +48,6 @@ export default function ProductsPage() {
       try {
         const params = {}
         if (activeCategory) params.category = activeCategory
-        if (searchQuery.trim()) params.search = searchQuery.trim()
         if (sortBy && sortBy !== 'newest') params.sort = sortBy
 
         const { data } = await api.get('/products', { params })
@@ -61,18 +63,19 @@ export default function ProductsPage() {
     return () => {
       active = false
     }
-  }, [activeCategory, searchQuery, sortBy, reloadKey])
+  }, [activeCategory, sortBy, reloadKey])
 
   const activeCategoryName = CATEGORIES.find((c) => c.id === activeCategory)?.name
 
   // Дууссан барааг жагсаалтын төгсгөлд харуулна (сонгосон эрэмбэ хэвээр).
-  const sorted = [...products].sort((a, b) => (a.stock <= 0) - (b.stock <= 0))
+  const found = searchQuery.trim() ? searchProducts(products, searchQuery, categoryName) : products
+  const sorted = [...found].sort((a, b) => (a.stock <= 0) - (b.stock <= 0))
 
   return (
     <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-5 md:px-8 py-6 md:py-10">
       <div className="flex items-end justify-between gap-4">
         <h1 className="section-title">{activeCategoryName || 'Бүх бараа'}</h1>
-        {!loading && !error && <p className="text-sm text-clay shrink-0">{products.length} бараа</p>}
+        {!loading && !error && <p className="text-sm text-clay shrink-0">{found.length} бараа</p>}
       </div>
 
       <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -117,7 +120,7 @@ export default function ProductsPage() {
           <ProductGridSkeleton count={8} className={GRID} />
         ) : error ? (
           <LoadError message={error} onRetry={() => setReloadKey((k) => k + 1)} />
-        ) : products.length === 0 ? (
+        ) : found.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-lg font-semibold mb-2">Тохирох бараа олдсонгүй</p>
             <p className="text-sm text-clay mb-6">Өөр үгээр хайх эсвэл бүх бараагаа үзээрэй.</p>

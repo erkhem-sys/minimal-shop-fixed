@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Search, ShoppingBag, User, Menu, X } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Heart, Search, ShoppingBag, User, Menu, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import { useActiveCategories } from '../hooks/useActiveCategories'
 import { resolveImageUrl } from '../utils/image'
 import ManulMark from './ManulMark'
+import SearchBox from './SearchBox'
 import { useShop } from '../hooks/useShop'
 import { logoLines, HOME_BRAND } from '../config/shop'
 import homeCat from '../assets/manuul-home-cat.png'
@@ -13,7 +14,6 @@ import homeCat from '../assets/manuul-home-cat.png'
 export default function Header({ logoImage }) {
   const { itemCount } = useCart()
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { shopName } = useShop()
   const { pathname } = useLocation()
@@ -25,16 +25,6 @@ export default function Header({ logoImage }) {
   const isManuul = shopName === 'Manuul Gear'
   const categories = useActiveCategories()
   const [searchOpen, setSearchOpen] = useState(false)
-  const [searchValue, setSearchValue] = useState('')
-
-  function handleSearchSubmit(e) {
-    e.preventDefault()
-    if (searchValue.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchValue.trim())}`)
-      setMobileOpen(false)
-      setSearchOpen(false)
-    }
-  }
 
   return (
     <header className="sticky top-0 z-50 bg-white">
@@ -77,7 +67,7 @@ export default function Header({ logoImage }) {
           {/* Center nav — том дэлгэцэнд л. Цэс хоёр мөр болж логотой давхцахгүйн
               тулд whitespace-nowrap; "Бидний тухай", "Холбоо барих" нь footer
               болон утасны цэсэнд байна. */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 mx-6 text-sm font-medium text-ink/80 whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 mx-3 xl:mx-6 text-sm font-medium text-ink/80 whitespace-nowrap">
             <Link to="/" className="hover:text-navy transition-colors">
               Нүүр
             </Link>
@@ -96,20 +86,7 @@ export default function Header({ logoImage }) {
 
           {/* Right side — search, cart, account, mirrors the dotted badge from source */}
           <div className="flex items-center gap-0 sm:gap-2">
-            <form onSubmit={handleSearchSubmit} className="hidden xl:flex items-center">
-              <div className="relative">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
-                <input
-                  type="text"
-                  value={searchValue}
-                  onChange={(e) => setSearchValue(e.target.value)}
-                  placeholder="Хайх..."
-                  aria-label="Бараа хайх"
-                  className="w-44 rounded-full border border-rule bg-sand pl-9 pr-3 py-2 text-sm
-                    outline-none focus:border-navy transition-colors"
-                />
-              </div>
-            </form>
+            <SearchBox className="hidden xl:block w-52" />
 
             <button
               onClick={() => setSearchOpen((v) => !v)}
@@ -127,6 +104,15 @@ export default function Header({ logoImage }) {
               <span className="w-1.5 h-1.5 rounded-full bg-navy" />
               <User size={15} />
               <span>{user ? user.name.split(' ')[0] : 'Нэвтрэх'}</span>
+            </Link>
+
+            <Link
+              to="/saved"
+              className="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-sand transition-colors"
+              aria-label="Хадгалсан бараа"
+              title="Хадгалсан бараа"
+            >
+              <Heart size={19} />
             </Link>
 
             <Link
@@ -158,19 +144,7 @@ export default function Header({ logoImage }) {
         {/* Хайлтын мөр — xl-ээс доош хэмжээнд (хайлт толгой хэсэгт шууд
             харагддаггүй үед) хайх товч дарахад нээгдэнэ. */}
         {searchOpen && (
-          <form onSubmit={handleSearchSubmit} className="xl:hidden pb-4">
-            <div className="relative">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-clay" />
-              <input
-                type="text"
-                autoFocus
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="Хайх..."
-                className="w-full rounded-full border border-rule bg-sand pl-9 pr-3 py-2.5 text-base outline-none focus:border-navy transition-colors"
-              />
-            </div>
-          </form>
+          <SearchBox autoFocus onDone={() => setSearchOpen(false)} className="xl:hidden my-3" />
         )}
       </div>
 
@@ -196,6 +170,9 @@ export default function Header({ logoImage }) {
               {cat.name}
             </Link>
           ))}
+          <Link to="/delivery" className="block py-3.5 text-base font-medium" onClick={() => setMobileOpen(false)}>
+            Хүргэлт ба буцаалт
+          </Link>
           <Link to="/about" className="block py-3.5 text-base font-medium" onClick={() => setMobileOpen(false)}>
             Бидний тухай
           </Link>

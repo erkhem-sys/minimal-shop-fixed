@@ -176,6 +176,15 @@
 /* Барааны хуудсанд утсан дээрх бэхлэгдсэн "Сагсанд нэмэх" мөр гарсан үед
    Messenger товч түүнийг дарахгүйн тулд дээш зөөгдөнө. */
 @media (max-width: 1023px) {
+  /* Доод цэсэнд Messenger байгаа тул хөвдөг товч давхардахгүй. */
+  body.has-tabbar {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+
+  body.has-tabbar .messenger-fab {
+    display: none;
+  }
+
   /* Бэхлэгдсэн мөр footer-ийн төгсгөлийг халхлахгүй. */
   body.has-sticky-cta {
     padding-bottom: 5rem;
@@ -183,6 +192,12 @@
 
   body.has-sticky-cta .messenger-fab {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767px) {
+  body.has-chat-cta .messenger-fab {
+    display: none;
   }
 }
 
