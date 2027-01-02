@@ -26,7 +26,11 @@ function validSignature(raw, header) {
 router.post('/webhook', express.raw({ type: 'application/json', limit: '200kb' }), (req, res) => {
   if (!isBotConfigured()) return res.sendStatus(404)
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0)
-  if (!validSignature(raw, req.get('x-hub-signature-256'))) return res.sendStatus(403)
+  if (!validSignature(raw, req.get('x-hub-signature-256'))) {
+    console.error('[messenger] гарын үсэг таарсангүй — MESSENGER_APP_SECRET-ийг шалгана уу')
+    return res.sendStatus(403)
+  }
+  console.log('[messenger] webhook ирлээ')
 
   let body
   try {
