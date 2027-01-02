@@ -10,7 +10,11 @@ import { getSystemPrompt } from './messengerPrompt.js'
 // тухайн хүнтэй bot түр чимээгүй болно — хүн, bot хоёр давхцахгүй.
 
 const MODEL = process.env.MESSENGER_BOT_MODEL || 'claude-haiku-5-5'
-const GRAPH = process.env.MESSENGER_GRAPH_URL || `https://graph.facebook.com/${process.env.MESSENGER_GRAPH_VERSION || 'v24.0'}`
+// Хувилбар заагаагүй бол Graph тухайн аппын үндсэн хувилбарыг хэрэглэнэ — шинэ
+// апп хуучин хувилбар (жишээ нь v24.0) дуудаж чаддаггүй тул ингэх нь найдвартай.
+const GRAPH =
+  process.env.MESSENGER_GRAPH_URL ||
+  `https://graph.facebook.com${process.env.MESSENGER_GRAPH_VERSION ? '/' + process.env.MESSENGER_GRAPH_VERSION : ''}`
 const BOT_METADATA = 'manuul-bot' // bot-ын илгээснийг эзний хариултаас ялгах тэмдэг
 const HISTORY_LIMIT = 12
 const MAX_USER_TEXT = 1000
@@ -28,8 +32,8 @@ function loadPages() {
     PAGE_TOKENS.map(async (token) => {
       try {
         const res = await fetch(`${GRAPH}/me?fields=id,name&access_token=${encodeURIComponent(token)}`)
-        const me = res.ok ? await res.json() : {}
-        if (!me.id) console.error('[messenger] page token буруу эсвэл хугацаа дууссан:', res.status)
+        const me = await res.json().catch(() => ({}))
+        if (!me.id) console.error('[messenger] page token шалгахад алдаа:', res.status, JSON.stringify(me.error || me).slice(0, 300))
         return { id: me.id, name: me.name || '', token }
       } catch (err) {
         console.error('[messenger] пэйж шалгахад алдаа:', err.message)
