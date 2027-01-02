@@ -23,34 +23,19 @@ const PAUSE_HOURS = Number(process.env.MESSENGER_PAUSE_HOURS) || 12
 const DEBOUNCE_MS = Number(process.env.MESSENGER_DEBOUNCE_MS ?? 3000)
 const LIKE_STICKER = 369239263222822
 
-// Хэд хэдэн пэйж (Manuul Gear, Manuul Home) нэг bot-той ажиллана. Token бүрээр
-// пэйжийн ID-г Graph-аас асууж олно — env-д зөвхөн token-уудаа тавихад хангалттай.
+// Хэд хэдэн пэйж (Manuul Gear, Manuul Home) нэг bot-той ажиллана. Аль token аль
+// пэйжийнх болохыг нэмэлт эрх (pages_read_engagement) шаардахгүйн тулд асуухгүй —
+// анх хариулахдаа token-уудыг ээлжлэн оролдож, амжилттайг нь санана.
 // Хуулж буулгахад орсон зай, шинэ мөр, хашилтыг цэвэрлэнэ.
 const cleanToken = (v) => String(v || '').replace(/\s+/g, '').replace(/^['"]+|['"]+$/g, '')
-const PAGE_TOKENS = [process.env.MESSENGER_PAGE_TOKEN, process.env.MESSENGER_PAGE_TOKEN_2].map(cleanToken).filter(Boolean)
-let pagesPromise = null
-function loadPages() {
-  pagesPromise ||= Promise.all(
-    PAGE_TOKENS.map(async (token) => {
-      try {
-        const res = await fetch(`${GRAPH}/me?fields=id,name&access_token=${encodeURIComponent(token)}`)
-        const me = await res.json().catch(() => ({}))
-        if (!me.id) console.error('[messenger] page token шалгахад алдаа:', res.status, JSON.stringify(me.error || me).slice(0, 300))
-        return { id: me.id, name: me.name || '', token }
-      } catch (err) {
-        console.error('[messenger] пэйж шалгахад алдаа:', err.message)
-        return { id: undefined, name: '', token }
-      }
-    })
-  ).then((pages) => {
-    if (pages.some((p) => !p.id)) pagesPromise = null // дараагийн мессежээр дахин оролдоно
-    return pages
-  })
-  return pagesPromise
-}
-async function pageFor(pageId) {
-  const pages = await loadPages()
-  return pages.find((p) => p.id && p.id === pageId) || (pages.length === 1 ? pages[0] : null)
+const PAGES = [process.env.MESSENGER_PAGE_TOKEN, process.env.MESSENGER_PAGE_TOKEN_2]
+  .map(cleanToken)
+  .map((token, i) => ({ token, name: process.env[i ? 'MESSENGER_PAGE_NAME_2' : 'MESSENGER_PAGE_NAME'] || `пэйж ${i + 1}` }))
+  .filter((p) => p.token)
+const learnedPages = new Map() // page ID → { token, name }
+function candidatePages(pageId) {
+  const known = learnedPages.get(pageId)
+  return known ? [known] : PAGES
 }
 const psidPage = new Map() // psid → page ID (хариулахдаа аль пэйжээр явуулахыг мэдэх)
 
@@ -211,9 +196,10 @@ const FALLBACK = 'Түр хүлээгээрэй, менежер маань уд�
 
 async function respond(psid) {
   if (await isPaused(psid)) return
-  const page = await pageFor(psidPage.get(psid))
-  if (!page) return console.error('[messenger] энэ пэйжийн token алга:', psidPage.get(psid))
-  await senderAction(psid, 'typing_on', page.token)
+  const pageId = psidPage.get(psid)
+  const candidates = candidatePages(pageId)
+  if (!candidates.length) return
+  await Promise.all(candidates.map((p) => senderAction(psid, 'typing_on', p.token)))
   let result
   try {
     result = await askClaude(psid)
@@ -223,7 +209,19 @@ async function respond(psid) {
   }
   if (!result) return
   const text = result.text || FALLBACK
-  await sendText(psid, text, page.token)
+  let page = null
+  let lastErr = null
+  for (const p of candidates) {
+    try {
+      await sendText(psid, text, p.token)
+      page = p
+      if (pageId) learnedPages.set(pageId, p)
+      break
+    } catch (err) {
+      lastErr = err
+    }
+  }
+  if (!page) throw lastErr
   await saveMessage(psid, 'assistant', text)
   if (result.order) await notifyOwner(psid, 'order', page)
   if (result.handoff) {
