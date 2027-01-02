@@ -25,6 +25,7 @@ const HELP_LINKS = [
   ['/delivery', 'Хүргэлт ба буцаалт'],
   ['/about', 'Бидний тухай'],
   ['/contact', 'Холбоо барих'],
+  ['/privacy', 'Нууцлал'],
 ]
 
 const linkClass = 'hover:text-navy transition-colors'
