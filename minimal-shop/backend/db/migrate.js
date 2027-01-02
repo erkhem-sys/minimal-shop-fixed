@@ -235,6 +235,22 @@ CREATE TABLE IF NOT EXISTS manual_sales (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS manual_sales_sold_at_idx ON manual_sales (sold_at);
+
+-- Messenger AI туслах: яриа (role: user | assistant | admin) болон
+-- bot түр зогссон (эзэн өөрөө хариулж байгаа) хүмүүс.
+CREATE TABLE IF NOT EXISTS messenger_messages (
+  id SERIAL PRIMARY KEY,
+  psid VARCHAR(64) NOT NULL,
+  role VARCHAR(16) NOT NULL,
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS messenger_messages_psid_idx ON messenger_messages (psid, id);
+CREATE TABLE IF NOT EXISTS messenger_threads (
+  psid VARCHAR(64) PRIMARY KEY,
+  paused_until TIMESTAMPTZ,
+  pause_reason VARCHAR(32) NOT NULL DEFAULT ''
+);
 `
 
 // Thumb-ийн хэмжээ/чанар өөрчлөгдсөн бол (THUMB_VERSION) одоо байгаа бүх барааны

@@ -44,6 +44,16 @@ services:
         sync: false
       - key: NEXPRESS_PICKUP_ADDRESS
         sync: false
+      - key: MESSENGER_BOT_ENABLED
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MESSENGER_PAGE_TOKEN
+        sync: false
+      - key: MESSENGER_APP_SECRET
+        sync: false
+      - key: MESSENGER_VERIFY_TOKEN
+        sync: false
 
 databases:
   - name: minimal-shop-db

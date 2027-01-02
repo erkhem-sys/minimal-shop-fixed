@@ -19,6 +19,7 @@ import promoRoutes from './routes/promoRoutes.js'
 import visitRoutes from './routes/visitRoutes.js'
 import comboRoutes from './routes/comboRoutes.js'
 import nexpressRoutes from './routes/nexpressRoutes.js'
+import messengerRoutes from './routes/messengerRoutes.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 import { notifyStaleAbandoned } from './controllers/abandonedController.js'
 
@@ -113,6 +114,7 @@ app.use('/api/promo', promoRoutes)
 app.use('/api/visits', visitRoutes)
 app.use('/api/combos', comboRoutes)
 app.use('/api/nexpress', nexpressRoutes)
+app.use('/api/messenger', messengerRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)
