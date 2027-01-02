@@ -19,6 +19,35 @@ const PAUSE_HOURS = Number(process.env.MESSENGER_PAUSE_HOURS) || 12
 const DEBOUNCE_MS = Number(process.env.MESSENGER_DEBOUNCE_MS ?? 3000)
 const LIKE_STICKER = 369239263222822
 
+// Хэд хэдэн пэйж (Manuul Gear, Manuul Home) нэг bot-той ажиллана. Token бүрээр
+// пэйжийн ID-г Graph-аас асууж олно — env-д зөвхөн token-уудаа тавихад хангалттай.
+const PAGE_TOKENS = [process.env.MESSENGER_PAGE_TOKEN, process.env.MESSENGER_PAGE_TOKEN_2].filter(Boolean)
+let pagesPromise = null
+function loadPages() {
+  pagesPromise ||= Promise.all(
+    PAGE_TOKENS.map(async (token) => {
+      try {
+        const res = await fetch(`${GRAPH}/me?fields=id,name&access_token=${encodeURIComponent(token)}`)
+        const me = res.ok ? await res.json() : {}
+        if (!me.id) console.error('[messenger] page token буруу эсвэл хугацаа дууссан:', res.status)
+        return { id: me.id, name: me.name || '', token }
+      } catch (err) {
+        console.error('[messenger] пэйж шалгахад алдаа:', err.message)
+        return { id: undefined, name: '', token }
+      }
+    })
+  ).then((pages) => {
+    if (pages.some((p) => !p.id)) pagesPromise = null // дараагийн мессежээр дахин оролдоно
+    return pages
+  })
+  return pagesPromise
+}
+async function pageFor(pageId) {
+  const pages = await loadPages()
+  return pages.find((p) => p.id && p.id === pageId) || (pages.length === 1 ? pages[0] : null)
+}
+const psidPage = new Map() // psid → page ID (хариулахдаа аль пэйжээр явуулахыг мэдэх)
+
 export function isBotConfigured() {
   return Boolean(
     process.env.MESSENGER_BOT_ENABLED === 'true' &&
@@ -78,8 +107,8 @@ async function loadHistory(psid) {
 }
 
 // --- Graph API ---
-async function graph(path, body) {
-  const res = await fetch(`${GRAPH}${path}?access_token=${encodeURIComponent(process.env.MESSENGER_PAGE_TOKEN)}`, {
+async function graph(path, body, token) {
+  const res = await fetch(`${GRAPH}${path}?access_token=${encodeURIComponent(token)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -88,22 +117,20 @@ async function graph(path, body) {
   return res.json()
 }
 
-const senderAction = (psid, action) =>
-  graph('/me/messages', { recipient: { id: psid }, sender_action: action }).catch(() => {})
+const senderAction = (psid, action, token) =>
+  graph('/me/messages', { recipient: { id: psid }, sender_action: action }, token).catch(() => {})
 
-async function sendText(psid, text) {
-  await graph('/me/messages', {
-    recipient: { id: psid },
-    messaging_type: 'RESPONSE',
-    message: { text: text.slice(0, 1900), metadata: BOT_METADATA },
-  })
+async function sendText(psid, text, token) {
+  await graph(
+    '/me/messages',
+    { recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: text.slice(0, 1900), metadata: BOT_METADATA } },
+    token
+  )
 }
 
-async function fetchName(psid) {
+async function fetchName(psid, token) {
   try {
-    const res = await fetch(
-      `${GRAPH}/${psid}?fields=first_name,last_name&access_token=${encodeURIComponent(process.env.MESSENGER_PAGE_TOKEN)}`
-    )
+    const res = await fetch(`${GRAPH}/${psid}?fields=first_name,last_name&access_token=${encodeURIComponent(token)}`)
     if (!res.ok) return ''
     const p = await res.json()
     return [p.first_name, p.last_name].filter(Boolean).join(' ')
@@ -113,12 +140,12 @@ async function fetchName(psid) {
 }
 
 // --- Имэйл мэдэгдэл ---
-async function notifyOwner(psid, kind) {
+async function notifyOwner(psid, kind, page) {
   if (!isMailConfigured) return
   try {
     const [shop, name, rows] = await Promise.all([
       getShopInfo(),
-      fetchName(psid),
+      fetchName(psid, page.token),
       pool.query('SELECT role, text FROM messenger_messages WHERE psid = $1 ORDER BY id DESC LIMIT 14', [psid]),
     ])
     const who = { user: '👤 Үйлчлүүлэгч', assistant: '🤖 Bot', admin: '🧑 Та' }
@@ -126,7 +153,8 @@ async function notifyOwner(psid, kind) {
       .reverse()
       .map((m) => `${who[m.role] || m.role}: ${m.text}`)
       .join('\n\n')
-    const title = kind === 'order' ? '🛒 Messenger-ээр захиалга ирлээ' : '🙋 Messenger: хүн хариулах хэрэгтэй'
+    const where = page.name ? ` (${page.name})` : ''
+    const title = (kind === 'order' ? '🛒 Messenger-ээр захиалга ирлээ' : '🙋 Messenger: хүн хариулах хэрэгтэй') + where
     await resend.emails.send({
       from: mailFrom(shop),
       to: process.env.NOTIFY_EMAIL,
@@ -177,7 +205,9 @@ const FALLBACK = 'Түр хүлээгээрэй, менежер маань уд�
 
 async function respond(psid) {
   if (await isPaused(psid)) return
-  await senderAction(psid, 'typing_on')
+  const page = await pageFor(psidPage.get(psid))
+  if (!page) return console.error('[messenger] энэ пэйжийн token алга:', psidPage.get(psid))
+  await senderAction(psid, 'typing_on', page.token)
   let result
   try {
     result = await askClaude(psid)
@@ -187,12 +217,12 @@ async function respond(psid) {
   }
   if (!result) return
   const text = result.text || FALLBACK
-  await sendText(psid, text)
+  await sendText(psid, text, page.token)
   await saveMessage(psid, 'assistant', text)
-  if (result.order) await notifyOwner(psid, 'order')
+  if (result.order) await notifyOwner(psid, 'order', page)
   if (result.handoff) {
     await pauseThread(psid, 'handoff')
-    await notifyOwner(psid, 'handoff')
+    await notifyOwner(psid, 'handoff', page)
   }
 }
 
@@ -237,7 +267,7 @@ function describeIncoming(message) {
   return null
 }
 
-export async function handleMessagingEvent(ev) {
+export async function handleMessagingEvent(ev, pageId) {
   const message = ev.message
   // Пэйжээс явсан мессеж (echo): bot-ынх биш бол эзэн өөрөө бичсэн гэсэн үг.
   if (message?.is_echo) {
@@ -251,6 +281,8 @@ export async function handleMessagingEvent(ev) {
 
   const psid = ev.sender?.id
   if (!psid) return
+  psidPage.set(psid, pageId || ev.recipient?.id)
+  if (psidPage.size > 5000) psidPage.delete(psidPage.keys().next().value)
   let text = null
   if (message) {
     if (!firstTime(message.mid)) return

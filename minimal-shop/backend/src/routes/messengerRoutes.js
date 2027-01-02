@@ -39,7 +39,7 @@ router.post('/webhook', express.raw({ type: 'application/json', limit: '200kb' }
 
   for (const entry of body.entry || []) {
     for (const ev of entry.messaging || []) {
-      handleMessagingEvent(ev).catch((err) => console.error('[messenger] event алдаа:', err.message))
+      handleMessagingEvent(ev, entry.id).catch((err) => console.error('[messenger] event алдаа:', err.message))
     }
   }
 })
