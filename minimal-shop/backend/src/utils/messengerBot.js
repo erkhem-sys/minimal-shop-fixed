@@ -25,7 +25,9 @@ const LIKE_STICKER = 369239263222822
 
 // Хэд хэдэн пэйж (Manuul Gear, Manuul Home) нэг bot-той ажиллана. Token бүрээр
 // пэйжийн ID-г Graph-аас асууж олно — env-д зөвхөн token-уудаа тавихад хангалттай.
-const PAGE_TOKENS = [process.env.MESSENGER_PAGE_TOKEN, process.env.MESSENGER_PAGE_TOKEN_2].filter(Boolean)
+// Хуулж буулгахад орсон зай, шинэ мөр, хашилтыг цэвэрлэнэ.
+const cleanToken = (v) => String(v || '').replace(/\s+/g, '').replace(/^['"]+|['"]+$/g, '')
+const PAGE_TOKENS = [process.env.MESSENGER_PAGE_TOKEN, process.env.MESSENGER_PAGE_TOKEN_2].map(cleanToken).filter(Boolean)
 let pagesPromise = null
 function loadPages() {
   pagesPromise ||= Promise.all(
